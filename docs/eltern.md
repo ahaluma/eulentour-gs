@@ -1,0 +1,75 @@
+# Eltern
+
+Was Eltern sehen und einstellen können. Abgeleitet aus `js/rahmen.js`, `js/startseite.js`, `js/eltern.js`, `js/elterndaten.js`, `js/elternsperre.js`, `js/kinder.js` und `js/speicher.js`.
+
+## Grundsätze
+
+- **Das Kind sieht davon nichts.** Der Eltern-Blick ist eine Seitenleiste hinter der Karte „Eltern“ und dem Papierknopf mit dem i.
+- **Alles bleibt auf dem Gerät.** Es gibt kein Konto auf einem Server. Eltern können eine Sicherung als Datei herunterladen.
+- **Für Schulkinder.** Die Schule ist für Kinder von 7 bis 9 Jahren. Für Kinder von 3 bis 6 gibt es die [Eulentour Vorschule](https://ahaluma.github.io/eulentour-vs/); „Hilfe & Infos“ verweist darauf.
+
+## Startseite
+
+Hinter der Startseite steht das leere Klassenzimmer. Davor eine Tafel „Eulentour Schule“ mit „Wer übt heute?“ und je Schulkind einer Karte mit Profilbild, Name und Klasse, daneben eine Karte „Eltern“. Ohne Kind steht dort nur „Eltern“.
+
+- **Ein Schulkind antippen:** Es kommt in sein Klassenzimmer ([Schule](schule.md#start)). Hat es noch kein Profilbild, wählt es zuerst eins.
+- **Eltern:** öffnet nach der [Elternsperre](#elternsperre) den Eltern-Blick. Dort wird auch angelegt.
+
+Mit dem Haus geht es von überall zurück zur Startseite, auch mitten in der Stunde; was gelöst ist, ist schon gespeichert. Im Eltern-Blick steht oben „Zur Startseite“, wenn dahinter nicht schon die Startseite liegt.
+
+## Elternsperre
+
+Vor dem Eltern-Blick steht eine geschriebene Rechenaufgabe aus dem kleinen Einmaleins: „Wie viel ist 7 mal 6?“, zwei Zahlen von 3 bis 9 (`js/elternsperre.js`). Schulkinder, die das Einmaleins können, kommen damit hinein; das ist so gewollt, damit die Aufgabe für Eltern schnell bleibt, und im Eltern-Blick gibt es nichts, was ein Kind kaputt machen könnte, ohne dass eine Rückfrage kommt. Die Antwort kommt über einen Ziffernblock oder die Tastatur. Eine falsche Antwort bringt eine neue Aufgabe. Danach bleibt der Eltern-Blick fünf Minuten offen (`OFFEN_MS`).
+
+## Schulkinder
+
+Auf einem Gerät können bis zu sechs Schulkinder üben (`KINDER_MAX` in `js/kinder.js`). Jedes hat sein eigenes Notenheft mit Name, Alter, Geschlecht, Profilbild und Schulzeit pro Tag (`daten.profile[i].schule`, [Schule](schule.md#daten)).
+
+## Anlegen
+
+**Schulkind hinzufügen** in der Übersicht öffnet das Formular:
+
+| Feld | Werte | Wirkung |
+| --- | --- | --- |
+| Name des Kindes | Pflicht, höchstens 20 Zeichen, Buchstaben, Bindestrich, Leerzeichen | So heißt das Kind in der Klasse und im Notenheft |
+| Das Kind ist ein | Mädchen, Junge oder nichts | wie die Stimme des Kindes klingt, wenn es in der Klasse etwas sagt |
+| Alter | 7, 8, 9 | nur zur Anzeige; die Klasse bestimmt die Aufgaben |
+| Schulzeit pro Tag | 30 Minuten bis 3 Stunden | so lange darf das Kind am Tag in die Schule |
+| Klasse | nur 3 wählbar; 1, 2 und 4 grau mit „bald“ | [Klassen](schule.md#klassen) |
+| Profilbild | eins der neun Tiere | damit sitzt das Kind an seinem Platz; Pflicht |
+
+„Hinzufügen“ geht erst mit Namen und Profilbild. Danach steht das Kind auf der Startseite, und ein Hinweis sagt das.
+
+## Der Eltern-Blick
+
+### Alle Kinder
+
+1. **Schulkinder**: je Kind eine Karte mit Profilbild, Name, Alter und Klasse, darunter wie viele Stunden es geübt hat und die Gesamtnote. Ein Tipp öffnet die Seite des Kindes.
+2. **Schulkind hinzufügen** (nur ohne laufende Stunde, höchstens sechs Kinder).
+3. **Selbst üben** (nur ohne laufende Stunde), siehe unten.
+4. **Hilfe & Infos** zum Aufklappen: Über die Schule, Gut zu wissen, Datenschutz und Sicherung und Konto. Ohne Kind ist „Sicherung und Konto“ offen, weil „Sicherung laden“ dann das Einzige zum Tun ist.
+
+### Die Seite eines Kindes
+
+Oben Profilbild, Name, Alter und Klasse, darunter drei Reiter. Der gewählte Reiter bleibt, solange es um dasselbe Kind geht.
+
+- **Notenheft**: Gesamtnote, Note, Niveau und Seiten je Aufgabentyp, der Weg zu Klasse 4, die Rekorde der Pause und die korrigierten Seiten zum Aufklappen ([Schule](schule.md#notenheft-und-eltern-blick)).
+- **Profil**: Name, Alter, Klasse, Profilbild, Schulzeit, Geschlecht und Stunden, mit „Profil bearbeiten“ (dieselben Felder wie beim Anlegen; gespeichert wird erst mit „Speichern“).
+- **Daten**: Sicherung und, solange das Kind nicht gerade übt, „Notenheft zurücksetzen“ und „Kind entfernen“.
+
+## Selbst üben
+
+Eltern können die Schule ausprobieren, ohne ein Kind zu berühren: „Selbst üben“ öffnet die „Schule für Eltern“ mit eigenem Notenheft unter `daten.elternSchule`. Es entsteht beim ersten Mal unter dem Namen „Eltern“. Für Eltern gilt keine Schulzeit pro Tag; Stunden, Noten und Rekorde zählen nur für dieses Notenheft.
+
+## Daten
+
+Abgeleitet aus `js/elterndaten.js` und `js/speicher.js`. Alles liegt im `localStorage` des Browsers unter `eulentour-gs` ([Technik](technik.md#speicher)).
+
+- **Dauerhaft speichern:** Der Abschnitt sagt, ob der Browser die Daten dauerhaft behält (`navigator.storage.persisted()`), und bittet auf Knopfdruck darum (`persist()`). Der Browser entscheidet selbst.
+- **Sicherung herunterladen:** eine Datei `eulentour-schule-<Namen>-<Datum>.json` mit allen Schulkindern und dem Notenheft der Eltern. Geht auch während einer Stunde.
+- **Sicherung laden:** nur ohne laufende Stunde. Sicherungen aus der alten Eulentour gehen auch; darin zählen nur die Schulkinder. Eine Datei ohne Schulkind wird abgelehnt. Vor dem Laden fragt der Eltern-Blick nach, denn die Sicherung ersetzt alles auf dem Gerät.
+- **Notenheft zurücksetzen:** Das Kind beginnt mit leerem Notenheft. Name, Alter, Geschlecht, Profilbild und Schulzeit bleiben.
+- **Kind entfernen:** löscht ein Kind mit seinem Notenheft. Die anderen bleiben.
+- **Konto löschen:** löscht alles, was die Schule im Browser abgelegt hat, auch ihren Teil im alten gemeinsamen Stand `eulentour-v3`. Was dort der Vorschule gehört, bleibt.
+
+Jede Löschung und das Laden fragen einmal in der Seitenleiste nach, mit „Abbrechen“ und einem roten Knopf.

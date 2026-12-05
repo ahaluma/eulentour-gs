@@ -6,11 +6,11 @@ import { note, neueSchule, istSchule, verbucheSeite, verbucheSpiel, waehleSeiten
 import { NAMEN, GEMURMEL, neuerLaerm, sagtWas, darfReden, LAERM, bitte, antworte, FRAGEN, GESPRAECHE, EINWURF, SCHLUSS, LEHRERIN_SAGT, gespraech, LEHRERIN, DU, plauderei, LEIHEN, KIND_SAGT, kartenAntwort } from '../js/schule/klasse.js';
 import { ARBEIT_MS, PAUSE_MS, SCHULZEIT, istPause, bisPause, pauseNoch, zaehle, zeitUm, proTag, restHeute, LUECKE_MS, schulzeitText } from '../js/schule/zeit.js';
 import { SCHUL_FIGUREN } from '../js/schule/einstieg.js';
-import { SMILEYS } from '../js/besetzung.js';
+import { SMILEYS } from '../js/basis/besetzung.js';
 import { klassenzimmer, kopf } from '../js/schule/bilder.js';
 import { figurVon } from '../js/kinder.js';
-import { findeLaute } from '../js/sprache.js';
-import { ladeNeubau, speichereNeubau, leerNeubau, sicherungText, leseSicherung } from '../js/speicher.js';
+import { findeLaute } from '../js/basis/sprache.js';
+import { lade, speichere, leer, sicherungText, leseSicherung } from '../js/speicher.js';
 import { memoryKarten, doppeltKarten, gemeinsam, MEMORY_PAARE, DOPPELT } from '../js/schule/spiele.js';
 
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -254,7 +254,7 @@ test('Profilbild: Schulkinder wählen eins der Tiere, und es sitzt im Klassenzim
   assert.equal(kopf(LEHRERIN.name, 'hase'), kopf(LEHRERIN.name), 'Frau Eule bleibt die Eule');
   const kind = { schule: { ...neueSchule('Mo', { angelegt: '2026-12-05', geschlecht: 'junge' }), figur: 'igel' } };
   assert.equal(figurVon(kind), 'igel');
-  assert.equal(figurVon({ schule: neueSchule('Mo', { angelegt: '2026-12-05', geschlecht: 'junge' }) }), 'fuchs');
+  assert.equal(figurVon({ schule: neueSchule('Mo', { angelegt: '2026-12-05', geschlecht: 'junge' }) }), null, 'ohne Bild wählt das Kind beim ersten Start');
 });
 
 test('Memory hat acht Paare; bei Doppelt teilen zwei Karten genau ein Bild', () => {
@@ -282,15 +282,15 @@ test('Rekorde der Pausenspiele', () => {
 
 test('Das Schulkind wird gespeichert, geladen und gesichert', () => {
   const lager = { d: {}, getItem(k) { return this.d[k] ?? null; }, setItem(k, v) { this.d[k] = v; }, removeItem(k) { delete this.d[k]; } };
-  const daten = { ...leerNeubau(), profile: [{ schule: neueSchule('Mo', { angelegt: '2026-12-04' }) }] };
+  const daten = { ...leer(), profile: [{ schule: neueSchule('Mo', { angelegt: '2026-12-04' }) }] };
   verbucheSeite(daten.profile[0].schule, { typ: 'kopf', nr: 28, niveau: 2, punkte: 9, max: 10 }, '2026-12-04');
-  speichereNeubau(daten, lager);
-  assert.equal(ladeNeubau(lager).profile[0].schule.seiten.length, 1);
+  speichere(daten, lager);
+  assert.equal(lade(lager).profile[0].schule.seiten.length, 1);
   assert.equal(leseSicherung(sicherungText(daten)).profile[0].schule.name, 'Mo');
-  assert.deepEqual(ladeNeubau({ getItem: () => JSON.stringify({ ...daten, profile: [{ schule: { kaputt: true } }] }) }).profile, []);
+  assert.deepEqual(lade({ getItem: () => JSON.stringify({ ...daten, profile: [{ schule: { kaputt: true } }] }) }).profile, []);
   // Aus der Zeit mit einem Kind je Gerät: daten.schule wird ein Kind in der Liste.
-  const alt = { ...leerNeubau(), schule: daten.profile[0].schule };
-  const wieder = ladeNeubau({ getItem: () => JSON.stringify(alt) });
+  const alt = { ...leer(), schule: daten.profile[0].schule };
+  const wieder = lade({ getItem: () => JSON.stringify(alt) });
   assert.equal(wieder.profile[0].schule.name, 'Mo');
   assert.equal('schule' in wieder, false);
 });

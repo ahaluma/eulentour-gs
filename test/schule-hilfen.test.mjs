@@ -6,7 +6,7 @@ import { TYP_IDS, NIVEAUS, baueSeite } from '../js/schule/aufgaben.js';
 import { HILFEN, hilfeNach, pruefe, punkteFuer, werteVersuche, spruenge, stellenSummen } from '../js/schule/hilfen.js';
 import { hilfeBild } from '../js/schule/hilfbilder.js';
 import { neueSchule, verbucheSeite, typStand } from '../js/schule/noten.js';
-import { VERBOTENE_LAUTE } from '../js/sprache.js';
+import { VERBOTENE_LAUTE } from '../js/basis/sprache.js';
 
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
@@ -218,11 +218,11 @@ test('Korrigierte Seiten bleiben im Heft, richtige Antworten zeigen den Weg', as
   assert.doesNotMatch(html + inhalt, /undefined|NaN/);
   assert.ok(JSON.stringify(s.hefte[0]).length < 4000, 'eine Seite braucht zu viel Platz');
   // Ist der Speicher voll, gehen die ältesten Seiten zum Nachschauen, der Rest wird gespeichert.
-  const { speichereNeubau } = await import('../js/speicher.js');
+  const { speichere } = await import('../js/speicher.js');
   let gross = Infinity;
   const lager = { setItem: (k, v) => { if (v.length > 30000) throw new Error('voll'); gross = v.length; } };
   const daten = { profile: [{ schule: s }] };
-  speichereNeubau(daten, lager);
+  speichere(daten, lager);
   assert.ok(gross <= 30000 && s.hefte.length < 25 && s.hefte.length > 0, `${s.hefte.length}`);
 });
 

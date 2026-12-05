@@ -1,29 +1,22 @@
-# Schule (Modus „Klasse 3“)
+# Schule
 
-Eine eigene Station für Schulkinder ab der dritten Klasse: Mathe üben im Klassenzimmer, mit Noten. Sie ist getrennt von der Welt der Eule: eigener Stand (`schule` im Eintrag des Kindes), keine Eule, keine Tiere. Vom Klassenzimmer führt ein Link zur Eule, wo das Schulkind mit eigenem, getrennt gemessenem Lernstand spielt. Abgeleitet aus `js/schule/`.
+Der Übungsplatz: Mathe üben im Klassenzimmer, mit Frau Eule als Lehrerin, zehn Smileys als Mitschülern, Übungsseiten, Hilfen, Noten und Pausen nach der Uhr. Bisher gibt es Klasse 3 mit einem Ausblick auf Klasse 4. Abgeleitet aus `js/schule/`. Wie Eltern Schulkinder anlegen und begleiten, steht in [Eltern](eltern.md); wie die Seite gebaut ist, in [Technik](technik.md).
 
 ## Für wen
 
 Für starke Rechner der dritten Klasse. Die Aufgaben richten sich am [Hamburger Bildungsplan Mathematik Grundschule (2022)](https://epub.sub.uni-hamburg.de/epub/volltexte/2023/144943/pdf/mathematik_gs_2022.pdf) aus, Zahlenraum bis 1000 und etwas darüber. Schwerpunkte sind, was bei starken Kindern oft noch hakt: Aufgaben genau lesen, Zahlenstrahl mit ungewohnter Skala, systematisch alle Möglichkeiten finden.
 
-## Anlegen und Start
+## Start
 
-- Eltern legen ein Schulkind im Eltern-Blick mit „Schulkind hinzufügen“ an (Alter 7, 8 oder 9). Unter „Profil bearbeiten“ wird ein Kind mit einem Alter ab 7 zum Schulkind. Ein Tipp auf seine Karte auf der Startseite führt ins Klassenzimmer. Ein Schulkind steht neben den anderen Kindern auf der Startseite ([Elternbereich](elternbereich.md#kinder)).
-- Der Start zeigt das Klassenzimmer mit dem Profilbild, wie viel Schulzeit heute noch bleibt, die Klassenwahl (nur Klasse 3 ist da), „Los geht’s“, „Notenheft“, „Meine Seiten“, „Anderes Bild“, dem Link „Zur Eule (Vorschule)“ und „Zur Startseite“ (`zeigeSchulStart` in `js/schule/einstieg.js`). Ist die Schulzeit für heute um, ist „Los geht’s“ grau.
-- **Profilbild:** Jedes Schulkind hat eins, eins der neun Tiere (`SCHUL_FIGUREN` in `js/schule/einstieg.js`; die zehn Smileys sind schon die Mitschüler). Eltern wählen es beim Anlegen und unter „Profil bearbeiten“. Wer noch keins hat, wählt es vor dem ersten Start selbst (`zeigeBildWahl`); ohne Bild geht es nicht in die Schule. Es steht in `schule.figur` und gilt auch als Tier in der Vorschule.
-
-## Eltern in der Schule
-
-Eltern können selbst in die Schule: im Eltern-Blick „In der Schule spielen“. Sie bekommen ein eigenes Notenheft (`daten.elternSchule`), das für kein Kind zählt ([Elternbereich](elternbereich.md#elternmodus-selbst-spielen)).
-
-## Vorschule bei der Eule
-
-Schulkinder dürfen auch in der Welt der Eule spielen. Der Link „Zur Eule (Vorschule)“ startet dort einen Tag wie für jedes andere Kind. Gemessen wird das getrennt: Beim ersten Mal entsteht ein eigener Lernstand der Eulenwelt (`stand` im Eintrag des Kindes, `vorschulStand` in `js/kinder.js`), eingestuft wie mit sechs Jahren, mit der Sprache der Schule. Er zählt nicht für die Noten, und das Notenheft nicht für ihn. Das Tier dort ist das Profilbild; nur ein Schulkind ohne Profilbild bekommt eins nach seinem Geschlecht: die Katze für ein Mädchen, den Fuchs für einen Jungen, ohne Angabe das Smiley. Die Spielzeit gilt wie sonst; nach „Bis morgen“ geht es zur Startseite.
-- Zum Ausprobieren: `?quer=schule` spielt eine Stunde, ohne Schulkind mit einem Probestand, der nicht gespeichert wird.
+- Eltern legen ein Schulkind im Eltern-Blick mit „Schulkind hinzufügen“ an ([Eltern](eltern.md#anlegen)). Ein Tipp auf seine Karte auf der Startseite führt ins Klassenzimmer.
+- Der Start zeigt das Klassenzimmer mit dem Profilbild, wie viel Schulzeit heute noch bleibt, die Klassenwahl (nur Klasse 3 ist da), „Los geht’s“, „Notenheft“, „Meine Seiten“, „Anderes Bild“ und „Zur Startseite“ (`zeigeSchulStart` in `js/schule/einstieg.js`). Ist die Schulzeit für heute um, ist „Los geht’s“ grau.
+- **Profilbild:** Jedes Schulkind hat eins, eins der neun Tiere (`SCHUL_FIGUREN` in `js/schule/einstieg.js`; die zehn Smileys sind schon die Mitschüler). Eltern wählen es beim Anlegen und unter „Profil bearbeiten“. Wer noch keins hat, wählt es vor dem ersten Start selbst (`zeigeBildWahl`); ohne Bild geht es nicht in die Schule. Es steht in `schule.figur`.
+- **Eltern** können selbst üben: im Eltern-Blick „Selbst üben“, mit eigenem Notenheft (`daten.elternSchule`), das für kein Kind zählt ([Eltern](eltern.md#selbst-üben)).
+- **Zum Ausprobieren:** `?probe` spielt eine Stunde, ohne Schulkind mit einem Probestand, der nicht gespeichert wird.
 
 ## Eine Stunde
 
-1. **Klassenzimmer.** Die zehn Smileys aus der Welt der Eule sitzen an ihren Tischen (`MITSCHUELER` in `js/schule/klasse.js`), gezeichnet mit denselben Figuren wie in der Vorschule (`js/quer/figuren.js`). Die Schule hat keine eigenen Figuren. Jeder hat einen Namen und eine Art, die zu seinem Smiley passt: Fiete (Zauberer) vergisst alles, Ida (Königin) weiß alles, Kerem (Koch) hat Hunger, Lotta (Clown) malt heimlich, Ben (Schlafmütze) ist müde, Malia (Sportlerin) spielt Fußball, Jonte (Smiley mit Sonnenbrille) macht Witze, Yusuf (Pirat) sammelt Karten, Pia (Taucherin) flüstert, Emil (Astronautin) zählt die Minuten. Der Platz des Spielers ist vorn in der Mitte: Dort sitzt das Kind selbst mit seinem Profilbild, Heft und Bleistift vor sich auf dem Tisch.
+1. **Klassenzimmer.** Die zehn Smileys aus der Eulentour Vorschule sitzen an ihren Tischen (`MITSCHUELER` in `js/schule/klasse.js`), gezeichnet mit denselben Figuren (`js/basis/figuren.js`, eine Kopie aus der Vorschule). Jeder hat einen Namen und eine Art, die zu seinem Smiley passt: Fiete (Zauberer) vergisst alles, Ida (Königin) weiß alles, Kerem (Koch) hat Hunger, Lotta (Clown) malt heimlich, Ben (Schlafmütze) ist müde, Malia (Sportlerin) spielt Fußball, Jonte (Smiley mit Sonnenbrille) macht Witze, Yusuf (Pirat) sammelt Karten, Pia (Taucherin) flüstert, Emil (Astronautin) zählt die Minuten. Der Platz des Spielers ist vorn in der Mitte: Dort sitzt das Kind selbst mit seinem Profilbild, Heft und Bleistift vor sich auf dem Tisch.
 2. **Tafel.** Die Lehrerin ist die Eule (Frau Eule). Sie geht zur Tafel, schreibt Datum und die offenen Seiten an (bis zu drei, hinter jeder „neu“, „üben“, „★ Klasse 4“ oder „noch einmal“), sagt sie und setzt sich an den Computer. Danach spricht sie nur, wenn es nötig ist, dann streng, aber lustig (`LEHRERIN_SAGT` in `js/schule/klasse.js`): Sie bittet um Ruhe („Ruhe bitte. Ich bin eine Eule. Ich höre sogar eine Maus flüstern.“), beendet Gespräche während der Arbeit, sagt „Jetzt nicht“, wer in der Stille fragt, legt fertige Seiten nach, gibt jeder korrigierten Seite einen kurzen Satz zur Note und sagt Pause, Pausenende, Ende der Schulzeit und Schluss an.
 3. **Gemurmel.** Ab und zu sagt ein Mitschüler etwas (drei Sätze je Kind), oder er fragt einen anderen mit einer der drei Fragen, und der antwortet (`plauderei`). Geredet wird nur über Fußballkarten (Ronaldo oder Messi), Bleistifte und Radiergummis. Alles, was in der Klasse gesagt wird, steht in einer Sprechblase und wird vorgelesen: jeder Mitschüler mit der Stimme seines Smileys, Frau Eule mit der Stimme der Eule (`js/stimmen.js`), im Tempo der Sprachgruppe „schule“. Die Sätze kommen nacheinander, eine Blase bleibt, bis ihr Satz gesprochen ist. Der Ton-Knopf oben rechts schaltet das ab. Öffnet das Kind das Heft, hört das Sprechen sofort auf. Jeder Satz macht es lauter, mit der Zeit wird es leiser. Ab der Grenze bittet die Lehrerin um Ruhe, danach ist es 45 Sekunden still (`LAERM`). Beim Lösen ist Ruhe: Solange das Heft offen ist, sagt niemand etwas.
 4. **Fragen.** Solange das Heft zu ist, bei der Arbeit und in der Pause, kann das Kind einen Mitschüler antippen und ihm eine von genau drei Fragen stellen (`FRAGEN` in `js/schule/klasse.js`): „Hast du Ronaldo oder Messi?“, „Darf ich bitte deinen Bleistift?“ und „Hast du einen Radiergummi?“. Unter den Seitenknöpfen steht der Hinweis dazu. Danach folgt ein kurzes Gespräch (`GESPRAECHE`): Der Mitschüler antwortet nach seiner Art, das Kind sagt etwas dazu (ohne weitere Frage), der Mitschüler antwortet noch einmal. Bei etwa jeder zweiten Frage mischt sich ein anderes Kind ein (`EINWURF`), und während der Arbeit beendet Frau Eule das Gespräch, streng, aber lustig (`SCHLUSS`); in der Pause nicht. Danach ist es bei der Arbeit 15 Sekunden still (`LAERM.stilleNachGespraechMs`); wer dann fragt, bekommt von Frau Eule ein Nein (`jetztNicht`). Das Gemurmel wartet, solange ein Gespräch läuft. Was das Kind sagt, steht in einer Blase über seinem Platz und wird mit seiner eigenen Stimme vorgelesen: der Stimme seiner Figur, nach dem Geschlecht wie ein Junge oder ein Mädchen (`js/stimmen.js`, wie der Spieler in der Eulenwelt).
@@ -116,15 +109,15 @@ Klasse 3 wächst langsam in Klasse 4 hinein; eine eigene Klasse 4 gibt es noch n
 
 ## Notenheft und Eltern-Blick
 
-**Korrigierte Seiten zum Nachschauen:** Jede korrigierte Seite bleibt mit Aufgaben, Antworten und Versuchen in `schule.hefte` (`verbucheHeft`, bis zu 1000 Seiten, etwa 1,5 bis 2,5 KB je Seite, zusammen etwa 2 MB). Im Notenheft, für Kind und Eltern, steht jede als aufklappbare Zeile, und das Kind kommt über den Knopf „Meine Seiten“ auf dem Schulstart direkt dorthin (`zeigeMeineSeiten`, `heftSeitenHtml`); der Inhalt wird erst beim Aufklappen gebaut (`js/schule/heftansicht.js`). Richtige Antworten zeigen darunter Hilfe 1 und 2 als Weg, falsche alle Hilfen bis zur Lösung. Wird der Speicher des Browsers knapp, kürzt `speichereNeubau` zuerst die ältesten gespeicherten Seiten; Noten und Lernstand bleiben.
+**Korrigierte Seiten zum Nachschauen:** Jede korrigierte Seite bleibt mit Aufgaben, Antworten und Versuchen in `schule.hefte` (`verbucheHeft`, bis zu 1000 Seiten, etwa 1,5 bis 2,5 KB je Seite, zusammen etwa 2 MB). Im Notenheft, für Kind und Eltern, steht jede als aufklappbare Zeile, und das Kind kommt über den Knopf „Meine Seiten“ auf dem Schulstart direkt dorthin (`zeigeMeineSeiten`, `heftSeitenHtml`); der Inhalt wird erst beim Aufklappen gebaut (`js/schule/heftansicht.js`). Richtige Antworten zeigen darunter Hilfe 1 und 2 als Weg, falsche alle Hilfen bis zur Lösung. Wird der Speicher des Browsers knapp, kürzt `speichere` (`js/speicher.js`) zuerst die ältesten gespeicherten Seiten; Noten und Lernstand bleiben.
 
 **Richtige Antworten:** Im Heft lassen sich nach einer richtigen Antwort Hilfe 1 und Hilfe 2 über zwei Knöpfe aufklappen (`hilfeKnoepfeHtml`); im Notenheft stehen sie offen („Richtig. So geht der Weg:“), mit Bild, wo es eins gibt.
 
-Das Notenheft zeigt Gesamtnote, Note, Niveau, Seiten und den Anteil richtiger Antworten im 1. Versuch je Typ, die letzten zehn Seiten und die Rekorde der Pause. Das Kind sieht es selbst (Start und Schluss der Stunde), die Eltern im Eltern-Blick auf der Seite des Kindes, darunter getrennt Lernbericht und Lernstand der Vorschule, dazu zurücksetzen und entfernen wie sonst auch.
+Das Notenheft zeigt Gesamtnote, Note, Niveau, Seiten und den Anteil richtiger Antworten im 1. Versuch je Typ, die letzten zehn Seiten und die Rekorde der Pause. Das Kind sieht es selbst (Start und Schluss der Stunde), die Eltern im Eltern-Blick auf der Seite des Kindes im Reiter „Notenheft“.
 
 ## Ton
 
-Trocken, frech, aus dem Schulalltag einer dritten Klasse, mit eigenen Figuren, Namen und Sprüchen. Die Satzregeln der Eulenwelt für Drei- bis Sechsjährige (keine Rechenzeichen, Zahlen als Wort, keine Wertung) gelten hier nicht, die Liste der verbotenen Laute schon.
+Trocken, frech, aus dem Schulalltag einer dritten Klasse, mit eigenen Namen und Sprüchen. Die Satzregeln der Vorschule für Drei- bis Sechsjährige (keine Rechenzeichen, Zahlen als Wort, keine Wertung) gelten hier nicht, die Liste der verbotenen Laute schon (`VERBOTENE_LAUTE` in `js/basis/sprache.js`).
 
 ## Fehlerseite
 
@@ -151,11 +144,11 @@ daten.profile[i].schule = { version: 1, name, klasse: 3, angelegt, alter, geschl
   spiele: { memory: { zeiten: [{ ms, fehler, zuege, datum }], best, gespielt }, doppelt: { … } } }
 ```
 
-Eltern, die selbst in der Schule spielen, haben denselben Stand unter `daten.elternSchule`; für sie gilt keine Schulzeit pro Tag.
+Eltern, die selbst üben, haben denselben Stand unter `daten.elternSchule`; für sie gilt keine Schulzeit pro Tag. Wie die Gerätedaten darum herum aussehen, steht in [Technik](technik.md#speicher).
 
-## Weitere Klassen
+## Klassen
 
-Bisher gibt es nur die dritte Klasse. Klasse 1, 2 und 4 stehen als Platzhalter da: beim Anlegen eines Schulkinds, unter „Profil bearbeiten“ und auf dem Start der Schule als graue Knöpfe mit „bald“ (`KLASSEN`, `klassenWahl` in `js/schule/einstieg.js`), dazu ein Satz in „Hilfe & Infos“.
+Bisher gibt es nur die dritte Klasse. Klasse 1, 2 und 4 stehen als Platzhalter da: beim Anlegen eines Schulkinds, unter „Profil bearbeiten“ und auf dem Start der Schule als graue Knöpfe mit „bald“ (`KLASSEN`, `klassenWahl` in `js/schule/einstieg.js`), dazu ein Hinweis darunter.
 
 Vorschlag, wie sie dazukommen:
 
@@ -193,9 +186,9 @@ Vorschlag, wie sie dazukommen:
 | `js/schule/hilfen.js` | Hilfe 1, Hilfe 2, Lösung je Rechenart, Fehler erkennen, Punkte nach Versuchen (rein) |
 | `js/schule/hilfbilder.js` | Bilder der Hilfen als SVG-Text |
 | `js/schule/spiele.js` | Karten für Memory und Doppelt (rein) |
-| `js/schule/bilder.js` | Mitschüler und Eule aus `js/quer/figuren.js`, Klassenzimmer, Zahlenstrahl, Stellentafel als SVG-Text |
+| `js/schule/bilder.js` | Mitschüler und Eule aus `js/basis/figuren.js`, Klassenzimmer, Zahlenstrahl, Stellentafel als SVG-Text |
 | `js/schule/schule.js` | Bild und Bedienung einer Stunde |
 | `js/schule/notenheft.js` | Notenheft als HTML-Text |
-| `js/schule/einstieg.js` | Anlegen, Start und Eltern-Blick im Rahmen |
+| `js/schule/einstieg.js` | Anlegen, Start, Bildwahl, Notenheft und Eltern im Rahmen (`js/rahmen.js`) |
 | `css/schule.css` | Aussehen; der Raum ist immer 16 zu 9, Größen in `cqh` |
 | `test/schule.test.mjs`, `test/schule-hilfen.test.mjs` | Tests der reinen Teile und der Hilfen |
