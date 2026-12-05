@@ -1,7 +1,7 @@
 // Prüft, dass der Bildschirm beim Spielen an bleibt und danach wieder abdunkeln darf.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Wachhalter } from '../js/quer/wachbleiben.js';
+import { Wachhalter } from '../js/basis/wachbleiben.js';
 
 function geraet() {
   const lauscher = {};

@@ -10,11 +10,11 @@ export { notenheftHtml };
 import { OFFENE_SEITEN, fuelleSeiten, legeWeg, verbucheSeite, verbucheHeft, verbucheSpiel, typStand, gesamtNote, alsText, NOTENWORT, sekunden } from './noten.js';
 import { MITSCHUELER, LEHRERIN, neuerLaerm, sagtWas, darfReden, naechsterSprecher, plauderei, bitte, antworte, lehrerinSagt, tafelSatz, nachlegenSatz, korrektur, zurueckGeben, FRAGEN, gespraech, LAERM, DU, KIND_SAGT, kartenAntwort } from './klasse.js';
 import { zaehle, istPause, bisPause, pauseNoch, zeitUm, uhrText, tagVon } from './zeit.js';
-import { SPIELER } from '../besetzung.js';
+import { SPIELER } from '../basis/besetzung.js';
 import { klassenzimmer, kopf, PLAETZE, MEIN_PLATZ, LEHRERIN_PULT, LEHRERIN_TAFEL, NACHBAR } from './bilder.js';
 import { memoryKarten, doppeltKarten, gemeinsam, doppeltZeit, DOPPELT } from './spiele.js';
-import { BILD } from '../quer/hausdinge.js';
-import { bildProzent } from '../quer/bildkarte.js';
+import { BILD } from '../basis/hausdinge.js';
+import { bildProzent } from '../basis/bildkarte.js';
 
 const heute = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const sterne = (n) => '★'.repeat(n) + '☆'.repeat(Math.max(0, 3 - n));
@@ -28,7 +28,7 @@ export const ZEIT_UM = 'zeitUm';
 
 export class Schule {
   // wurzel: das Element, in das die Schule zeichnet. schule: der Stand (daten.schule). tempo: 1 oder 0,03.
-  // sprecher: die Sprachausgabe des Rahmens (js/quer/sprechen.js); ohne sie bleiben die Sprechblasen stumm.
+  // sprecher: die Sprachausgabe des Rahmens (js/basis/sprechen.js); ohne sie bleiben die Sprechblasen stumm.
   // figur: das Profilbild des Kindes; es sitzt damit an seinem Platz und spricht mit der Stimme der Figur des
   // Spielers. grenze: die Schulzeit des Tages in Minuten, ohne Grenze (Eltern) null.
   constructor(wurzel, schule, { sichere = () => {}, zufall = Math.random, tempo = 1, jetzt = () => Date.now(), sprecher = null, figur = schule.figur ?? null, grenze = null } = {}) {
@@ -924,7 +924,7 @@ export class Schule {
     let runde = 0, fehler = 0, start = null;
     karte.innerHTML = `<div class="spielfeld voll"><div class="anzeige"><span>Doppelt</span><span id="zeit">0,0 s</span><span id="runde"></span><span id="fehler">0 Fehler</span></div>
       <div class="doppelt"><div class="dkarte" id="links"></div><div class="dkarte" id="rechts"></div></div></div>`;
-    // Lage und Größe der Bilder wie bei „Gleiches Bild finden“ im Kinderzimmer (js/quer/bildkarte.js).
+    // Lage und Größe der Bilder wie bei „Gleiches Bild finden“ im Kinderzimmer (js/basis/bildkarte.js).
     const zeichne = (el, bilder) => {
       el.innerHTML = bilder.map((b, j) => {
         const { links, oben, breite } = bildProzent(bilder.length, j);

@@ -1,4 +1,4 @@
-// Prüft, dass der Service Worker alle Dateien des Spiels ablegt.
+// Prüft, dass der Service Worker alle Dateien der Seite ablegt.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -13,7 +13,7 @@ function alle(ordner) {
 }
 
 test('Der Vorrat enthält jede Datei des Spiels', () => {
-  const noetig = ['index.html', 'eulentour.webmanifest', ...alle('css'), ...alle('inhalt'), ...alle('js'), ...alle('symbol'), ...alle('schrift').filter((d) => d.endsWith('.woff2'))].sort();
+  const noetig = ['index.html', 'eulentour.webmanifest', ...alle('css'), ...alle('js'), ...alle('symbol'), ...alle('schrift').filter((d) => d.endsWith('.woff2'))].sort();
   const fehlt = noetig.filter((d) => !liste.includes(d));
   assert.deepEqual(fehlt, [], 'Diese Dateien fehlen in DATEIEN in sw.js');
 });
@@ -25,7 +25,7 @@ test('Der Vorrat nennt nur Dateien, die es gibt', () => {
 });
 
 test('Die Seite meldet den Service Worker an', () => {
-  assert.match(readFileSync(new URL('js/quer/rahmen.js', wurzel), 'utf8'), /serviceWorker\.register\('sw\.js'\)/);
+  assert.match(readFileSync(new URL('js/rahmen.js', wurzel), 'utf8'), /serviceWorker\.register\('sw\.js'\)/);
   assert.match(readFileSync(new URL('index.html', wurzel), 'utf8'), /src="js\/los\.js"/);
 });
 
@@ -36,4 +36,9 @@ test('Das Manifest nennt nur Symbole, die es gibt, und die Seite verweist darauf
   const seite = readFileSync(new URL('index.html', wurzel), 'utf8');
   assert.match(seite, /rel="manifest" href="eulentour\.webmanifest"/);
   assert.ok(existsSync(new URL(seite.match(/rel="apple-touch-icon" href="([^"]+)"/)[1], wurzel)));
+});
+
+test('Der Service Worker räumt nur eigene Vorräte weg: Die Vorschule liegt auf derselben Domain', () => {
+  assert.match(sw, /const VORSATZ = 'eulentour-gs-'/);
+  assert.match(sw, /n\.startsWith\(VORSATZ\) && n !== VORRAT/);
 });

@@ -1,8 +1,8 @@
 // Die Elternsperre vor dem Eltern-Blick (js/quer/elternsperre.js, docs/elternbereich.md#elternsperre).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sperrAufgabe, geloest, istOffen, OFFEN_MS } from '../js/quer/elternsperre.js';
-import { zufallMit } from '../js/quer/werkzeug.js';
+import { sperrAufgabe, geloest, istOffen, OFFEN_MS } from '../js/elternsperre.js';
+import { zufallMit } from '../js/basis/werkzeug.js';
 
 test('Die Aufgabe ist einstellig mal einstellig, von 3 bis 9', () => {
   const zufall = zufallMit(7);

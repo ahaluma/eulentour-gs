@@ -1,7 +1,7 @@
 // Die Bilder der Schule als SVG-Text (docs/schule.md): die Smileys der Eulenwelt, die Eule als Lehrerin, das Klassenzimmer,
 // der Zahlenstrahl und die Stellentafel. Kein DOM: Die Funktionen liefern nur Text.
 import { MITSCHUELER } from './klasse.js';
-import { FIG, KOPF_Y } from '../quer/figuren.js';
+import { FIG, KOPF_Y } from '../basis/figuren.js';
 
 // Ein Mitschüler am Tisch: die Figur aus der Welt der Eule, so verkleinert, dass der Kopf (Radius 58) etwa so
 // groß ist wie ein Kopf mit Radius 40 und bei 0 0 sitzt. Beine und Bauch verschwinden hinter dem Tisch.
