@@ -4,6 +4,37 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Klasse 1 und Vorlesen
+
+- Klasse 1 ist da, mit 11 Themen bis 20: Zählen, Vergleichen, Zerlegen, Plus und Minus bis 10 und bis 20, Zahlenstrahl, Formen, Muster, Geld, volle Stunden und Rechengeschichten. Viele Aufgaben zeigen ein Zwanzigerfeld mit Plättchen.
+- Frau Eule liest in Klasse 1 jede Aufgabe vor. In Klasse 2 gibt es dafür einen Knopf 🔊 vor der Aufgabe.
+- Kinder in Klasse 1 bekommen Themen aus Klasse 2 auf den Sternplatz, sobald die passenden Themen sitzen. Mit 6 Jahren schlägt die Schule Klasse 1 vor.
+
+### Klasse 2
+
+- Klasse 2 ist da, mit 13 Themen: Zahlen bis 100, Plus und Minus bis 100, Ergänzen und Platzhalter, Verdoppeln und Halbieren, das Einmaleins, Zahlenstrahl, Geld, die Uhr, Zentimeter und Meter, Formen und Körper, Strichlisten und Diagramme, Zahlenmauern und Muster, Rechengeschichten. Kurze Sätze, alle mit Hilfe 1, Hilfe 2 und Lösung.
+- Kinder in Klasse 2 bekommen Themen aus Klasse 3 auf den Sternplatz, sobald die passenden Themen der Klasse 2 auf drei Sternen mit Note 2 oder besser sitzen.
+- Mit 7 Jahren schlägt die Schule beim Anlegen Klasse 2 vor.
+
+### Klasse 4
+
+- Klasse 4 ist da, mit 15 Themen: Zahlen bis zur Million, Runden und Überschlagen, Kopfrechnen mit großen Zahlen, schriftlich addieren, subtrahieren, multiplizieren und dividieren, Größen mit Komma, Liter und Tonnen, Zeitspannen, Brüche im Alltag, Umfang, Fläche und Maßstab, Körper, Sachaufgaben mit zwei Schritten, Daten und Chancen, Platzhalter und Tabellen.
+- Kinder in Klasse 3 bekommen Themen aus Klasse 4 auf den Sternplatz, sobald die passenden Themen der Klasse 3 auf drei Sternen mit Note 2 oder besser sitzen.
+- Eltern wählen Klasse 4 beim Anlegen (mit 9 oder 10 Jahren vorgeschlagen) oder wechseln unter „Profil bearbeiten“.
+
+### Klasse 3: die einfachen und fehlenden Teile
+
+- Acht neue Themen in Klasse 3: Zahlen bis 1000 vergleichen und zählen (mit <, > und = zum Tippen), Plus und Minus Schritt für Schritt, Einmaleins-Reihen, Sachaufgaben mit einem Schritt, Geld in Euro und Cent, Muster und Zuordnungen, Lage, Wege und Figuren im Plan, Zufall mit „sicher, möglich, unmöglich“. Alle mit Hilfe 1, Hilfe 2 und Lösung.
+- Beim Anlegen wählen Eltern den Start: Leicht (alles mit einem Stern, zuerst die Grundlagen), Normal oder Stark. Schulkinder von früher bleiben bei Stark.
+- Knöpfe zum Wählen stehen genau in der Lücke der Aufgabe.
+
+### Klassen
+
+- Die Schule kennt jetzt Klassen mit eigenen Aufgabentypen. Eltern wählen die Klasse beim Anlegen, das Alter (jetzt 6 bis 10) schlägt sie vor; unter „Profil bearbeiten“ lässt sie sich wechseln. Noten und offene Seiten der alten Klasse bleiben dabei. Das Kind wechselt die Klasse nicht selbst; Eltern, die selbst üben, wählen sie auf ihrem Start.
+- Übergang für starke Kinder: Der Sternplatz holt Typen der nächsten Klasse, sobald ihre Vorläufer auf ★★★ mit Note 2 oder besser sitzen. Sitzen alle Sternthemen, schlägt der Eltern-Blick den Wechsel vor.
+- Neue Antwortart zum Wählen: Knöpfe wie <, > und = statt Ziffern.
+- Das Notenheft nennt die Klasse und zeigt ihre Typen und Seiten.
+
 ### Trennung von der Vorschule
 
 - Die Schule ist jetzt eine eigene Seite, die Eulentour Schule, unter https://ahaluma.github.io/eulentour-gs/. Die Vorschule für Kinder von 3 bis 6 ist die [Eulentour Vorschule](https://ahaluma.github.io/eulentour-vs/) im Repository `eulentour-vs`.

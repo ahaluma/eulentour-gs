@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TYP_IDS, NIVEAUS, baueSeite } from '../js/schule/aufgaben.js';
+import { KLASSEN_DA, klasseVon } from '../js/schule/klassen.js';
 import { HILFEN, hilfeNach, pruefe, punkteFuer, werteVersuche, spruenge, stellenSummen } from '../js/schule/hilfen.js';
 import { hilfeBild } from '../js/schule/hilfbilder.js';
 import { neueSchule, verbucheSeite, typStand } from '../js/schule/noten.js';
@@ -11,9 +12,13 @@ import { VERBOTENE_LAUTE } from '../js/basis/sprache.js';
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
 // Alle Teile aus vielen Seiten aller Typen und Niveaus.
+// Alle Klassen: jede Klasse baut ihre Seiten selbst (js/schule/klassen.js).
 function alleTeile(runden = 60) {
   const z = zufallMit(11), l = [];
-  for (let k = 0; k < runden; k++) for (const t of TYP_IDS) for (const n of NIVEAUS) for (const a of baueSeite(t, n, z, 1).aufgaben) for (const teil of a.teile) l.push(teil);
+  for (const k of KLASSEN_DA) {
+    const kl = klasseVon({ klasse: k });
+    for (let r = 0; r < runden; r++) for (const t of kl.TYP_IDS) for (const n of NIVEAUS) for (const a of kl.baueSeite(t, n, z, 1).aufgaben) for (const teil of a.teile) l.push(teil);
+  }
   return l;
 }
 const TEILE = alleTeile();
@@ -37,7 +42,8 @@ test('Hilfe 1 verrät nie das Ergebnis, die Lösung endet mit ihm, und nichts is
       for (const x of t.antwort) assert.match(l, alsZahl(x), `${t.hilfe.art}: ${l}`);
       continue;
     }
-    if (!alsZahl(t.antwort).test(t.text)) assert.doesNotMatch(h1, alsZahl(t.antwort), `${t.hilfe.art} verrät: ${h1} (${t.text})`);
+    // Bei Knöpfen zum Wählen darf Hilfe 1 die Knöpfe erklären („sicher“, „möglich“, „unmöglich“).
+    if (t.art !== 'wahl' && !alsZahl(t.antwort).test(t.text)) assert.doesNotMatch(h1, alsZahl(t.antwort), `${t.hilfe.art} verrät: ${h1} (${t.text})`);
     assert.match(l, new RegExp(`(^|[^0-9])${t.antwort}( Cent| cm| min| g| m)?$`), `${t.hilfe.art}: ${l} soll mit ${t.antwort} enden`);
   }
 });

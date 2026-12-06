@@ -15,12 +15,45 @@ export function gitter({ breite, hoehe, felder, achse = null }) {
   return svg(breite * k + 20, hoehe * k + y0 + 10, s, 'Kästchengitter');
 }
 
+// Ein Plan mit nummerierten Feldern, Reihe für Reihe von links oben. start: ein Feld, das markiert ist.
+export function plan({ breite, hoehe, start = null }) {
+  const k = 52;
+  let s = '';
+  for (let y = 0; y < hoehe; y++) for (let x = 0; x < breite; x++) {
+    const n = y * breite + x + 1, an = n === start;
+    s += `<rect x="${10 + x * k}" y="${10 + y * k}" width="${k}" height="${k}" fill="${an ? '#ffe28a' : '#fff'}" stroke="#7a8a9a" stroke-width="2"/>${text(10 + x * k + k / 2, 10 + y * k + k / 2 + 8, n, { g: 22, w: an ? 800 : 600, f: an ? ROT : D })}`;
+  }
+  return svg(breite * k + 20, hoehe * k + 20, s, 'Plan mit Feldern');
+}
+
+// Eine Pizza in n gleiche Stücke geteilt, k davon gegessen (hell).
+export function pizza({ n, k }) {
+  const r = 90, cx = 110, cy = 110;
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const a0 = (i / n) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2, gross = 1 / n > 0.5 ? 1 : 0;
+    s += `<path d="M${cx} ${cy}L${(cx + r * Math.cos(a0)).toFixed(1)} ${(cy + r * Math.sin(a0)).toFixed(1)}A${r} ${r} 0 ${gross} 1 ${(cx + r * Math.cos(a1)).toFixed(1)} ${(cy + r * Math.sin(a1)).toFixed(1)}Z" fill="${i < k ? '#f6efe2' : '#f4b942'}" stroke="${D}" stroke-width="3"${i < k ? ' stroke-dasharray="6 5"' : ''}/>`;
+  }
+  return svg(220, 220, s, 'Pizza');
+}
+
+// Ein Rechteck auf Zentimeterpapier, l lang und b breit.
+export function rechteck({ l, b }) {
+  const k = 34, x0 = 14, y0 = 14;
+  let s = `<rect x="${x0}" y="${y0}" width="${l * k}" height="${b * k}" fill="#cfe3f7" stroke="${D}" stroke-width="3"/>`;
+  for (let i = 1; i < l; i++) s += `<path d="M${x0 + i * k} ${y0}v${b * k}" stroke="#7a9cc0" stroke-width="1"/>`;
+  for (let j = 1; j < b; j++) s += `<path d="M${x0} ${y0 + j * k}h${l * k}" stroke="#7a9cc0" stroke-width="1"/>`;
+  s += text(x0 + (l * k) / 2, y0 + b * k + 26, `${l} cm`, { g: 20 }) + text(x0 + l * k + 34, y0 + (b * k) / 2 + 7, `${b} cm`, { g: 20 });
+  return svg(x0 + l * k + 70, y0 + b * k + 36, s, 'Rechteck');
+}
+
 const FORM = {
   Quadrat: ['M60 60H200V200H60Z', ['M130 40V220', 'M40 130H220', 'M50 50L210 210', 'M210 50L50 210']],
   Rechteck: ['M30 80H230V180H30Z', ['M130 60V200', 'M10 130H250']],
   Dreieck: ['M130 30L230 203H30Z', ['M130 20V215', 'M30 203L180 116', 'M230 203L80 116']],
   Herz: ['M130 210C40 150 30 90 70 65C100 45 125 65 130 85C135 65 160 45 190 65C230 90 220 150 130 210Z', ['M130 30V225']],
   Sechseck: ['M80 43H180L230 130L180 217H80L30 130Z', ['M30 130H230', 'M80 43L180 217', 'M180 43L80 217', 'M130 30V230', 'M55 87L205 173', 'M205 87L55 173']],
+  Kreis: ['M130 30A100 100 0 1 1 129.9 30Z', ['M130 20V240', 'M20 130H240']],
   Raute: ['M130 30L210 130L130 230L50 130Z', ['M130 20V240', 'M40 130H220']],
 };
 export function form({ name, achsen = false }) {

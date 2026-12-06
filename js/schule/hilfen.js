@@ -10,6 +10,12 @@ import { HILFEN_MAUERN } from './hilfen-mauern.js';
 import { HILFEN_RAUM } from './hilfen-raum.js';
 import { HILFEN_VORGRIFF } from './hilfen-vorgriff.js';
 import { HILFEN_GLATT } from './hilfen-glatt.js';
+import { HILFEN_EINFACH } from './hilfen-einfach.js';
+import { HILFEN_WEITERE } from './hilfen-weitere.js';
+import { HILFEN_KLASSE4 } from './hilfen-klasse4.js';
+import { HILFEN_KLASSE2 } from './hilfen-klasse2.js';
+import { HILFEN_KLASSE1 } from './hilfen-klasse1.js';
+import { stimmt } from './bausteine.js';
 
 // Punkte je Teil nach Versuchen: richtig beim 1. Versuch 1, beim 2. ½, beim 3. ¼, nach der Lösung 0.
 export const PUNKTE = [1, 0.5, 0.25, 0];
@@ -66,10 +72,11 @@ function ergaenzSchritte(x, ziel) {
 export function stellenSummen(zahlen) {
   const l = [];
   let u = 0;
-  for (let st = 1; st <= 1000; st *= 10) {
+  // Bis zu den Hunderttausendern: Klasse 4 addiert bis zur Million.
+  for (let st = 1; st <= 100000; st *= 10) {
     const s = zahlen.reduce((a, x) => a + (Math.floor(x / st) % 10), 0) + u;
     if (st > Math.max(...zahlen) && s === 0) break;
-    l.push({ stelle: { 1: 'Einer', 10: 'Zehner', 100: 'Hunderter', 1000: 'Tausender' }[st], summe: s, mitUebertrag: u, ziffer: s % 10, uebertrag: Math.floor(s / 10) });
+    l.push({ stelle: { 1: 'Einer', 10: 'Zehner', 100: 'Hunderter', 1000: 'Tausender', 10000: 'Zehntausender', 100000: 'Hunderttausender' }[st], summe: s, mitUebertrag: u, ziffer: s % 10, uebertrag: Math.floor(s / 10) });
     u = Math.floor(s / 10);
   }
   return l;
@@ -261,7 +268,7 @@ export const HILFEN = {
     h2: ({ zahlen }) => { const s = stellenSummen(zahlen)[0]; return `Einer: ${zahlen.map((x) => x % 10).join(' + ')} = ${s.summe}. Schreib ${s.ziffer}${s.uebertrag ? `, Übertrag ${s.uebertrag}` : ''}. Jetzt die Zehner.`; },
     loesung: ({ zahlen }, a) => `${stellenSummen(zahlen).map((s) => `${s.stelle} ${s.summe}`).join(', ')} → ${a}`,
     fehler: ({ zahlen }, x) => {
-      const ohne = [1, 10, 100, 1000].reduce((s, st) => s + (zahlen.reduce((a, z) => a + (Math.floor(z / st) % 10), 0) % 10) * st, 0);
+      const ohne = [1, 10, 100, 1000, 10000, 100000].reduce((s, st) => s + (zahlen.reduce((a, z) => a + (Math.floor(z / st) % 10), 0) % 10) * st, 0);
       return x === ohne ? 'Übertrag vergessen? Ergibt eine Stelle 10 oder mehr, kommt der Übertrag in die nächste Stelle.' : allgemein(null, x, zahlen.reduce((s, z) => s + z, 0));
     },
     bild: ({ zahlen }) => ({ art: 'schriftlich', zahlen, uebertrag: stellenSummen(zahlen).map((s) => s.uebertrag) }),
@@ -458,6 +465,11 @@ export const HILFEN = {
   ...HILFEN_RAUM,
   ...HILFEN_VORGRIFF,
   ...HILFEN_GLATT,
+  ...HILFEN_EINFACH,
+  ...HILFEN_WEITERE,
+  ...HILFEN_KLASSE4,
+  ...HILFEN_KLASSE2,
+  ...HILFEN_KLASSE1,
 };
 
 // Die Teile eines Zahlworts: „neunhundert“ und „achtundfünfzig“. Rein.
@@ -503,7 +515,7 @@ export function pruefe(teil, eingabe) {
     const fehlt = teil.antwort.filter((x) => !l.includes(x)), falsch = l.filter((x) => !teil.antwort.includes(x));
     return { richtig: !fehlt.length && !falsch.length, fehlt, falsch };
   }
-  return { richtig: eingabe !== '' && eingabe != null && Number(eingabe) === teil.antwort };
+  return { richtig: stimmt(teil, eingabe) };
 }
 
 // Wertet eine Seite nach Versuchen. stand[a][i] = { fehlversuche, richtig } für jeden Teil.

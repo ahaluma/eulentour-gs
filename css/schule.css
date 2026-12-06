@@ -56,6 +56,9 @@
 #heft .feld.gut{border-color:#5fae3a;background:#eef9e6}
 #heft .feld.falsch{border-color:#c0392b;background:#fdecea;text-decoration:line-through}
 #heft .rot{color:#c0392b;font:600 calc(3*var(--u))/1 'Fredoka',system-ui,sans-serif;transform:rotate(-3deg);display:inline-block}
+#heft .feld.wahlen{display:inline-flex;gap:calc(.8*var(--u));height:auto;min-height:calc(5.6*var(--u));padding:calc(.5*var(--u));align-items:center;cursor:default}
+#heft .wknopf{appearance:none;min-width:calc(6*var(--u));min-height:calc(4.4*var(--u));border:calc(.3*var(--u)) solid #9fb4d4;background:#fff;border-radius:var(--u);padding:0 calc(1.2*var(--u));font:600 calc(2.8*var(--u))/1 Fredoka,system-ui,sans-serif;color:#1d3f73;cursor:pointer}
+#heft .wknopf[aria-pressed="true"]{border-color:#1d3f73;background:#dfe9fb}
 #heft .chips{display:flex;flex-wrap:wrap;gap:calc(.8*var(--u))}
 #heft .chip{appearance:none;border:calc(.3*var(--u)) solid #9fb4d4;background:#fff;border-radius:calc(3*var(--u));padding:calc(.6*var(--u)) calc(1.4*var(--u));font:600 calc(2.8*var(--u))/1 Fredoka,system-ui,sans-serif;color:#1d3f73}
 #heft .chip.gut{border-color:#5fae3a;background:#eef9e6}
@@ -80,6 +83,7 @@
 #heft .aufgbild.tabelle svg,#heft .aufgbild.kugeln svg{width:calc(26*var(--u))}
 #heft .aufgbild.saeulen svg,#heft .aufgbild.mauer svg,#heft .aufgbild.gitter svg{width:calc(44*var(--u))}
 #heft .aufgbild.form svg,#heft .aufgbild.koerper svg,#heft .aufgbild.bauplan svg{width:calc(22*var(--u))}
+#heft .aufgbild.zwanzig svg{width:calc(60*var(--u))}
 #heft .hilfe svg.stellen{display:inline-block;width:calc(20*var(--u));margin-right:var(--u)}
 #heft .punkte{font:700 calc(3.2*var(--u))/1 Fredoka,system-ui,sans-serif;color:#c0392b;text-align:right}
 #heft .punkte small{font-size:.65em;display:block}
@@ -185,7 +189,7 @@
   #quer.hochkant #heft .aufgabe{grid-template-columns:calc(5*var(--u)) 1fr;column-gap:calc(1.4*var(--u))}
   #quer.hochkant #heft .punkte{grid-column:2;text-align:left}
   #quer.hochkant #heft .feld{min-width:56px;height:max(44px,calc(5.6*var(--u)))}
-  #quer.hochkant #heft .chip,#quer.hochkant #heft .haken,#quer.hochkant #heft .hknopf{min-height:40px}
+  #quer.hochkant #heft .wknopf,#quer.hochkant #heft .chip,#quer.hochkant #heft .haken,#quer.hochkant #heft .hknopf{min-height:40px}
   #quer.hochkant #heft .aufgnav button{width:44px;height:44px}
   #quer.hochkant #seitenleiste{position:relative;inset:auto;width:auto;flex:none;gap:8px}
   #quer.hochkant #fluester{flex:none;max-height:calc(22*var(--lang))}
@@ -239,3 +243,10 @@
 #karte .reihe.mitte{justify-content:center}
 #karte #imKlassenzimmer{margin-top:2cqh}
 #blasen .blase.du{border:.3cqh solid #2f6f9f}
+
+/* Vorlesen (Klasse 1 und 2): ein runder Knopf vor dem Titel der Aufgabe. */
+.aufgabe .vorlesen {
+  inline-size: 2.2em; block-size: 2.2em; border-radius: 50%; border: 2px solid #1f5fa8; background: #eef4fc;
+  font-size: 0.95em; line-height: 1; cursor: pointer; vertical-align: middle; margin-inline-end: 0.3em;
+}
+.aufgabe .vorlesen:active { background: #d6e5f8; }
