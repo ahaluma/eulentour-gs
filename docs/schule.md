@@ -115,7 +115,7 @@ Starke Kinder bekommen Aufgaben der nächsten Klasse, Thema für Thema, auf dem 
 - **Typen der nächsten Klasse:** Jeder Typ einer Klasse kann in `TYPEN[t].aus` seine Vorläufer in der Klasse davor nennen. Stehen alle Vorläufer auf ★★★ und sitzen mit Note 2 oder besser (`UEBERGANG_NOTE`), und sitzen seine Grundlagen in der eigenen Klasse (`braucht`), liegt er als Sternseite bereit (`stern: true` an der Seite, gebaut mit dem Bauer seiner Klasse). Was einmal als Sternseite geübt wurde, bleibt frei. Niveau und Noten gehören dem Typ: Wechselt das Kind später in die Klasse, macht es dort weiter, wo es auf dem Sternplatz stand.
 - **Niveau 4:** Einige Typen haben ein viertes Niveau mit Stoff der nächsten Klasse (bisher Klasse 3, siehe unten).
 
-Auf dem Sternplatz kommt zuerst, was wackelt, dann ein neuer Typ der nächsten Klasse in der Reihenfolge ihres Buchs, sonst der am längsten nicht geübte. An der Tafel steht „★ Klasse 4“ (die nächste Klasse, in Klasse 2 „★ Klasse 3“), Frau Eule sagt es dazu. Sitzen alle Sternthemen (Niveau 4 erreicht oder Typ der nächsten Klasse geübt, jeweils mit Note 2 oder besser), steht im Notenheft „Bereit für Klasse 4“ (`sternStand`), und gibt es die Klasse schon, schlägt der Eltern-Blick „In Klasse 4 wechseln“ vor. Klasse 2 hat kein Niveau 4; ihre Sternseiten sind alle Typen der Klasse 3. Klasse 4 hat keine nächste Klasse und damit keinen Sternplatz; dort liegt eine zweite normale Seite.
+Auf dem Sternplatz kommt zuerst, was wackelt, dann ein neuer Typ der nächsten Klasse in der Reihenfolge ihres Buchs, sonst der am längsten nicht geübte. An der Tafel steht „★ Klasse 4“ (die nächste Klasse, in Klasse 2 „★ Klasse 3“), Frau Eule sagt es dazu. Sitzen alle Sternthemen (Niveau 4 erreicht oder Typ der nächsten Klasse geübt, jeweils mit Note 2 oder besser), steht im Notenheft „Bereit für Klasse 4“ (`sternStand`), und gibt es die Klasse schon, schlägt der Eltern-Blick „In Klasse 4 wechseln“ vor. Klasse 1 und 2 haben kein Niveau 4; ihre Sternseiten sind Typen der nächsten Klasse. Klasse 4 hat keine nächste Klasse und damit keinen Sternplatz; dort liegt eine zweite normale Seite.
 
 ### Niveau 4 in Klasse 3
 
@@ -171,14 +171,32 @@ Eltern, die selbst üben, haben denselben Stand unter `daten.elternSchule`; für
 
 ## Klassen
 
-Jede Klasse bringt ihre Aufgabentypen mit; `js/schule/klassen.js` wählt sie nach `schule.klasse` (`klasseVon`). Es gibt Klasse 2 (`js/schule/klasse2.js`, siehe [Klasse 2](#klasse-2)), Klasse 3 (`js/schule/aufgaben.js`) und Klasse 4 (`js/schule/klasse4.js`, siehe [Klasse 4](#klasse-4)); Klasse 1 steht als grauer Knopf mit „bald“ da (`klassenWahl` in `js/schule/einstieg.js`).
+Jede Klasse bringt ihre Aufgabentypen mit; `js/schule/klassen.js` wählt sie nach `schule.klasse` (`klasseVon`). Es gibt Klasse 1 (`js/schule/klasse1.js`, siehe [Klasse 1](#klasse-1)), Klasse 2 (`js/schule/klasse2.js`, siehe [Klasse 2](#klasse-2)), Klasse 3 (`js/schule/aufgaben.js`) und Klasse 4 (`js/schule/klasse4.js`, siehe [Klasse 4](#klasse-4)). Fehlt eine Klasse, steht sie als grauer Knopf mit „bald“ da (`klassenWahl` in `js/schule/einstieg.js`).
 
 - **Eine Datei je Klasse** mit `TYPEN`, `TYP_IDS`, `baueSeite` und `maxNiveau` in derselben Form wie `aufgaben.js`; jeder Teil trägt `teil.hilfe = { art, … }`. Sie wird in `DA` in `klassen.js` eingetragen. Die Namen der Typen sind über alle Klassen eindeutig, damit `niveau` und `seiten` flach bleiben und nichts gemischt wird (Test in `test/klassen.test.mjs`).
 - **Alles andere ist geteilt:** Klassenzimmer, Lehrerin, Pause, Noten, Notenheft, Hilfen und ihre Bilder.
 - **Klasse wählen:** Eltern wählen sie beim Anlegen; das Alter schlägt sie vor (6 → 1, 7 → 2, 8 → 3, 9 und 10 → 4, `klasseZumAlter`), solange es die Klasse gibt, sonst Klasse 3. Ein Kind wechselt sie nicht selbst.
 - **Klasse wechseln:** Eltern unter „Profil bearbeiten“ oder mit „In Klasse … wechseln“, wenn alle Sternthemen sitzen ([Übergang](#übergang-in-die-nächste-klasse)). `wechsleKlasse` behält Noten, Niveaus und korrigierte Seiten; die offenen Seiten der alten Klasse warten in `schule.geparkt` und liegen beim Zurückwechseln wieder da. Das Notenheft zeigt die Typen und Seiten der jetzigen Klasse; die Fehlerseite nimmt nur Aufgaben aus ihr.
 - **Antworten zum Wählen** (`art: 'wahl'`, `waehle` in `js/schule/bausteine.js`): Statt Ziffern stehen Knöpfe da, etwa <, > und = oder „sicher“, „möglich“, „unmöglich“. `antwort` ist der richtige Knopf als Text, gewertet wie eine Zahl: ein Punkt, drei Abgaben, Hilfen wie sonst.
-- **Plan:** Klasse 1 (braucht Vorlesen: Die Lehrerin spricht Titel und Aufgabe, Bilder ersetzen lange Sätze, kürzere Seiten).
+- **Vorlesen** (`js/schule/vorlesen.js`, `vorlesen` in `klassen.js`): In Klasse 1 liest Frau Eule jede Aufgabe vor, sobald sie im Heft erscheint; in Klasse 2 steht vor dem Titel ein Knopf 🔊 dafür. `vorleseText` macht aus Titel und Teilen einen Satz fürs Ohr: Rechenzeichen werden Wörter („plus“, „gleich“), die Lücke „?“ wird „wie viel“, „1Z 4E“ wird „1 Zehner 4 Einer“, Knöpfe zum Wählen werden genannt („Tippe kleiner, größer oder gleich“). Ohne Ton bleibt es still; die Aufgabe steht ja da.
+
+## Klasse 1
+
+`js/schule/klasse1.js`, Hilfen in `js/schule/hilfen-klasse1.js`. Zahlenraum bis 20, Zerlegen, Plus und Minus bis 10 und über die 10, wie es der Bildungsplan für das Ende der Klasse 1 nennt. Weil Kinder noch nicht sicher lesen, liest Frau Eule jede Aufgabe vor ([Vorlesen](#klassen)), die Sätze sind ganz kurz, eine Seite hat höchstens vier Aufgaben, und viele Aufgaben zeigen das Zwanzigerfeld (`zwanzig` in `js/schule/aufgbilder.js`: zwei Reihen zu zehn, blau, was da ist, rot, was dazukommt, durchgestrichen, was weggeht). Alle Antworten bleiben bis 20 (Test). Die Sternseiten kommen aus Klasse 2.
+
+| Typ | Inhalt | Braucht | Führt in Klasse 2 zu |
+| --- | --- | --- | --- |
+| Zählen bis 20 | Plättchen im Zwanzigerfeld zählen, Zahl davor und danach, ★★ 1Z 4E, ★★★ rückwärts zählen | – | Zahlen bis 100 |
+| Größer, kleiner, gleich | zwei Reihen Plättchen vergleichen, Zahlen mit <, > und = (Knöpfe), ★★ größte und kleinste Zahl | – | Zahlen bis 100 |
+| Zahlen zerlegen | 7 = 3 + ? mit Bild, verliebte Zahlen bis 10, ★★★ bis 20 | – | Ergänzen und Platzhalter |
+| Plus und Minus bis 10 | dazu und weg mit Bild, gemischte Päckchen, ★★ Platzhalter, ★★★ ? − 3 = 4 | – | – |
+| Plus und Minus bis 20 | 13 + 4 mit der kleinen Aufgabe, Verdoppeln und Fast-Verdoppeln, ★★ über die 10 mit Bild, ★★★ 13 − 5 | Plus und Minus bis 10, Zahlen zerlegen | Plus und Minus bis 100, Verdoppeln und Halbieren |
+| Zahlenstrahl bis 20 | Pfeile ablesen (★ bis 10), Sprünge vor und zurück (★★★ Zweiersprünge) | Zählen bis 20 | Zahlenstrahl bis 100 |
+| Formen | Dreieck, Quadrat, Rechteck, Kreis erkennen (Knöpfe), Ecken zählen, ★★ Form zur Beschreibung | – | Formen und Körper |
+| Muster und Reihen | Reihen vor und zurück (★★ in Zweier- und Fünferschritten), Plättchenmuster | Zählen bis 20 | Zahlenmauern und Muster |
+| Geld bis 20 | Cent-Münzen zusammenzählen, wie viele Euro nach dem Einkauf bleiben, ★★ zwei Preise | Plus und Minus bis 10 | Geld: Euro und Cent |
+| Volle Stunden | volle Stunden ablesen, ★★ eine Stunde später, Pause nach ein paar Stunden | – | Die Uhr |
+| Rechengeschichten | dazu und weg mit Bild, ★★ gleich viele je Kind | Plus und Minus bis 10 | Rechengeschichten |
 
 ## Klasse 2
 
@@ -232,6 +250,9 @@ Bilder: Pizza und Rechteck auf Zentimeterpapier (`pizza`, `rechteck` in `js/schu
 | `js/schule/aufgaben.js` | Aufgabentypen der Klasse 3, Seiten bauen, werten (rein) |
 | `js/schule/einfach.js` | Die Grundlagen der Klasse 3: Vergleichen und Zählen, Schritt für Schritt, Einmaleins-Reihen, Sachaufgaben mit einem Schritt (rein) |
 | `js/schule/hilfen-einfach.js` | Hilfen dazu (rein) |
+| `js/schule/klasse1.js` | Die Typen der Klasse 1 (rein) |
+| `js/schule/hilfen-klasse1.js` | Hilfen dazu (rein) |
+| `js/schule/vorlesen.js` | Aufgaben als Satz fürs Ohr (rein) |
 | `js/schule/klasse2.js` | Die Typen der Klasse 2 (rein) |
 | `js/schule/hilfen-klasse2.js` | Hilfen dazu (rein) |
 | `js/schule/klasse4.js` | Die Typen der Klasse 4 (rein) |

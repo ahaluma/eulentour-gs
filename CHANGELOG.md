@@ -4,6 +4,12 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Klasse 1 und Vorlesen
+
+- Klasse 1 ist da, mit 11 Themen bis 20: Zählen, Vergleichen, Zerlegen, Plus und Minus bis 10 und bis 20, Zahlenstrahl, Formen, Muster, Geld, volle Stunden und Rechengeschichten. Viele Aufgaben zeigen ein Zwanzigerfeld mit Plättchen.
+- Frau Eule liest in Klasse 1 jede Aufgabe vor. In Klasse 2 gibt es dafür einen Knopf 🔊 vor der Aufgabe.
+- Kinder in Klasse 1 bekommen Themen aus Klasse 2 auf den Sternplatz, sobald die passenden Themen sitzen. Mit 6 Jahren schlägt die Schule Klasse 1 vor.
+
 ### Klasse 2
 
 - Klasse 2 ist da, mit 13 Themen: Zahlen bis 100, Plus und Minus bis 100, Ergänzen und Platzhalter, Verdoppeln und Halbieren, das Einmaleins, Zahlenstrahl, Geld, die Uhr, Zentimeter und Meter, Formen und Körper, Strichlisten und Diagramme, Zahlenmauern und Muster, Rechengeschichten. Kurze Sätze, alle mit Hilfe 1, Hilfe 2 und Lösung.

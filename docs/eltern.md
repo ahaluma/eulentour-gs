@@ -36,7 +36,7 @@ Auf einem Gerät können bis zu sechs Schulkinder üben (`KINDER_MAX` in `js/kin
 | Alter | 6 bis 10 | schlägt beim Anlegen die Klasse vor (6 → 1, 7 → 2, 8 → 3, 9 und 10 → 4), solange die Eltern sie nicht selbst drücken; die Klasse bestimmt die Aufgaben |
 | Schulzeit pro Tag | 30 Minuten bis 3 Stunden | so lange darf das Kind am Tag in die Schule |
 | Start | Leicht, Normal (Vorschlag), Stark | wo das Kind anfängt: Leicht mit einem Stern überall und den Grundlagen zuerst, Stark mit schweren Seiten von Anfang an ([Start](schule.md#start)); später richtet sich jedes Thema nach den Noten |
-| Klasse | was es gibt; die anderen grau mit „bald“ | [Klassen](schule.md#klassen); später unter „Profil bearbeiten“ zu wechseln, Noten und offene Seiten der alten Klasse bleiben |
+| Klasse | 1 bis 4 | [Klassen](schule.md#klassen); in Klasse 1 liest Frau Eule die Aufgaben vor; später unter „Profil bearbeiten“ zu wechseln, Noten und offene Seiten der alten Klasse bleiben |
 | Profilbild | eins der neun Tiere | damit sitzt das Kind an seinem Platz; Pflicht |
 
 „Hinzufügen“ geht erst mit Namen und Profilbild. Danach steht das Kind auf der Startseite, und ein Hinweis sagt das.

@@ -10,19 +10,19 @@ import { zahlwort } from './aufgaben.js';
 export const maxNiveau = () => 3;
 
 export const TYPEN = {
-  zahlen100: { name: 'Zahlen bis 100', buch: 6, start: 1, braucht: [] },
-  plus100: { name: 'Plus und Minus bis 100', buch: 12, start: 1, braucht: ['zahlen100'] },
-  ergaenzen100: { name: 'Ergänzen und Platzhalter', buch: 18, start: 1, braucht: ['plus100'] },
-  verdoppeln: { name: 'Verdoppeln und Halbieren', buch: 24, start: 1, braucht: [] },
+  zahlen100: { name: 'Zahlen bis 100', buch: 6, start: 1, braucht: [], aus: ['zaehlen20', 'vergleichen1'] },
+  plus100: { name: 'Plus und Minus bis 100', buch: 12, start: 1, braucht: ['zahlen100'], aus: ['plus20'] },
+  ergaenzen100: { name: 'Ergänzen und Platzhalter', buch: 18, start: 1, braucht: ['plus100'], aus: ['zerlegen'] },
+  verdoppeln: { name: 'Verdoppeln und Halbieren', buch: 24, start: 1, braucht: [], aus: ['plus20'] },
   einmaleins2: { name: 'Das Einmaleins', buch: 30, start: 1, braucht: ['verdoppeln'] },
-  strahl100: { name: 'Zahlenstrahl bis 100', buch: 36, start: 1, braucht: ['zahlen100'] },
-  geld2: { name: 'Geld: Euro und Cent', buch: 42, start: 1, braucht: ['plus100'] },
-  uhr2: { name: 'Die Uhr', buch: 48, start: 1, braucht: [] },
+  strahl100: { name: 'Zahlenstrahl bis 100', buch: 36, start: 1, braucht: ['zahlen100'], aus: ['strahl20'] },
+  geld2: { name: 'Geld: Euro und Cent', buch: 42, start: 1, braucht: ['plus100'], aus: ['geld1'] },
+  uhr2: { name: 'Die Uhr', buch: 48, start: 1, braucht: [], aus: ['uhr1'] },
   laenge2: { name: 'Zentimeter und Meter', buch: 54, start: 1, braucht: [] },
-  formen2: { name: 'Formen und Körper', buch: 60, start: 1, braucht: [] },
+  formen2: { name: 'Formen und Körper', buch: 60, start: 1, braucht: [], aus: ['formen1'] },
   daten2: { name: 'Strichlisten und Diagramme', buch: 66, start: 1, braucht: [] },
-  muster2: { name: 'Zahlenmauern und Muster', buch: 72, start: 1, braucht: ['plus100'] },
-  sach2: { name: 'Rechengeschichten', buch: 78, start: 1, braucht: ['plus100'] },
+  muster2: { name: 'Zahlenmauern und Muster', buch: 72, start: 1, braucht: ['plus100'], aus: ['muster1'] },
+  sach2: { name: 'Rechengeschichten', buch: 78, start: 1, braucht: ['plus100'], aus: ['geschichten1'] },
 };
 export const TYP_IDS = Object.keys(TYPEN);
 

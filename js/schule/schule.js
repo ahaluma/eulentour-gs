@@ -2,6 +2,7 @@
 // Note, Bleistift-Frage, „Ruhe bitte“, Pause mit Memory oder Doppelt auf Zeit und das Notenheft. Alles, was
 // gerechnet oder gemerkt wird, steht in den reinen Modulen daneben; hier ist nur das Bild und die Bedienung.
 import { seitenName, klasseVon } from './klassen.js';
+import { vorleseText } from './vorlesen.js';
 import { hilfeNach, pruefe, werteVersuche, wegNachRichtig } from './hilfen.js';
 import { notenheftHtml } from './notenheft.js';
 import { esc, aufgabenBild, hilfeHtml, hilfeKnoepfeHtml, teileAnLuecke, zahlwortHtml } from './heftansicht.js';
@@ -589,6 +590,10 @@ export class Schule {
     const eingaben = (seite.eingaben ??= seite.aufgaben.map((a) => a.teile.map((t) => (t.art === 'alle' ? [] : ''))));
     const stand = (seite.stand ??= seite.aufgaben.map((a) => a.teile.map(() => ({ fehlversuche: 0, richtig: false, erledigt: false }))));
     const felder = [];
+    // Vorlesen (js/schule/vorlesen.js): In Klasse 1 liest Frau Eule jede Aufgabe von selbst vor, in Klasse 2 auf
+    // Knopfdruck (klassen.js).
+    const vorlesen = klasseVon(this.schule).vorlesen ?? null;
+    const liesVor = (a) => { this.schweige(); this.sprich(LEHRERIN.name, vorleseText(seite.aufgaben[a])); };
     let abgaben = seite.abgaben ?? 0; // wie oft schon abgegeben, höchstens VERSUCHE
     const teilHtml = (a, i, t) => {
       const id = `f-${a}-${i}`;
@@ -611,7 +616,7 @@ export class Schule {
     };
     heft.innerHTML = `<div class="blatt"><header><span class="seitenzahl">Seite ${seite.nr}</span><span>${esc(seitenName(seite.typ))}</span><span class="sterne" title="Niveau">${sterne(seite.niveau)}</span><button type="button" id="zurKlasse" class="zurklasse">Klassenzimmer</button></header>
       <nav class="aufgnav" aria-label="Aufgaben">${seite.aufgaben.map((_, a) => `<button type="button" data-zu="${a}">${a + 1}</button>`).join('')}</nav>
-      ${seite.aufgaben.map((auf, a) => `<section class="aufgabe" data-a="${a}" hidden><div class="nr">${a + 1}</div><div class="inhalt"><p class="titel">${esc(auf.titel)}</p>${aufgabenBild(auf.bild)}
+      ${seite.aufgaben.map((auf, a) => `<section class="aufgabe" data-a="${a}" hidden><div class="nr">${a + 1}</div><div class="inhalt"><p class="titel">${vorlesen ? `<button type="button" class="vorlesen" data-vorlesen="${a}" aria-label="Vorlesen">🔊</button> ` : ''}${esc(auf.titel)}</p>${aufgabenBild(auf.bild)}
         <div class="teile${auf.teile.length > 2 && !auf.untereinander && auf.teile.every((t) => t.text.length < 22 && t.art !== 'wahl') ? ' spalten' : ''}">${auf.teile.map((t, i) => teilHtml(a, i, t)).join('')}</div><div class="hilfen" data-hilfen="${a}"></div></div>
         <div class="punkte" data-punkte="${a}"></div></section>`).join('')}
       <footer><span id="offen"></span><button type="button" id="naechste" class="abgeben" hidden>Nächste Aufgabe</button><button type="button" id="abgabe" class="abgeben" hidden>Abgeben</button></footer></div>`;
@@ -632,6 +637,7 @@ export class Schule {
       aktiv = offenIn(a)[0] ?? -1;
       this.alleNeu = '';
       heft.scrollTop = 0;
+      if (vorlesen === 'immer' && offenIn(a).length) liesVor(a);
     };
     const naechstes = () => {
       const l = offenIn(aufg);
@@ -852,6 +858,7 @@ export class Schule {
         zeichne();
         vielleichtFertig();
       };
+      for (const b of heft.querySelectorAll('[data-vorlesen]')) b.onclick = () => liesVor(Number(b.dataset.vorlesen));
       for (const b of heft.querySelectorAll('[data-zu]')) b.onclick = () => { zeigeAufgabe(Number(b.dataset.zu)); zeichne(); };
       heft.querySelector('#naechste').onclick = () => { zurNaechsten(); zeichne(); };
       heft.querySelector('#abgabe').onclick = gibAb;

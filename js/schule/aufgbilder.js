@@ -56,3 +56,18 @@ export function kugeln({ farben }) {
   alle.forEach((f, i) => { const x = 70 + (i % proReihe) * 36 + (Math.floor(i / proReihe) % 2) * 14, y = 100 + Math.floor(i / proReihe) * 34; s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${D}" stroke-width="1.5"/>`; });
   return svg(320, 250, s, 'Sack mit Kugeln');
 }
+
+// Zwanzigerfeld der Klasse 1: zwei Reihen mit je zehn Kreisen, nach fünf eine Lücke. n blaue Plättchen, dahinter
+// m rote (was dazukommt); die letzten weg der blauen sind durchgestrichen (was weggeht). zehn: nur eine Reihe.
+// reihe2: zum Vergleichen oben n blaue, unten reihe2 rote Plättchen.
+export function zwanzig({ n, m = 0, weg = 0, zehn = false, reihe2 = null }) {
+  const a = 34, x0 = 14, y0 = 12, reihen = zehn ? 1 : 2;
+  let s = '';
+  for (let i = 0; i < reihen * 10; i += 1) {
+    const r = Math.floor(i / 10), c = i % 10, x = x0 + c * a + (c >= 5 ? 12 : 0) + a / 2, y = y0 + r * a + a / 2;
+    const f = reihe2 != null ? (r === 0 ? (c < n ? BLAU : '#fff') : c < reihe2 ? ROT : '#fff') : i < n ? BLAU : i < n + m ? ROT : '#fff';
+    s += `<circle cx="${x}" cy="${y}" r="13" fill="${f}" stroke="${D}" stroke-width="2"/>`;
+    if (reihe2 == null && i < n && i >= n - weg) s += `<path d="M${x - 12} ${y + 12}L${x + 12} ${y - 12}" stroke="${D}" stroke-width="4"/>`;
+  }
+  return svg(x0 * 2 + 10 * a + 12, y0 * 2 + reihen * a, `<rect x="4" y="4" width="${x0 * 2 + 10 * a + 4}" height="${y0 * 2 + reihen * a - 8}" rx="8" fill="#f8efe0" stroke="${D}" stroke-width="2"/>${s}`, 'Zwanzigerfeld');
+}

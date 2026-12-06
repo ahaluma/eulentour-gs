@@ -83,6 +83,7 @@
 #heft .aufgbild.tabelle svg,#heft .aufgbild.kugeln svg{width:calc(26*var(--u))}
 #heft .aufgbild.saeulen svg,#heft .aufgbild.mauer svg,#heft .aufgbild.gitter svg{width:calc(44*var(--u))}
 #heft .aufgbild.form svg,#heft .aufgbild.koerper svg,#heft .aufgbild.bauplan svg{width:calc(22*var(--u))}
+#heft .aufgbild.zwanzig svg{width:calc(60*var(--u))}
 #heft .hilfe svg.stellen{display:inline-block;width:calc(20*var(--u));margin-right:var(--u)}
 #heft .punkte{font:700 calc(3.2*var(--u))/1 Fredoka,system-ui,sans-serif;color:#c0392b;text-align:right}
 #heft .punkte small{font-size:.65em;display:block}
@@ -242,3 +243,10 @@
 #karte .reihe.mitte{justify-content:center}
 #karte #imKlassenzimmer{margin-top:2cqh}
 #blasen .blase.du{border:.3cqh solid #2f6f9f}
+
+/* Vorlesen (Klasse 1 und 2): ein runder Knopf vor dem Titel der Aufgabe. */
+.aufgabe .vorlesen {
+  inline-size: 2.2em; block-size: 2.2em; border-radius: 50%; border: 2px solid #1f5fa8; background: #eef4fc;
+  font-size: 0.95em; line-height: 1; cursor: pointer; vertical-align: middle; margin-inline-end: 0.3em;
+}
+.aufgabe .vorlesen:active { background: #d6e5f8; }

@@ -204,3 +204,52 @@ test('Übergang: Sitzt „Zahlen bis 100“ in Klasse 2, kommen Zahlen bis 1000 
   assert.equal(klasseDesTyps(stern.typ).klasse, 3);
   assert.equal(sternStand(s).naechste, 3);
 });
+
+test('Klasse 1 bleibt bis 20, hat höchstens vier Aufgaben je Seite und kommt in Klasse 2 auf den Sternplatz', async () => {
+  const { planeStern } = await import('../js/schule/noten.js');
+  const kl = klasseVon({ klasse: 1 });
+  assert.equal(kl.vorlesen, 'immer');
+  for (let saat = 1; saat <= 40; saat += 1) for (const typ of kl.TYP_IDS) for (const n of [1, 2, 3]) {
+    const seite = kl.baueSeite(typ, n, zufallMit(saat));
+    assert.ok(seite.aufgaben.length <= 4);
+    for (const a of seite.aufgaben) for (const t of a.teile) if (t.art !== 'wahl') assert.ok(t.antwort <= 20, `${typ} ${n}: ${t.text} → ${t.antwort}`);
+  }
+  const s = neueSchule('Ida', { klasse: 1, angelegt: '2026-12-01', start: 'stark' });
+  s.niveau.plus20 = 3;
+  verbucheSeite(s, { typ: 'plus20', nr: 20, niveau: 3, punkte: 10, max: 10 }, '2026-12-02');
+  s.niveau.plus20 = 3;
+  assert.ok(['plus100', 'verdoppeln'].includes(planeStern(s).typ), planeStern(s).typ);
+  assert.equal(klasseZumAlter(6), 1);
+});
+
+test('Vorlesen: Rechenzeichen werden Wörter, die Lücke wird „wie viel“, Knöpfe werden genannt', async () => {
+  const { sprechbar, vorleseText } = await import('../js/schule/vorlesen.js');
+  assert.equal(sprechbar('8 + ? = 10'), '8 plus wie viel gleich 10');
+  assert.equal(sprechbar('1Z 4E'), '1 Zehner 4 Einer');
+  assert.equal(sprechbar('Ein Eis kostet 35 ct.'), 'Ein Eis kostet 35 Cent.');
+  assert.equal(vorleseText({ titel: 'Rechne.', teile: [{ art: 'zahl', text: '7 − 3' }, { art: 'zahl', text: 'Es ist', einheit: 'Uhr' }] }), 'Rechne. 7 minus 3 gleich? Es ist wie viel Uhr?');
+  assert.equal(vorleseText({ titel: 'Vergleiche. Tippe <, > oder =.', teile: [waehle('5 ? 9', ['<', '>', '='], '<')] }), 'Vergleiche. Tippe kleiner, größer oder gleich. 5 Lücke 9. Tippe kleiner, größer oder gleich.');
+  // Jede Aufgabe der Klassen 1 und 2 ergibt einen Satz ohne Zeichen, die die Stimme nicht spricht.
+  for (const k of [1, 2]) {
+    const kl = klasseVon({ klasse: k });
+    for (const typ of kl.TYP_IDS) for (const n of [1, 2, 3]) for (const a of kl.baueSeite(typ, n, zufallMit(n)).aufgaben) {
+      const satz = vorleseText(a);
+      assert.doesNotMatch(satz, /(^|\s)[+−·<>=](\s|$)|undefined/, `${typ}: ${satz}`);
+    }
+  }
+});
+
+test('Die Hilfen der Klassen überschreiben einander nicht', async () => {
+  const fs = await import('node:fs');
+  const dateien = fs.readdirSync(new URL('../js/schule/', import.meta.url)).filter((f) => /^hilfen-.*\.js$/.test(f));
+  const quelle = fs.readFileSync(new URL('../js/schule/hilfen.js', import.meta.url), 'utf8');
+  const eigene = [...quelle.slice(quelle.indexOf('export const HILFEN = {'), quelle.indexOf('  ...HILFEN_')).matchAll(/^ {2}(\w+): /gm)].map((m) => m[1]);
+  const wo = new Map(eigene.map((k) => [k, 'hilfen.js']));
+  for (const f of dateien) {
+    const m = await import(`../js/schule/${f}`);
+    for (const k of Object.keys(Object.values(m).find((v) => v && typeof v === 'object' && !Array.isArray(v)) ?? {})) {
+      assert.ok(!wo.has(k), `${k} steht in ${wo.get(k)} und ${f}`);
+      wo.set(k, f);
+    }
+  }
+});
