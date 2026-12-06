@@ -20,7 +20,7 @@ function simuliere({ klasse, start = 'normal', koennen = 0.95, je = {}, tage = 4
       // Je Stern etwas schwerer, dazu ein wenig Streuung.
       const anteil = Math.max(0, Math.min(1, (je[seite.typ] ?? koennen) - 0.05 * (seite.niveau - 1) + (z() - 0.5) * 0.1));
       verbucheSeite(s, { typ: seite.typ, nr: seite.nr, niveau: seite.niveau, punkte: Math.round(anteil * 20), max: 20 }, datum);
-      log.push({ typ: seite.typ, niveau: seite.niveau, platz: seite.platz, stern: Boolean(seite.stern) || seite.niveau >= 4 });
+      log.push({ typ: seite.typ, niveau: seite.niveau, platz: seite.platz, warum: seite.warum, stern: Boolean(seite.stern) || seite.niveau >= 4 });
       legeWeg(s, seite);
     }
   }
@@ -118,4 +118,30 @@ test('Eine unberührte Seite wird nach LIEGT_MAX anderen ausgetauscht, eine ange
   neu.eingaben[0][0] = '7';
   for (let i = 0; i < 2 * LIEGT_MAX; i += 1) fertig(s.offen.find((o) => o !== neu));
   assert.ok(s.offen.includes(neu));
+});
+
+test('Hängt ein Thema auf ★, kommt abwechselnd seine Grundlage aus der Klasse davor', () => {
+  const r = simuliere({ klasse: 3, je: { kopf: 0.55 } });
+  const normal = r.log.filter((l) => !l.stern), kette = (l) => l.typ === 'kopf' || l.warum === 'grundlage';
+  const bruecken = normal.filter((l) => l.warum === 'grundlage');
+  assert.ok(bruecken.length >= 10, `nur ${bruecken.length} Grundlagen`);
+  for (const b of bruecken) {
+    assert.ok(['plus100', 'ergaenzen100'].includes(b.typ), b.typ);
+    assert.ok(b.niveau >= 1 && b.niveau <= 3);
+  }
+  // Typ und Grundlage zusammen nehmen nicht mehr Platz ein als vorher der Typ allein: nie zweimal hintereinander.
+  const ab = normal.slice(normal.findIndex((l) => l.warum === 'grundlage'));
+  ab.forEach((l, i) => assert.ok(!(kette(l) && ab[i - 1] && kette(ab[i - 1])), `Seite ${i}: zweimal hintereinander`));
+  assert.ok(ab.filter(kette).length <= ab.length / 2 + 1);
+  // Klasse 1 hat keine Klasse davor: keine Grundlage.
+  assert.ok(!simuliere({ klasse: 1, je: { plus10: 0.55 } }).log.some((l) => l.warum === 'grundlage'));
+});
+
+test('Wer sicher 80 bis 89 % schafft, steigt auf; wer ein Niveau zu früh erreicht, geht zurück, statt festzuhängen', () => {
+  // Das Kind schafft auf ★ 85 %, auf ★★ 80 %, auf ★★★ 75 % (je Stern 5 % weniger).
+  for (const klasse of [2, 4]) {
+    const r = simuliere({ klasse, koennen: 0.85 }), { TYP_IDS } = klasseVon(r.s);
+    assert.ok(TYP_IDS.every((t) => r.s.niveau[t] >= 2), `Klasse ${klasse}: ${JSON.stringify(r.s.niveau)}`);
+    assert.deepEqual(haengendeTypen(r.s), [], `Klasse ${klasse}`);
+  }
 });

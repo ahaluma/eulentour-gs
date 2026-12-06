@@ -58,7 +58,7 @@ const wechselHtml = (s) => {
 
 // Hängt ein Thema (lauter Seiten mit 3 oder schlechter), hilft weiteres Üben allein nicht. Frau Eule bringt es seltener
 // und pausiert die Sternseiten; die Eltern sollten es sich mit dem Kind ansehen.
-const haengtHtml = (s) => haengendeTypen(s).map(({ typ, seiten }) => `<div class="selbst"><p><b>${esc(seitenName(typ))} hakt.</b> Die letzten ${seiten} Seiten dazu hatten alle eine 3 oder schlechter. Frau Eule bringt das Thema nur noch jede zweite Seite, Themen, die darauf aufbauen, warten, und Sternseiten pausieren. Schaut euch am besten gemeinsam eine korrigierte Seite dazu an (unten im Notenheft) und rechnet ein paar Aufgaben zusammen.</p></div>`).join('');
+const haengtHtml = (s) => haengendeTypen(s).map(({ typ, seiten }) => `<div class="selbst"><p><b>${esc(seitenName(typ))} hakt.</b> Die letzten ${seiten} Seiten dazu hatten alle eine 3 oder schlechter. Frau Eule bringt das Thema nur noch jede zweite Seite, Themen, die darauf aufbauen, warten, und Sternseiten pausieren. Steht es schon auf einem Stern, übt das Kind abwechselnd die Grundlage dazu aus der Klasse davor. Schaut euch am besten gemeinsam eine korrigierte Seite dazu an (unten im Notenheft) und rechnet ein paar Aufgaben zusammen.</p></div>`).join('');
 
 const NEU_KLEIN = KLASSEN_DA.length === KLASSEN.length ? 'Klasse 1 bis 4' : `Klasse ${KLASSEN_DA.join(', ')} (${KLASSEN.filter((k) => !KLASSEN_DA.includes(k)).join(', ')} bald)`;
 
