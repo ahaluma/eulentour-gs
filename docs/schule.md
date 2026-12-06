@@ -256,6 +256,26 @@ Jede Klasse bringt ihre Aufgabentypen mit; `js/schule/klassen.js` wählt sie nac
 
 Bilder: Pizza und Rechteck auf Zentimeterpapier (`pizza`, `rechteck` in `js/schule/raumbilder.js`). Schriftlich addieren und subtrahieren zeigen bis zu sechs Stellen (ZT, HT).
 
+### Themen aus anderen Ländern
+
+`js/schule/weltweit.js`, Hilfen in `js/schule/hilfen-weltweit.js`. Neun Typen hinten im Buch (ab Seite 104) mit Stoff, den Russland, China, Iran, die USA (Common Core), Japan, Frankreich und England bis zum Ende der Grundschulzeit verlangen und der Hamburger Bildungsplan nicht. Alles steht auf Deutsch und in deutscher Schreibweise: Komma, `·` und `:`. Weil der Ziffernblock kein Komma und keinen Bruch kennt, sind die Antworten ganze Zahlen („0,7 = ? Zehntel“, „2/3 = ?/9“) oder Knöpfe (Dezimalzahlen als Knöpfe, „spitz“, „recht“, „stumpf“).
+
+**Mehrere Formulierungen:** Jede Frage hat eine Liste gleichwertiger Formulierungen, übersetzt aus den Lehrbüchern der Länder; der Zufall wählt eine (`sag`). So lernt das Kind, dieselbe Aufgabe in anderen Worten zu erkennen. Test: Jede Aufgabe eines Typs erscheint über viele Seiten in mindestens zwei Formulierungen (`test/weltweit.test.mjs`).
+
+| Typ | Inhalt | Braucht | Woher |
+| --- | --- | --- | --- |
+| Dezimalzahlen | Zehntel und Hundertstel, ★★★ ganz in Hundertsteln; Vergleichen mit der Falle 0,5 und 0,45; größte Zahl; ★★ Bruch als Dezimalzahl (3/4 = 0,75); Plus und Minus mit Knöpfen, darunter die Falle 0,6 + 0,7 = 0,13 | – | Japan, China ab Klasse 3; USA, Frankreich, Iran Klasse 4; England Year 3 bis 5 |
+| Brüche vergleichen und addieren | gleichwertige Brüche, ★★ kürzen; Vergleichen bei gleichem Nenner, ★★ gleichem Zähler, ★★★ gleichwertig; gleichnamig addieren und subtrahieren, ★★★ über ein Ganzes; Anteil einer Menge, ★★ das Ganze aus dem Anteil | Brüche im Alltag | USA, Japan, Frankreich, Iran, England; das Ganze aus dem Anteil Russland |
+| Winkel | spitz, recht, stumpf, ★★ gestreckt; Drehungen in Grad; Winkel der Uhrzeiger zur vollen Stunde, ★★ in Grad; ★★ zum rechten, ★★★ auch zum gestreckten Winkel ergänzen | – | USA, Japan, China, Iran, England, Frankreich |
+| Linien, Vierecke und Kreise | Strecke, Strahl, Gerade; parallel und senkrecht; Viereck aus der Beschreibung (★ Quadrat, Rechteck, Raute, ★★ dazu Parallelogramm und Trapez); ★★ Paare paralleler Seiten, Dreiecksarten nach Seiten; Radius und Durchmesser | – | Japan, China, Iran, USA, Frankreich, England, Russland |
+| Flächeneinheiten | mm², cm², dm², m², a, ha, km² umrechnen (★★ auch zurück, ★★★ gemischt: 3 m² 82 dm²); Rechteckfläche, ★★ große Plätze auch in Ar; ★ Seite aus der Fläche, ★★ zusammengesetzte Flächen, ★★★ auch abgezogen | Umfang, Fläche und Maßstab | Russland, Japan, USA, Iran, England |
+| Klammern und Punkt vor Strich | Punkt vor Strich, Klammern zuerst, dieselben Zahlen mit und ohne Klammer, ★★ was zuerst (Knöpfe), ★★★ Klammer und Punkt vor Strich zusammen; gezielter Satz, wer stur von links rechnet | – | Russland, China, Japan, Frankreich |
+| Gleichungen mit x | x + 15 = 40 und die anderen Stellungen, mal und geteilt; ★★ zwei Schritte (4 · x + 11 = 39) und „Ich denke mir eine Zahl“ | – | Russland, USA, Frankreich, China |
+| Sachaufgaben: Tempo, Preis und Menge | Weg aus Geschwindigkeit und Zeit; Preis für eins, ★★ für mehr Stück; Leistung je Stunde oder Tag; ★★ Zeit aus dem Weg; ★★★ zwei Radfahrer fahren aufeinander zu | – | Russland, China Klasse 4 |
+| Knobel-Sachaufgaben | Bäume am Weg (einer mehr als Abstände), Sägen (ein Schnitt weniger als Stücke), Summe und Unterschied, mal so viel (★★ aus der Summe); ★★ Hühner und Kaninchen | Sachaufgaben: Tempo, Preis und Menge | China, Japan, Russland |
+
+Die Vorläufer in Klasse 3 (`aus`) sind Stellenwerte, Geld, Einmaleins, Formen, Größen, Kopfrechnen, Zahlenrätsel und Sachaufgaben; so kommen die Typen auch als Sternseiten. Wie die Länder dieselben Aufgaben anders schreiben (Punkt statt Komma, `×` und `÷`, andere Rest- und Divisionsschreibweise, Uhr, Datum, Geld), ist hier bewusst nicht nachgebaut.
+
 ## Code
 
 | Datei | Inhalt |

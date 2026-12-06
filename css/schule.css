@@ -56,7 +56,7 @@
 #heft .feld.gut{border-color:#5fae3a;background:#eef9e6}
 #heft .feld.falsch{border-color:#c0392b;background:#fdecea;text-decoration:line-through}
 #heft .rot{color:#c0392b;font:600 calc(3*var(--u))/1 'Fredoka',system-ui,sans-serif;transform:rotate(-3deg);display:inline-block}
-#heft .feld.wahlen{display:inline-flex;gap:calc(.8*var(--u));height:auto;min-height:calc(5.6*var(--u));padding:calc(.5*var(--u));align-items:center;cursor:default}
+#heft .feld.wahlen{display:inline-flex;flex-wrap:wrap;flex:0 1 auto;max-width:100%;gap:calc(.8*var(--u));height:auto;min-height:calc(5.6*var(--u));padding:calc(.5*var(--u));align-items:center;cursor:default}
 #heft .wknopf{appearance:none;min-width:calc(6*var(--u));min-height:calc(4.4*var(--u));border:calc(.3*var(--u)) solid #9fb4d4;background:#fff;border-radius:var(--u);padding:0 calc(1.2*var(--u));font:600 calc(2.8*var(--u))/1 Fredoka,system-ui,sans-serif;color:#1d3f73;cursor:pointer}
 #heft .wknopf[aria-pressed="true"]{border-color:#1d3f73;background:#dfe9fb}
 #heft .chips{display:flex;flex-wrap:wrap;gap:calc(.8*var(--u))}

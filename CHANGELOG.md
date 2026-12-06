@@ -4,6 +4,12 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Klasse 4 übt auch, was andere Länder bis Klasse 4 lernen
+
+- Neun neue Themen hinten im Buch: Dezimalzahlen, Brüche vergleichen und addieren, Winkel, Linien, Vierecke und Kreise, Flächeneinheiten bis Hektar, Klammern und Punkt vor Strich, Gleichungen mit x, Sachaufgaben mit Tempo, Preis und Menge sowie Knobel-Sachaufgaben wie Hühner und Kaninchen. Der Stoff kommt aus den Lehrplänen von Russland, China, Iran, USA, Japan, Frankreich und England, übersetzt ins Deutsche und in deutscher Schreibweise.
+- Jede dieser Fragen gibt es in mehreren Formulierungen, wie sie die Schulbücher der Länder stellen; Frau Eule wählt jedes Mal eine.
+- Viele Antwortknöpfe nebeneinander brechen jetzt in eine zweite Zeile um, statt aus dem Heft zu laufen.
+
 ### Der Eltern-Blick erklärt, was das Profil bewirkt
 
 - Im Reiter „Profil“ steht unter jeder Einstellung, was sie genau bewirkt: Das Alter schlägt nur beim Anlegen die Klasse vor, die Klasse bestimmt Themen, Vorlesen und Sternseiten, der Start legt fest, wo jedes Thema beginnt, die Schulzeit, was gezählt wird, Geschlecht und Profilbild wirken nur auf Platz und Stimme.

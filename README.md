@@ -1,6 +1,6 @@
 # Eulentour Schule
 
-Ein Übungsplatz für Mathe der Grundschule. Das Kind sitzt in einem Klassenzimmer, Frau Eule ist die Lehrerin, zehn Smileys sind die Mitschüler. Es löst Übungsseiten mit einem Ziffernblock, gibt sie ab, bekommt Hilfen in drei Stufen, eine Korrektur und Noten. Nach zehn Minuten Arbeit ist fünf Minuten Pause, mit Memory und „Doppelt“ auf Zeit. Es gibt Klasse 1 bis 4, ausgerichtet am Hamburger Bildungsplan Mathematik Grundschule; starke Kinder bekommen Sternseiten aus der nächsten Klasse. In Klasse 1 liest Frau Eule die Aufgaben vor.
+Ein Übungsplatz für Mathe der Grundschule. Das Kind sitzt in einem Klassenzimmer, Frau Eule ist die Lehrerin, zehn Smileys sind die Mitschüler. Es löst Übungsseiten mit einem Ziffernblock, gibt sie ab, bekommt Hilfen in drei Stufen, eine Korrektur und Noten. Nach zehn Minuten Arbeit ist fünf Minuten Pause, mit Memory und „Doppelt“ auf Zeit. Es gibt Klasse 1 bis 4, ausgerichtet am Hamburger Bildungsplan Mathematik Grundschule, in Klasse 4 dazu mit Themen, die andere Länder bis Klasse 4 verlangen; starke Kinder bekommen Sternseiten aus der nächsten Klasse. In Klasse 1 liest Frau Eule die Aufgaben vor.
 
 Es läuft im Browser auf Handy und Tablet, ohne Server, ohne Konto und auch ohne Netz. Die Notenhefte bleiben auf dem Gerät. Geübt wird unter https://ahaluma.github.io/eulentour-gs/.
 
