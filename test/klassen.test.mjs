@@ -169,3 +169,38 @@ test('Übergang: Sitzt Stellenwerte auf ★★★, liegt „Zahlen bis zur Milli
   assert.equal(planeStern(s), null);
   assert.equal(sternStand(s).naechste, null);
 });
+
+test('Klasse 2 bleibt im Zahlenraum bis 100, und ihre typischen Fehler bekommen einen gezielten Satz', async () => {
+  const { hilfeNach } = await import('../js/schule/hilfen.js');
+  const kl = klasseVon({ klasse: 2 });
+  // Geld und Länge rechnen in Cent und Zentimetern um, alles andere bleibt bis 100.
+  for (let saat = 1; saat <= 40; saat += 1) for (const typ of kl.TYP_IDS.filter((t) => !['geld2', 'laenge2'].includes(t))) for (const n of [1, 2, 3]) {
+    for (const a of kl.baueSeite(typ, n, zufallMit(saat)).aufgaben) for (const t of a.teile) {
+      if (t.art !== 'wahl') assert.ok(t.antwort <= 100, `${typ} ${n}: ${t.text} → ${t.antwort}`);
+      for (const z of `${a.titel} ${t.text}`.match(/\d+/g) ?? []) assert.ok(Number(z) <= 100, `${typ} ${n}: ${a.titel} ${t.text}`);
+    }
+  }
+  const teil = (art, w, antwort) => ({ text: '', antwort, art: 'zahl', hilfe: { art, ...w } });
+  const fehler = (t, x) => hilfeNach(t, 1, x).fehler ?? '';
+  assert.match(fehler(teil('zehnerEiner', { z: 7, e: 4, dreh: true }, 74), 47), /Zehner kommen nach vorn/);
+  assert.match(fehler(teil('zahlwort100', { n: 43 }, 43), 34), /Zahlendreher/);
+  assert.match(fehler(teil('halbieren', { n: 30 }, 15), 60), /Doppelte/);
+  assert.match(fehler(teil('platzPlus', { t: 12, s: 40 }, 28), 52), /minus/);
+  assert.match(fehler(teil('rueck2', { preis: 35, bezahlt: 50 }, 15), 35), /minus/);
+});
+
+test('Übergang: Sitzt „Zahlen bis 100“ in Klasse 2, kommen Zahlen bis 1000 aus Klasse 3 auf den Sternplatz', async () => {
+  const { planeStern, fuelleSeiten } = await import('../js/schule/noten.js');
+  const s = neueSchule('Ole', { klasse: 2, angelegt: '2026-12-01', start: 'stark' });
+  assert.equal(planeStern(s), null);
+  s.niveau.zahlen100 = 3;
+  verbucheSeite(s, { typ: 'zahlen100', nr: 6, niveau: 3, punkte: 10, max: 10 }, '2026-12-02');
+  s.niveau.zahlen100 = 3;
+  const plan = planeStern(s);
+  assert.ok(['stellen', 'ordnen'].includes(plan.typ), plan.typ);
+  fuelleSeiten(s, zufallMit(4));
+  const stern = s.offen.find((x) => x.platz === 'stern');
+  assert.equal(stern.stern, true);
+  assert.equal(klasseDesTyps(stern.typ).klasse, 3);
+  assert.equal(sternStand(s).naechste, 3);
+});

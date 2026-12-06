@@ -4,6 +4,12 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Klasse 2
+
+- Klasse 2 ist da, mit 13 Themen: Zahlen bis 100, Plus und Minus bis 100, Ergänzen und Platzhalter, Verdoppeln und Halbieren, das Einmaleins, Zahlenstrahl, Geld, die Uhr, Zentimeter und Meter, Formen und Körper, Strichlisten und Diagramme, Zahlenmauern und Muster, Rechengeschichten. Kurze Sätze, alle mit Hilfe 1, Hilfe 2 und Lösung.
+- Kinder in Klasse 2 bekommen Themen aus Klasse 3 auf den Sternplatz, sobald die passenden Themen der Klasse 2 auf drei Sternen mit Note 2 oder besser sitzen.
+- Mit 7 Jahren schlägt die Schule beim Anlegen Klasse 2 vor.
+
 ### Klasse 4
 
 - Klasse 4 ist da, mit 15 Themen: Zahlen bis zur Million, Runden und Überschlagen, Kopfrechnen mit großen Zahlen, schriftlich addieren, subtrahieren, multiplizieren und dividieren, Größen mit Komma, Liter und Tonnen, Zeitspannen, Brüche im Alltag, Umfang, Fläche und Maßstab, Körper, Sachaufgaben mit zwei Schritten, Daten und Chancen, Platzhalter und Tabellen.

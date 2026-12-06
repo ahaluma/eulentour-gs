@@ -25,35 +25,35 @@ export const maxNiveau = (typ) => (hatVorgriff(typ) ? 4 : 3);
 // Die Typen in der Reihenfolge des Schulbuchs. buch: die erste Seite des Kapitels. braucht: was sitzen muss,
 // bevor die Lehrerin den Typ neu anschreibt (js/schule/noten.js, planeSeiten).
 export const TYPEN = {
-  stellen: { name: 'Stellenwerte und Bündeln', buch: 8, start: 3, braucht: [] },
+  stellen: { name: 'Stellenwerte und Bündeln', buch: 8, start: 3, braucht: [], aus: ['zahlen100'] },
   // ★ Zehner bis 100, ★★ Hunderter bis 1000, ★★★ Tausender bis 10 000: Es geht klein los (js/schule/glatt.js).
-  glatt: { name: 'Rechnen mit Zehnern, Hundertern, Tausendern', buch: 14, start: 1, braucht: [] },
+  glatt: { name: 'Rechnen mit Zehnern, Hundertern, Tausendern', buch: 14, start: 1, braucht: [], aus: ['plus100'] },
   nachbarn: { name: 'Nachbarn, Runden, Mitte', buch: 20, start: 3, braucht: ['stellen'] },
   strahl: { name: 'Zahlenstrahl', buch: 26, start: 2, braucht: ['stellen'] },
   kopf: { name: 'Plus und Minus im Kopf', buch: 34, start: 2, braucht: ['stellen', 'glatt'] },
   schriftlich: { name: 'Schriftlich addieren', buch: 42, start: 2, braucht: ['kopf'] },
   abziehen: { name: 'Schriftlich subtrahieren', buch: 48, start: 1, braucht: ['kopf', 'schriftlich'] },
-  einmaleins: { name: 'Mal und Geteilt', buch: 56, start: 2, braucht: [] },
+  einmaleins: { name: 'Mal und Geteilt', buch: 56, start: 2, braucht: [], aus: ['einmaleins2'] },
   halbschriftlich: { name: 'Mal und Geteilt mit großen Zahlen', buch: 62, start: 1, braucht: ['einmaleins', 'kopf'] },
   raetsel: { name: 'Zahlenrätsel', buch: 70, start: 2, braucht: ['stellen', 'einmaleins'] },
   alle: { name: 'Alle Möglichkeiten finden', buch: 76, start: 2, braucht: ['stellen'] },
   sach: { name: 'Sachaufgaben', buch: 82, start: 2, braucht: ['kopf', 'einmaleins'] },
-  zeit: { name: 'Uhr und Zeit', buch: 88, start: 1, braucht: ['einmaleins', 'kopf'] },
-  groessen: { name: 'Gewicht und Länge', buch: 94, start: 1, braucht: ['stellen', 'einmaleins'] },
+  zeit: { name: 'Uhr und Zeit', buch: 88, start: 1, braucht: ['einmaleins', 'kopf'], aus: ['uhr2'] },
+  groessen: { name: 'Gewicht und Länge', buch: 94, start: 1, braucht: ['stellen', 'einmaleins'], aus: ['laenge2'] },
   mauern: { name: 'Zahlenmauern und Vergleichen', buch: 100, start: 1, braucht: ['kopf'] },
   daten: { name: 'Diagramme und Zufall', buch: 106, start: 1, braucht: ['kopf'] },
   formen: { name: 'Symmetrie und Flächen', buch: 112, start: 1, braucht: ['einmaleins'] },
   koerper: { name: 'Würfel und Körper', buch: 118, start: 1, braucht: ['kopf'] },
   // Die einfachen Teile (js/schule/einfach.js, einfach: Grundlagen, mit denen ein Kind mit Start „leicht“ beginnt) und
   // weitere Themen des Bildungsplans (js/schule/weitere.js).
-  ordnen: { name: 'Zahlen bis 1000 vergleichen und zählen', buch: 124, start: 1, braucht: [], einfach: true },
-  schritte: { name: 'Plus und Minus Schritt für Schritt', buch: 130, start: 1, braucht: [], einfach: true },
-  reihen: { name: 'Einmaleins-Reihen', buch: 136, start: 1, braucht: [], einfach: true },
-  sachEinfach: { name: 'Sachaufgaben mit einem Schritt', buch: 142, start: 1, braucht: [], einfach: true },
-  geld: { name: 'Geld: Euro und Cent', buch: 148, start: 1, braucht: ['stellen'] },
-  muster: { name: 'Muster und Zuordnungen', buch: 154, start: 1, braucht: [] },
-  lage: { name: 'Lage, Wege und Figuren', buch: 160, start: 1, braucht: [] },
-  zufall: { name: 'Zufall: sicher, möglich, unmöglich', buch: 166, start: 1, braucht: [] },
+  ordnen: { name: 'Zahlen bis 1000 vergleichen und zählen', buch: 124, start: 1, braucht: [], einfach: true, aus: ['zahlen100'] },
+  schritte: { name: 'Plus und Minus Schritt für Schritt', buch: 130, start: 1, braucht: [], einfach: true, aus: ['plus100', 'ergaenzen100'] },
+  reihen: { name: 'Einmaleins-Reihen', buch: 136, start: 1, braucht: [], einfach: true, aus: ['einmaleins2'] },
+  sachEinfach: { name: 'Sachaufgaben mit einem Schritt', buch: 142, start: 1, braucht: [], einfach: true, aus: ['sach2'] },
+  geld: { name: 'Geld: Euro und Cent', buch: 148, start: 1, braucht: ['stellen'], aus: ['geld2'] },
+  muster: { name: 'Muster und Zuordnungen', buch: 154, start: 1, braucht: [], aus: ['muster2'] },
+  lage: { name: 'Lage, Wege und Figuren', buch: 160, start: 1, braucht: [], aus: ['formen2'] },
+  zufall: { name: 'Zufall: sicher, möglich, unmöglich', buch: 166, start: 1, braucht: [], aus: ['daten2'] },
 };
 export const TYP_IDS = Object.keys(TYPEN);
 // Der Name über einer Seite (nur Klasse 3; für alle Klassen js/schule/klassen.js).
