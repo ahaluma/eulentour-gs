@@ -2,7 +2,7 @@
 // 100, Plus und Minus mit Übergang, Ergänzen, Verdoppeln und Halbieren, das Einmaleins, Geld, Uhr, Länge, Formen,
 // Tabellen und Strichlisten, Zahlenmauern und Sachaufgaben. Kurze Sätze, weil das Lesen noch neu ist. Dieselbe Form
 // wie js/schule/aufgaben.js. Rein: der Zufall kommt von außen.
-import { ganz, aus, mische, zahl, waehle } from './bausteine.js';
+import { ganz, aus, mische, zahl, waehle, ohneDoppelte } from './bausteine.js';
 import { VERGLEICH } from './einfach.js';
 import { baueMauer, loeseMauer } from './mauern.js';
 import { zahlwort } from './aufgaben.js';
@@ -298,6 +298,6 @@ const BAUER = { zahlen100, plus100, ergaenzen100, verdoppeln, einmaleins2, strah
 export function baueSeite(typ, niveau, zufall, nr = TYPEN[typ].buch) {
   if (!BAUER[typ]) throw new Error(`Unbekannter Aufgabentyp: ${typ}`);
   const n = Math.max(1, Math.min(niveau, 3));
-  return { typ, niveau: n, nr, aufgaben: BAUER[typ](zufall, n).slice(0, 5) };
+  return { typ, niveau: n, nr, aufgaben: ohneDoppelte(() => BAUER[typ](zufall, n).slice(0, 5)) };
 }
 
