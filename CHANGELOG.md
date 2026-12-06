@@ -4,6 +4,12 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Frau Eule verteilt die Seiten gerechter
+
+- Wiederholungen kommen gleichmäßig über alle Themen. Vorher kamen an Tagen mit vielen Seiten die Themen vorn im Buch fast doppelt so oft.
+- Eine Seite, die das Kind liegen lässt, tauscht Frau Eule nach sechs anderen Seiten aus. Vorher blieb ihr Thema blockiert: Wer immer die erste Seite nahm, sah in Klasse 2 neun Themen nie, darunter das Einmaleins.
+- Höchstens etwa die Hälfte der Seiten sind Sternseiten. Wer immer die Sternseite nimmt, übt trotzdem seine eigene Klasse.
+
 ### Was im Bildungsplan noch fehlte
 
 - Klasse 1 hat zwei neue Themen: „Lage und Spiegeln“ (links, rechts, darüber, darunter im Plan, eine Figur am Spiegel) und „Daten und Zufall“ (Strichliste, Säulen, sicher, möglich, unmöglich).
