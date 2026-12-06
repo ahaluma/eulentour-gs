@@ -52,6 +52,8 @@ const DATEIEN = [
   'js/schule/hilfen-einfach.js',
   'js/schule/weitere.js',
   'js/schule/hilfen-weitere.js',
+  'js/schule/klasse4.js',
+  'js/schule/hilfen-klasse4.js',
   'js/schule/mauern.js',
   'js/schule/noten.js',
   'js/schule/notenheft.js',

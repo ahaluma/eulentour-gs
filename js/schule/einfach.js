@@ -1,8 +1,10 @@
 // Die einfachen Teile der Klasse 3 (docs/schule.md#aufgabentypen): Vergleichen und Zählen bis 1000, Plus und Minus
 // Schritt für Schritt, die Einmaleins-Reihen und Sachaufgaben mit einem Schritt. Sie sind das Fundament, auf dem die
 // schwereren Typen aufbauen, und der Anfang für Kinder, die mit „leicht“ starten. Rein: der Zufall kommt von außen.
-import { ganz, aus, mische, zahl, waehle } from './bausteine.js';
-import { spruenge } from './hilfen.js';
+import { ganz, aus, mische, zahl, waehle, stellenTeile } from './bausteine.js';
+
+// Die Sprünge eines Rechenstrichs: Hunderter, Zehner, Einer ohne Nullen (wie spruenge in js/schule/hilfen.js).
+const spruenge = (y) => stellenTeile(y);
 
 export const VERGLEICH = ['<', '>', '='];
 const zeichen = (x, y) => (x < y ? '<' : x > y ? '>' : '=');

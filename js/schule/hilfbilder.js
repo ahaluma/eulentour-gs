@@ -6,7 +6,7 @@
 import { zahlenstrahl, stellentafel } from './bilder.js';
 import { stellenDifferenzen } from './bausteine.js';
 import { mauer, dreieck, saeulen, tabelle, kugeln } from './aufgbilder.js';
-import { gitter, form, bauplan, gebaeude, netz, koerper, plan } from './raumbilder.js';
+import { gitter, form, bauplan, gebaeude, netz, koerper, plan, pizza, rechteck } from './raumbilder.js';
 
 const D = '#2b1a10', ROT = '#c0392b', GRUEN = '#2e7d32', BLAU = '#1f5fa8';
 const svg = (b, h, inhalt, name) => `<svg class="hbild" viewBox="0 0 ${b} ${h}" role="img" aria-label="${name}">${inhalt}</svg>`;
@@ -103,7 +103,7 @@ export function sprung({ start, op, spruenge, ziel = null }, stufe = 3) {
 export function schriftlich({ zahlen, uebertrag }, stufe = 3) {
   const summe = zahlen.reduce((a, z) => a + z, 0), stellen = String(summe).length, sp = 54, x0 = 30, b = x0 + (stellen + 1) * sp + 20;
   const zx = (i) => b - 20 - (i + 0.5) * sp; // i = 0 Einer
-  const namen = ['E', 'Z', 'H', 'T'];
+  const namen = ['E', 'Z', 'H', 'T', 'ZT', 'HT'];
   let s = [...Array(stellen).keys()].map((i) => text(zx(i), 30, namen[i], { g: 20, w: 800 })).join('');
   zahlen.forEach((z, r) => { s += [...String(z)].reverse().map((c, i) => text(zx(i), 70 + r * 40, c, { g: 30 })).join(''); if (r) s += text(x0 + 4, 70 + r * 40, '+', { g: 30 }); });
   const yl = 82 + (zahlen.length - 1) * 40, sichtbar = stufe >= 3 ? stellen : 1;
@@ -117,7 +117,7 @@ export function schriftlich({ zahlen, uebertrag }, stufe = 3) {
 // steht. Vor der Lösung nur die Einer.
 export function abziehen({ x, y }, stufe = 3) {
   const l = stellenDifferenzen(x, y), stellen = l.length, sp = 54, x0 = 30, b = x0 + (stellen + 1) * sp + 20;
-  const zx = (i) => b - 20 - (i + 0.5) * sp, namen = ['E', 'Z', 'H', 'T'], sichtbar = stufe >= 3 ? stellen : 1;
+  const zx = (i) => b - 20 - (i + 0.5) * sp, namen = ['E', 'Z', 'H', 'T', 'ZT', 'HT'], sichtbar = stufe >= 3 ? stellen : 1;
   let s = l.map((_, i) => text(zx(i), 30, namen[i], { g: 20, w: 800 })).join('');
   l.forEach((p, i) => {
     // Vor der Lösung nur der erste Tausch: Einer bekommen 10, bei den Zehnern ist oben 1 weniger.
@@ -228,6 +228,8 @@ export function hilfeBild(spec, stufe = 3) {
     case 'kugeln': return kugeln(spec);
     case 'gitter': return gitter(spec);
     case 'plan': return plan(spec);
+    case 'pizza': return pizza(spec);
+    case 'rechteck': return rechteck(spec);
     case 'form': return form(spec);
     case 'bauplan': return bauplan(spec);
     case 'gebaeude': return gebaeude(spec);

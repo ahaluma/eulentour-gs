@@ -19,7 +19,7 @@ export const waehle = (text, wahl, antwort, hilfe) => ({ text, antwort, art: 'wa
 // Ob eine einzelne Antwort stimmt: bei 'wahl' der gewählte Knopf, sonst die getippte Zahl.
 export const stimmt = (teil, eingabe) => eingabe != null && eingabe !== '' && (teil.art === 'wahl' ? String(eingabe) === String(teil.antwort) : Number(eingabe) === teil.antwort);
 
-const STELLEN = { 1: 'Einer', 10: 'Zehner', 100: 'Hunderter', 1000: 'Tausender' };
+const STELLEN = { 1: 'Einer', 10: 'Zehner', 100: 'Hunderter', 1000: 'Tausender', 10000: 'Zehntausender', 100000: 'Hunderttausender' };
 
 // Schriftlich subtrahieren mit Entbündeln: je Stelle { stelle, vorher (Ziffer oben), oben (nach dem Tauschen),
 // unten, getauscht (10 dazugeholt), ziffer }. Ist oben zu wenig, wird 1 aus der nächsten Stelle in 10 getauscht.
@@ -51,3 +51,29 @@ export function teilbareTeile(n, d) {
   }
   return l;
 }
+
+// Die Schritte beim schriftlichen Multiplizieren mit einer einstelligen Zahl, von rechts: je Stelle Produkt,
+// Übertrag dazu, Ziffer und neuer Übertrag.
+export function malSchritte(x, y) {
+  const l = [];
+  let u = 0;
+  for (const c of [...String(x)].reverse()) {
+    const p = Number(c) * y, s = p + u;
+    l.push({ ziffer: Number(c), produkt: p, mitUebertrag: u, summe: s, schreibe: s % 10, uebertrag: Math.floor(s / 10) });
+    u = Math.floor(s / 10);
+  }
+  return l;
+}
+
+// Die Schritte beim schriftlichen Dividieren durch eine einstellige Zahl: je Schritt die Teilzahl, wie oft d hineinpasst, und der Rest.
+export function teilSchritte(n, d) {
+  const l = [];
+  let rest = 0;
+  for (const c of String(n)) {
+    const teil = rest * 10 + Number(c), q = Math.floor(teil / d);
+    if (l.length || q > 0 || teil >= d) l.push({ teil, q, rest: teil - q * d });
+    rest = teil - q * d;
+  }
+  return l.length ? l : [{ teil: n, q: 0, rest: n }];
+}
+

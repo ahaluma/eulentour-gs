@@ -21,7 +21,7 @@ export { KLASSEN, klasseZumAlter };
 const fehlen = KLASSEN.filter((k) => !klasseDa(k));
 const aufzaehlen = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} und ${l.at(-1)}` : String(l[0]));
 export const KLASSEN_HINWEIS = fehlen.length
-  ? `Klasse ${aufzaehlen(fehlen)} ${fehlen.length > 1 ? 'kommen' : 'kommt'} bald. Bis dahin übt das Schulkind den Stoff der ${aufzaehlen(KLASSEN_DA)}. Klasse. Starke Kinder bekommen Sternseiten aus der nächsten Klasse.`
+  ? `Klasse ${aufzaehlen(fehlen)} ${fehlen.length > 1 ? 'kommen' : 'kommt'} bald. Bis dahin übt das Schulkind den Stoff der ${aufzaehlen(KLASSEN_DA.map((k) => `${k}.`))} Klasse. Starke Kinder bekommen Sternseiten aus der nächsten Klasse.`
   : 'Starke Kinder bekommen Sternseiten aus der nächsten Klasse. Die Klasse lässt sich später unter „Profil bearbeiten“ wechseln; die Noten bleiben.';
 // Die Knöpfe der Klassenwahl. gewaehlt: die Klasse, die gedrückt ist.
 export const klassenWahl = (gewaehlt = STANDARD_KLASSE) => `<div class="wahl klassen" data-art="klasse">${KLASSEN.map((k) => (klasseDa(k)

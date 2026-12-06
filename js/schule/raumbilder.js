@@ -26,6 +26,27 @@ export function plan({ breite, hoehe, start = null }) {
   return svg(breite * k + 20, hoehe * k + 20, s, 'Plan mit Feldern');
 }
 
+// Eine Pizza in n gleiche Stücke geteilt, k davon gegessen (hell).
+export function pizza({ n, k }) {
+  const r = 90, cx = 110, cy = 110;
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const a0 = (i / n) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2, gross = 1 / n > 0.5 ? 1 : 0;
+    s += `<path d="M${cx} ${cy}L${(cx + r * Math.cos(a0)).toFixed(1)} ${(cy + r * Math.sin(a0)).toFixed(1)}A${r} ${r} 0 ${gross} 1 ${(cx + r * Math.cos(a1)).toFixed(1)} ${(cy + r * Math.sin(a1)).toFixed(1)}Z" fill="${i < k ? '#f6efe2' : '#f4b942'}" stroke="${D}" stroke-width="3"${i < k ? ' stroke-dasharray="6 5"' : ''}/>`;
+  }
+  return svg(220, 220, s, 'Pizza');
+}
+
+// Ein Rechteck auf Zentimeterpapier, l lang und b breit.
+export function rechteck({ l, b }) {
+  const k = 34, x0 = 14, y0 = 14;
+  let s = `<rect x="${x0}" y="${y0}" width="${l * k}" height="${b * k}" fill="#cfe3f7" stroke="${D}" stroke-width="3"/>`;
+  for (let i = 1; i < l; i++) s += `<path d="M${x0 + i * k} ${y0}v${b * k}" stroke="#7a9cc0" stroke-width="1"/>`;
+  for (let j = 1; j < b; j++) s += `<path d="M${x0} ${y0 + j * k}h${l * k}" stroke="#7a9cc0" stroke-width="1"/>`;
+  s += text(x0 + (l * k) / 2, y0 + b * k + 26, `${l} cm`, { g: 20 }) + text(x0 + l * k + 34, y0 + (b * k) / 2 + 7, `${b} cm`, { g: 20 });
+  return svg(x0 + l * k + 70, y0 + b * k + 36, s, 'Rechteck');
+}
+
 const FORM = {
   Quadrat: ['M60 60H200V200H60Z', ['M130 40V220', 'M40 130H220', 'M50 50L210 210', 'M210 50L50 210']],
   Rechteck: ['M30 80H230V180H30Z', ['M130 60V200', 'M10 130H250']],

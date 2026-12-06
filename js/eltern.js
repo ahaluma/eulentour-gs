@@ -111,7 +111,7 @@ function karteHtml(k, i) {
 const punkte = (liste) => `<ul>${liste.map(([fett, text]) => `<li><b>${fett}</b> ${text}</li>`).join('')}</ul>`;
 
 export const UEBER = `<p>Die Eulentour Schule ist ein Übungsplatz für Mathe der Grundschule. Das Kind sitzt in einem Klassenzimmer mit zehn Mitschülern, Frau Eule ist die Lehrerin. Es löst Übungsseiten mit Ziffernblock, bekommt Hilfen, eine Korrektur und Noten.</p>
-  <p>Die Aufgaben richten sich nach dem Hamburger Bildungsplan Mathematik Grundschule. Bisher gibt es Klasse 3 mit einem Ausblick auf Klasse 4.</p>`;
+  <p>Die Aufgaben richten sich nach dem Hamburger Bildungsplan Mathematik Grundschule. Es gibt die Klassen ${KLASSEN_DA.join(', ').replace(/, (\d)$/, ' und $1')}. Starke Kinder bekommen Sternseiten aus der nächsten Klasse.</p>`;
 
 export const GUT_ZU_WISSEN = punkte([
   ['Ton an.', 'Frau Eule und die Mitschüler sprechen. Der Ton-Knopf schaltet das ab.'],

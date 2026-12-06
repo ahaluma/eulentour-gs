@@ -4,6 +4,12 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Klasse 4
+
+- Klasse 4 ist da, mit 15 Themen: Zahlen bis zur Million, Runden und Überschlagen, Kopfrechnen mit großen Zahlen, schriftlich addieren, subtrahieren, multiplizieren und dividieren, Größen mit Komma, Liter und Tonnen, Zeitspannen, Brüche im Alltag, Umfang, Fläche und Maßstab, Körper, Sachaufgaben mit zwei Schritten, Daten und Chancen, Platzhalter und Tabellen.
+- Kinder in Klasse 3 bekommen Themen aus Klasse 4 auf den Sternplatz, sobald die passenden Themen der Klasse 3 auf drei Sternen mit Note 2 oder besser sitzen.
+- Eltern wählen Klasse 4 beim Anlegen (mit 9 oder 10 Jahren vorgeschlagen) oder wechseln unter „Profil bearbeiten“.
+
 ### Klasse 3: die einfachen und fehlenden Teile
 
 - Acht neue Themen in Klasse 3: Zahlen bis 1000 vergleichen und zählen (mit <, > und = zum Tippen), Plus und Minus Schritt für Schritt, Einmaleins-Reihen, Sachaufgaben mit einem Schritt, Geld in Euro und Cent, Muster und Zuordnungen, Lage, Wege und Figuren im Plan, Zufall mit „sicher, möglich, unmöglich“. Alle mit Hilfe 1, Hilfe 2 und Lösung.

@@ -3,6 +3,7 @@
 // Die Namen der Typen sind über alle Klassen eindeutig, damit niveau und seiten eines Schulkinds flach bleiben
 // und ein Klassenwechsel nichts mischt. Rein.
 import * as klasse3 from './aufgaben.js';
+import * as klasse4 from './klasse4.js';
 
 // Alle Klassen, die es geben soll, in der Reihenfolge der Wahl.
 export const KLASSEN = [1, 2, 3, 4];
@@ -11,6 +12,7 @@ export const KLASSEN = [1, 2, 3, 4];
 // auf Niveau 4 und Typen der nächsten Klasse, die in TYPEN[t].aus ihre Vorläufer hier nennen (js/schule/noten.js).
 const DA = {
   3: { klasse: 3, TYPEN: klasse3.TYPEN, TYP_IDS: klasse3.TYP_IDS, baueSeite: klasse3.baueSeite, maxNiveau: klasse3.maxNiveau, stern: 4 },
+  4: { klasse: 4, TYPEN: klasse4.TYPEN, TYP_IDS: klasse4.TYP_IDS, baueSeite: klasse4.baueSeite, maxNiveau: klasse4.maxNiveau, stern: null },
 };
 
 export const KLASSEN_DA = Object.keys(DA).map(Number);

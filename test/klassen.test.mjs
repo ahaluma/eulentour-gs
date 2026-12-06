@@ -129,3 +129,43 @@ test('Wege im Plan bleiben im Plan und landen auf dem richtigen Feld', async () 
     }
   }
 });
+
+test('Jede Seite jeder Klasse ist lösbar: ganze Zahlen oder ein Knopf, höchstens sieben Ziffern', async () => {
+  const { werteSeite } = await import('../js/schule/aufgaben.js');
+  for (const k of KLASSEN_DA) {
+    const kl = klasseVon({ klasse: k });
+    for (let saat = 1; saat <= 40; saat += 1) for (const typ of kl.TYP_IDS) for (const niveau of [1, 2, 3]) {
+      const seite = kl.baueSeite(typ, niveau, zufallMit(saat * 31 + niveau));
+      assert.ok(seite.aufgaben.length >= 2 && seite.aufgaben.length <= 5, `${typ} ${niveau}: ${seite.aufgaben.length} Aufgaben`);
+      for (const a of seite.aufgaben) {
+        assert.ok(a.titel && a.teile.length, `${typ} ${niveau}: leere Aufgabe`);
+        for (const t of a.teile) {
+          assert.ok(!/undefined|NaN|null/.test(t.text + a.titel), `${typ} ${niveau}: ${a.titel} ${t.text}`);
+          if (t.art === 'wahl') assert.ok(t.wahl.includes(t.antwort), `${typ}: ${t.text}`);
+          else for (const w of [].concat(t.antwort)) assert.ok(Number.isInteger(w) && w >= 0 && String(w).length <= 7, `${typ} ${niveau}: ${t.text} → ${w}`);
+        }
+      }
+      const w = werteSeite(seite, seite.aufgaben.map((a) => a.teile.map((t) => t.antwort)));
+      assert.equal(w.punkte, w.max);
+    }
+  }
+});
+
+test('Übergang: Sitzt Stellenwerte auf ★★★, liegt „Zahlen bis zur Million“ aus Klasse 4 auf dem Sternplatz', async () => {
+  const { planeStern, fuelleSeiten } = await import('../js/schule/noten.js');
+  const s = neueSchule('Mia', { klasse: 3, angelegt: '2026-12-01', start: 'stark' });
+  assert.equal(planeStern(s), null);
+  s.niveau.stellen = 3;
+  verbucheSeite(s, { typ: 'stellen', nr: 12, niveau: 3, punkte: 9, max: 10 }, '2026-12-02');
+  s.niveau.stellen = 3;
+  assert.deepEqual(planeStern(s), { typ: 'millionen', warum: 'neu' });
+  fuelleSeiten(s, zufallMit(2));
+  const stern = s.offen.find((x) => x.platz === 'stern');
+  assert.equal(stern.typ, 'millionen');
+  assert.equal(stern.stern, true);
+  assert.ok(stern.nr > 200);
+  // Wechselt das Kind in Klasse 4, gehört der Typ zu seiner Klasse; Klasse 4 hat keinen Sternplatz mehr.
+  wechsleKlasse(s, 4);
+  assert.equal(planeStern(s), null);
+  assert.equal(sternStand(s).naechste, null);
+});

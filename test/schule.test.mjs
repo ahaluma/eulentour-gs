@@ -398,7 +398,8 @@ test('Die Sternseite liegt auf dem Sternplatz, die normale Seite ist nie eine St
     assert.equal(normal.platz, 'normal');
     assert.ok(normal.niveau < 4);
     assert.equal(stern.platz, 'stern');
-    assert.equal(stern.niveau, 4);
+    // Eine Sternseite: Niveau 4 aus Klasse 3 oder, sobald die Vorläufer sitzen, ein Typ aus Klasse 4.
+    assert.ok(stern.niveau === 4 || stern.stern, `${stern.typ} ${stern.niveau}`);
     assert.ok(stern.nr > 200);
     await machFertig(s, s.offen[i % 2], zufall, `2026-12-${String(2 + i).padStart(2, '0')}`);
   }
