@@ -1,5 +1,5 @@
 // Das Notenheft der Schule (docs/schule.md#notenheft-und-eltern-blick) als HTML-Text. Rein: kein DOM.
-import { klasseVon, klasseVonSeite, seitenName } from './klassen.js';
+import { klasseVon, klasseVonSeite, seitenName, aktiveTypen } from './klassen.js';
 import { typStand, gesamtNote, alsText, sekunden, sternStand } from './noten.js';
 import { heftSeiteHtml } from './heftansicht.js';
 
@@ -12,7 +12,9 @@ const sterne = (n) => '★'.repeat(n) + '☆'.repeat(Math.max(0, 3 - n));
 export function notenheftHtml(schule) {
   const { TYPEN, TYP_IDS } = klasseVon(schule), k = klasseVon(schule).klasse;
   const seiten = schule.seiten.filter((s) => klasseVonSeite(s) === k);
-  const typen = TYP_IDS.map((t) => ({ t, ...typStand(schule, t) }));
+  // Rechenwege anderer Länder stehen nur da, wenn sie dran sind oder schon geübt wurden, und zählen nicht zur Gesamtnote.
+  const aktiv = aktiveTypen(schule);
+  const typen = TYP_IDS.map((t) => ({ t, ...typStand(schule, t) })).filter((x) => aktiv.includes(x.t) || x.seiten > 0);
   const spiel = (s, name) => {
     const x = schule.spiele[s] ?? { zeiten: [] };
     return `<tr><td>${name}</td><td>${x.best ? sekunden(x.best.ms) : '–'}</td><td>${x.gespielt ?? 0}</td><td>${x.zeiten.slice(-5).reverse().map((z) => sekunden(z.ms) + (z.mehrTipps != null ? ` (+${z.mehrTipps} Tipps)` : '')).join(' · ') || '–'}</td></tr>`;
@@ -21,7 +23,7 @@ export function notenheftHtml(schule) {
   const weg = !n ? '' : st.bereit ? `Bereit für Klasse ${n}: Alle ${st.von} Sternthemen sitzen.` : `Auf dem Weg zu Klasse ${n}: ${st.sitzt} von ${st.von} Sternthemen sitzen. Ein Thema bekommt den vierten Stern (Stoff aus Klasse ${n}), wenn es mit Note 2 oder besser sitzt.`;
   return `<div class="notenheft"><p class="gesamt">Klasse ${k} · Gesamtnote <span class="note">${alsText(gesamtNote(schule))}</span></p>${weg ? `<p class="klasse4">${weg}</p>` : ''}
     <h3>Je Aufgabentyp</h3><table><tr><th>Thema</th><th>Niveau</th><th>Seiten</th><th>1. Versuch</th><th>Note</th></tr>
-    ${typen.map((x) => `<tr><td>${esc(TYPEN[x.t].name)}</td><td class="sterne">${sterne(x.niveau)}</td><td>${x.seiten}</td><td>${x.erste == null ? '–' : `${Math.round(x.erste * 100)} %`}</td><td class="note">${alsText(x.note)}</td></tr>`).join('')}</table>
+    ${typen.map((x) => `<tr><td>${esc(TYPEN[x.t].name)}${TYPEN[x.t].wege ? ' <small>(andere Länder, ohne Gesamtnote)</small>' : ''}</td><td class="sterne">${sterne(x.niveau)}</td><td>${x.seiten}</td><td>${x.erste == null ? '–' : `${Math.round(x.erste * 100)} %`}</td><td class="note">${alsText(x.note)}</td></tr>`).join('')}</table>
     <h3>Letzte Seiten</h3>${seiten.length ? `<table><tr><th>Tag</th><th>Seite</th><th>Thema</th><th>Punkte</th><th>Note</th></tr>
     ${seiten.slice(-10).reverse().map((s) => `<tr><td>${s.datum.split('-').reverse().slice(0, 2).join('.')}.</td><td>${s.nr}</td><td>${esc(seitenName(s.typ))}</td><td>${String(s.punkte).replace('.', ',')} / ${s.max}</td><td class="note">${s.note}</td></tr>`).join('')}</table>` : '<p>Noch keine Seite.</p>'}
     ${schule.hefte?.length ? `<h3>Korrigierte Seiten zum Nachschauen</h3>${heftSeitenHtml(schule)}` : ''}

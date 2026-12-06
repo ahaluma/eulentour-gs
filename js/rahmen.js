@@ -165,7 +165,7 @@ export class Rahmen {
   }
 
   // Das Profil eines Schulkinds ändern (Eltern-Blick, „Profil bearbeiten“). Nur was sich ändert, wird angefasst.
-  aendereProfil(kind, { name, alter, geschlecht, tier, proTag, klasse } = {}) {
+  aendereProfil(kind, { name, alter, geschlecht, tier, proTag, klasse, wege } = {}) {
     if (!this.daten.profile.includes(kind)) return null;
     const s = kind.schule, sauber = sauberName(name ?? '');
     if (sauber) s.name = sauber;
@@ -173,6 +173,8 @@ export class Rahmen {
     if (SCHULZEIT.includes(proTag)) s.proTag = proTag;
     if (SCHUL_FIGUREN.includes(tier)) s.figur = tier;
     if (GESCHLECHT[geschlecht]) s.geschlecht = geschlecht;
+    // Rechenwege anderer Länder: freiwillig, aus, solange Eltern sie nicht einschalten (aktiveTypen).
+    if (typeof wege === 'boolean') s.wege = wege;
     // Ein Klassenwechsel behält Noten und Seiten; offene Seiten der alten Klasse warten (js/schule/noten.js).
     if (klasse != null) wechsleKlasse(s, klasse);
     this.sichere();

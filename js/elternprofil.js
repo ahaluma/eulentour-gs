@@ -5,7 +5,7 @@ import {
   HOCH, STABIL, STABIL_SEITEN, RUNTER, SEHR_RUNTER, DAUER_SEITEN, SCHLUESSEL, NOTE_AUS, WACKELT, FOLGE_MAX, HAENGT_AB,
   LIEGT_MAX, STERN_FENSTER, STERN_HOECHSTENS, UEBERGANG_NOTE, OFFENE_SEITEN,
 } from './schule/noten.js';
-import { klasseVon, klasseDa, naechsteKlasse, klasseZumAlter } from './schule/klassen.js';
+import { klasseVon, klasseDa, naechsteKlasse, klasseZumAlter, notenTypen, ALLE_TYPEN } from './schule/klassen.js';
 import { ARBEIT_MS, PAUSE_MS, SCHULZEIT, schulzeitText } from './schule/zeit.js';
 import { SCHULALTER } from './kinder.js';
 import { MEMORY_PAARE } from './schule/spiele.js';
@@ -38,7 +38,8 @@ export function wirkungKlasse(klasse) {
   const k = klasseVon({ klasse }), n = naechsteKlasse({ klasse });
   const vorlesen = k.vorlesen === 'immer' ? ' Frau Eule liest jede Aufgabe von selbst vor.' : k.vorlesen === 'knopf' ? ' Jede Aufgabe hat einen Knopf zum Vorlesen.' : '';
   const stern = n ? ` Sitzt ein Thema sicher, kommen Sternseiten mit Stoff aus Klasse ${n.klasse}.` : ' Sternseiten aus einer höheren Klasse gibt es hier nicht.';
-  return `Bestimmt die Themen: nur Stoff der Klasse ${k.klasse}, ${k.TYP_IDS.length} Themen.${vorlesen}${stern} Ein Wechsel behält alle Noten; offene Seiten der alten Klasse warten, bis das Kind zurückwechselt.`;
+  const wege = k.TYP_IDS.length - notenTypen({ klasse }).length;
+  return `Bestimmt die Themen: nur Stoff der Klasse ${k.klasse}, ${notenTypen({ klasse }).length} Themen${wege ? `, dazu ${wege === 1 ? 'ein Rechenweg' : `${zahl(wege)} Rechenwege`} anderer Länder, wenn Sie sie einschalten` : ''}.${vorlesen}${stern} Ein Wechsel behält alle Noten; offene Seiten der alten Klasse warten, bis das Kind zurückwechselt.`;
 }
 
 export function wirkungStart(start) {
@@ -47,6 +48,15 @@ export function wirkungStart(start) {
 
 export function wirkungSchulzeit(proTagMin) {
   return `Höchstens ${schulzeitText(proTagMin)} am Tag (wählbar bis ${schulzeitText(SCHULZEIT.at(-1))}). Es zählt nur die Zeit im Klassenzimmer, Pausen eingerechnet; schläft das Gerät, zählt nichts. Nach ${minuten(ARBEIT_MS)} Minuten Arbeit kommen ${minuten(PAUSE_MS)} Minuten Pause mit Memory oder Doppelt. Ist die Zeit um, endet die Stunde, Angefangenes bleibt gespeichert. Am nächsten Tag (nach der Uhr des Geräts) beginnt sie neu.`;
+}
+
+// Die Rechenwege anderer Länder einer Klasse (TYPEN[t].wege), für den Schalter im Profil.
+export const wegeDerKlasse = (klasse) => klasseVon({ klasse }).TYP_IDS.filter((t) => ALLE_TYPEN[t].wege);
+export function wirkungWege(klasse) {
+  const l = wegeDerKlasse(klasse);
+  if (!l.length) return `Klasse ${klasse} hat keine Rechenwege anderer Länder. Eingeschaltet kommen sie in einer Klasse, die welche hat, und auf Sternseiten.`;
+  const namen = l.map((t) => `„${ALLE_TYPEN[t].name}“ (nach „${ALLE_TYPEN[ALLE_TYPEN[t].nach].name}“)`);
+  return `Aufgaben, die es schon gibt, auf dem Weg, wie Kinder etwa in Japan, China, Frankreich, Russland oder England sie lernen. In Klasse ${klasse}: ${aufzaehlen(namen)}. Eingeschaltet kommt ein solches Thema erst, wenn der Weg, den das Kind hier lernt, auf ★★★ steht. Es zählt nie zur Gesamtnote. Ausgeschaltet kommt keins; eine Seite, die schon an der Tafel liegt, kann das Kind noch fertig machen.`;
 }
 
 export const WIRKUNG = {
@@ -74,11 +84,12 @@ export function auswahlHtml(klasse) {
   ].filter(Boolean).join(' ');
   return punkte([
     [`${gross(zahl(OFFENE_SEITEN))} Seiten an der Tafel.`, `Eine normale Seite, ${sterne ? 'eine Sternseite' : 'eine zweite normale Seite (Klasse ${k.klasse} hat keine Sternseiten)'} und eine Seite mit Aufgaben, die zuletzt auch nach drei Versuchen nicht stimmten.${sterne ? ' Gibt es noch kein Sternthema, liegt statt der Sternseite eine zweite normale Seite da.' : ''} Gibt es nichts nachzuholen, bleibt der dritte Platz leer. Eine angefangene Seite bleibt liegen, bis sie fertig ist.`],
-    ['Noten.', `Jede Seite bekommt eine Note: ${schluessel}, darunter eine 6. Die Note eines Themas ist der Schnitt seiner letzten ${zahl(NOTE_AUS)} Seiten, die Gesamtnote der Schnitt der Themen.`],
+    ['Noten.', `Jede Seite bekommt eine Note: ${schluessel}, darunter eine 6. Die Note eines Themas ist der Schnitt seiner letzten ${zahl(NOTE_AUS)} Seiten, die Gesamtnote der Schnitt der Themen ohne die Rechenwege anderer Länder.`],
     ['Niveau ★ bis ★★★.', `Ein Thema steigt nach einer Seite ab ${prozent(HOCH)} oder nach ${zahl(STABIL_SEITEN)} Seiten hintereinander ab ${prozent(STABIL)} auf demselben Niveau. Es sinkt sofort unter ${prozent(SEHR_RUNTER)}, nach zwei Seiten hintereinander unter ${prozent(RUNTER)} oder nach ${zahl(DAUER_SEITEN)} Seiten hintereinander unter ${prozent(STABIL)}.`],
     ['Welche Seite als Nächstes kommt.', `Zuerst, was wackelt (Note ${komma(WACKELT)} oder schlechter); wackelt auch eine Grundlage davon, kommt zuerst die Grundlage. Ein neues Thema kommt erst, wenn seine Grundlagen sitzen. Üben und Neues wechseln sich ab, und dasselbe Thema kommt höchstens ${zahl(FOLGE_MAX)}mal hintereinander. Sonst kommt das Thema, das am längsten nicht dran war.`],
     ['Wenn ein Thema hakt.', `Hatten die letzten ${zahl(HAENGT_AB)} Seiten eines Themas alle eine 3 oder schlechter, kommt es nicht mehr zweimal hintereinander, Themen, die darauf aufbauen, warten, und die Sternseiten pausieren. ${davor ? 'Steht es schon auf ★, übt das Kind abwechselnd eine Grundlage dazu aus der Klasse davor; sie beginnt auf ★★. ' : ''}Im Notenheft steht dann ein Hinweis für Sie.`],
     ...(sterne ? [['Sternseiten.', stern]] : []),
+    ['Rechenwege anderer Länder.', 'Nur wenn Sie sie oben einschalten, und je Thema erst, wenn der Weg von hier auf ★★★ steht. Sie zählen nicht zur Gesamtnote.'],
     ['Liegengelassene Seiten.', `Rührt das Kind eine Seite nicht an, während ${zahl(LIEGT_MAX)} andere fertig werden, legt Frau Eule eine andere hin. Angefangene Seiten und die Seite zum Nachholen bleiben.`],
     ['Pause.', `Im Memory zählt das Notenheft die Tipps: Die Zahl in Klammern sagt, wie viele mehr als nötig waren. Nötig sind zwei je Paar, bei ${MEMORY_PAARE} Paaren also ${MEMORY_PAARE * 2}.`],
   ]);

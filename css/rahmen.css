@@ -128,6 +128,7 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 /* Reiter „Profil“: unter jedem Wert, was die Einstellung bewirkt. */
 #eltern .profiltabelle th{width:28%}
 #eltern .profiltabelle .wirkt{display:block;color:#6b5a45;font-size:13px;line-height:1.35;margin:2px 0 4px}
+#eltern .profiltabelle .schalter{display:inline-block;margin:0 0 0 10px}
 #eltern details.auswahl{margin-top:14px;border-top:1px solid #eee}
 #eltern details.auswahl summary{cursor:pointer;font-weight:700;padding:10px 2px;min-height:24px}
 #eltern details.auswahl ul{padding-left:18px;margin:4px 0}

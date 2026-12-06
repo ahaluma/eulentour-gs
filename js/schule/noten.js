@@ -1,7 +1,7 @@
 // Der Stand der Schule (docs/schule.md): Noten je Seite, je Aufgabentyp und gesamt, das Niveau je Typ, die Wahl
 // der Seiten für die nächste Stunde und die Rekorde der Pausenspiele. Rein: Zeit und Zufall kommen von außen.
 import { NIVEAUS } from './aufgaben.js';
-import { klasseVon, klasseVonSeite, klasseDa, naechsteKlasse, klasseDesTyps, ALLE_TYPEN, maxNiveauVon } from './klassen.js';
+import { klasseVon, klasseVonSeite, klasseDa, naechsteKlasse, klasseDesTyps, ALLE_TYPEN, maxNiveauVon, aktiveTypen, notenTypen } from './klassen.js';
 
 export const VERSION_SCHULE = 1;
 // So viele Seiten merkt sich das Notenheft, so viele Zeiten je Spiel.
@@ -66,9 +66,9 @@ export function typStand(schule, typ) {
 const nachReihe = (a, b) => a.reihe - b.reihe || a.i - b.i;
 
 // Die Gesamtnote: der Durchschnitt der Noten aller geübten Typen. So zählt jeder Typ gleich viel, egal wie oft
-// er dran war.
+// er dran war. Rechenwege anderer Länder zählen nicht: Sie sind freiwillig (aktiveTypen).
 export function gesamtNote(schule) {
-  return schnitt(klasseVon(schule).TYP_IDS.map((t) => typStand(schule, t).note).filter((n) => n != null));
+  return schnitt(notenTypen(schule).map((t) => typStand(schule, t).note).filter((n) => n != null));
 }
 
 // Ab dieser Note wackelt ein Typ: Er wird zuerst geübt, und nichts Neues baut auf ihm auf, bis er sitzt.
@@ -82,7 +82,7 @@ export const WACKELT = 2.5;
 //      Gibt es nichts Neues: der nächste am längsten nicht geübte Typ.
 // Liefert [{ typ, warum }], warum ist 'neu', 'ueben' oder 'wiederholen'. Rein.
 export function planeSeiten(schule) {
-  const { TYPEN, TYP_IDS } = klasseVon(schule);
+  const { TYPEN } = klasseVon(schule), TYP_IDS = aktiveTypen(schule);
   const stand = Object.fromEntries(TYP_IDS.map((t, i) => [t, { t, i, ...typStand(schule, t) }]));
   const alle = Object.values(stand), geuebt = alle.filter((s) => s.seiten > 0);
   const wackelt = (s) => s.seiten > 0 && s.note >= WACKELT;
@@ -140,7 +140,7 @@ export const FEHLER_MAX = 5;
 // eine 3 oder schlechter hatten. Rein.
 export const HAENGT_AB = 6;
 export function haengendeTypen(schule) {
-  return klasseVon(schule).TYP_IDS.flatMap((typ) => {
+  return aktiveTypen(schule).flatMap((typ) => {
     const noten = schule.seiten.filter((s) => s.typ === typ).map((s) => s.note);
     let n = 0;
     while (n < noten.length && noten[noten.length - 1 - n] >= 3) n += 1;
@@ -178,7 +178,7 @@ export function bruecke(schule, plan, belegt = new Set()) {
 // Sternplatz nur noch Wiederholungen auf dem einen normalen Platz, und neue Themen kämen nie. Passt keiner, der am
 // längsten nicht geübte Typ, der erlaubt ist. Liefert { typ, warum }. Rein.
 export function planeNaechste(schule, offen = []) {
-  const { TYPEN, TYP_IDS } = klasseVon(schule);
+  const { TYPEN } = klasseVon(schule), TYP_IDS = aktiveTypen(schule);
   // Ein Typ mit Brücke und seine Vorläufer zählen wie ein Typ: höchstens einer davon liegt offen, und eine Seite
   // der Grundlage zählt im Verlauf für ihn.
   const kette = brueckenKette(schule), als = (t) => kette[t] ?? t;
@@ -209,11 +209,11 @@ export function planeNaechste(schule, offen = []) {
 export const UEBERGANG_NOTE = 2;
 export function sternTypen(schule) {
   const k = klasseVon(schule), n = naechsteKlasse(schule);
-  const eigene = k.TYP_IDS.filter((t) => k.maxNiveau(t) === 4);
+  const eigene = aktiveTypen(schule).filter((t) => k.maxNiveau(t) === 4);
   if (!n) return { eigene, naechste: [], frei: eigene.filter((t) => istStern(schule.niveau[t])) };
   const oben = (t) => (schule.niveau[t] ?? 0) >= 3 && (typStand(schule, t).note ?? 6) <= UEBERGANG_NOTE;
   const sitzt = (t) => { const x = typStand(schule, t); return x.seiten > 0 && x.note < WACKELT; };
-  const naechste = n.TYP_IDS.filter((t) => (n.TYPEN[t].aus ?? []).length);
+  const naechste = aktiveTypen(schule, n.klasse).filter((t) => (n.TYPEN[t].aus ?? []).length);
   const frei = naechste.filter((t) => typStand(schule, t).seiten > 0 || (n.TYPEN[t].aus.every(oben) && (n.TYPEN[t].braucht ?? []).every(sitzt)));
   return { eigene, naechste, frei: [...eigene.filter((t) => istStern(schule.niveau[t])), ...frei] };
 }

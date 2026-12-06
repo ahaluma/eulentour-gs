@@ -2,7 +2,7 @@
 // gut es eine Seite schafft, hängt an seinem Können je Typ. Tests (test/empfehlung.test.mjs) und der Bericht
 // (scripts/bericht.mjs) teilen sich diese Datei, damit beide dasselbe Kind sehen. Nur Node, keine Pakete.
 import { neueSchule, fuelleSeiten, legeWeg, verbucheSeite } from '../js/schule/noten.js';
-import { klasseVon, ALLE_TYPEN } from '../js/schule/klassen.js';
+import { klasseVon, ALLE_TYPEN, aktiveTypen } from '../js/schule/klassen.js';
 
 export const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
@@ -21,13 +21,15 @@ export const KINDER = {
 };
 // Das Thema, das dem Kind „einThema“ schwerfällt: der zweite Typ mit Grundlage im Buch, damit es früh kommt und
 // etwas darauf aufbaut.
-export const schweresThema = (klasse) => klasseVon({ klasse }).TYP_IDS.filter((t) => (ALLE_TYPEN[t].braucht ?? []).length)[1];
+export const schweresThema = (klasse) => klasseVon({ klasse }).TYP_IDS.filter((t) => !ALLE_TYPEN[t].wege && (ALLE_TYPEN[t].braucht ?? []).length)[1];
 
 // wahl: 'rund' nimmt die offenen Seiten reihum, 'erste' immer die erste (wie ein Tipp aufs Heft), 'stern' immer die
 // Sternseite, wenn eine da ist. lernt: false hält das Können fest (das alte Modell), true lässt es nach LERNEN wachsen.
-// Liefert die Schule am Ende, das Protokoll aller Seiten und daraus einige Zahlen.
-export function simuliere({ klasse, start = 'normal', koennen = 0.95, je = {}, tage = 40, proTag = 6, saat = 1, wahl = 'rund', lernt = false, schule = null }) {
+// wege: true schaltet die Rechenwege anderer Länder ein, wie Eltern im Profil. Liefert die Schule am Ende, das
+// Protokoll aller Seiten und daraus einige Zahlen; nie und anzahl zählen die Typen, aus denen Frau Eule am Ende wählt.
+export function simuliere({ klasse, start = 'normal', koennen = 0.95, je = {}, tage = 40, proTag = 6, saat = 1, wahl = 'rund', lernt = false, wege = false, schule = null }) {
   const z = zufallMit(saat), s = schule ?? neueSchule('Sim', { klasse, angelegt: '2026-01-01', start });
+  if (wege) s.wege = true;
   const kann = {};
   const koennenVon = (typ) => {
     if (!lernt) return je[typ] ?? koennen;
@@ -58,8 +60,8 @@ export function simuliere({ klasse, start = 'normal', koennen = 0.95, je = {}, t
   const eigene = log.filter((l) => !l.stern && klasseVon(s).TYPEN[l.typ]).map((l) => l.typ);
   let lauf = 0, laengsterLauf = 0;
   eigene.forEach((t, i) => { lauf = t === eigene[i - 1] ? lauf + 1 : 1; laengsterLauf = Math.max(laengsterLauf, lauf); });
-  const anzahl = Object.fromEntries(klasseVon(s).TYP_IDS.map((t) => [t, eigene.filter((x) => x === t).length]));
-  return { s, log, kann, nie: klasseVon(s).TYP_IDS.filter((t) => !log.some((l) => l.typ === t)), laengsterLauf, anzahl, eigene };
+  const anzahl = Object.fromEntries(aktiveTypen(s).map((t) => [t, eigene.filter((x) => x === t).length]));
+  return { s, log, kann, nie: aktiveTypen(s).filter((t) => !log.some((l) => l.typ === t)), laengsterLauf, anzahl, eigene };
 }
 
 // Ein Kind aus KINDER, lernend, über tage Tage in einer Klasse.

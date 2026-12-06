@@ -140,7 +140,8 @@ test('Die Lehrerin wählt zwei verschiedene Seiten, zuerst die schwächste', () 
 });
 
 test('Nach einigen Stunden kommt jeder Typ dran', () => {
-  const s = neueSchule('Test', { angelegt: '2026-12-01' }), zufall = zufallMit(9), gesehen = new Set();
+  // Mit eingeschalteten Rechenwegen anderer Länder, damit auch die drankommen (aktiveTypen).
+  const s = { ...neueSchule('Test', { angelegt: '2026-12-01' }), wege: true }, zufall = zufallMit(9), gesehen = new Set();
   for (let tag = 1; tag <= 30; tag += 1) {
     for (const typ of waehleSeiten(s, zufall)) {
       gesehen.add(typ);
