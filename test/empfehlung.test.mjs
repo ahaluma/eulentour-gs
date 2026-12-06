@@ -139,8 +139,9 @@ test('Hängt ein Thema auf ★, kommt abwechselnd seine Grundlage aus der Klasse
 
 test('Wer sicher 80 bis 89 % schafft, steigt auf; wer ein Niveau zu früh erreicht, geht zurück, statt festzuhängen', () => {
   // Das Kind schafft auf ★ 85 %, auf ★★ 80 %, auf ★★★ 75 % (je Stern 5 % weniger).
+  // Klasse 4 hat mit den Rechenwegen anderer Länder 18 Typen; 50 Tage zu je 6 Seiten reichen dann für alle.
   for (const klasse of [2, 4]) {
-    const r = simuliere({ klasse, koennen: 0.85 }), { TYP_IDS } = klasseVon(r.s);
+    const r = simuliere({ klasse, koennen: 0.85, tage: 50 }), { TYP_IDS } = klasseVon(r.s);
     assert.ok(TYP_IDS.every((t) => r.s.niveau[t] >= 2), `Klasse ${klasse}: ${JSON.stringify(r.s.niveau)}`);
     assert.deepEqual(haengendeTypen(r.s), [], `Klasse ${klasse}`);
   }

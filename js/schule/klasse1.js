@@ -8,6 +8,7 @@ import { VERGLEICH } from './einfach.js';
 import { RICHTUNG, planFeld, weg, CHANCE, FARBEN } from './weitere.js';
 import { halbeFigur } from './raum.js';
 import { strich } from './klasse2.js';
+import { TYPEN_WEGE1, BAUER_WEGE1 } from './lehrwege.js';
 
 export const maxNiveau = () => 3;
 
@@ -25,6 +26,8 @@ export const TYPEN = {
   geschichten1: { name: 'Rechengeschichten', buch: 44, start: 1, braucht: ['plus10'] },
   lage1: { name: 'Lage und Spiegeln', buch: 48, start: 1, braucht: [] },
   daten1: { name: 'Daten und Zufall', buch: 52, start: 1, braucht: [] },
+  // Rechenwege anderer Länder für Aufgaben dieser Klasse (js/schule/lehrwege.js).
+  ...TYPEN_WEGE1,
 };
 export const TYP_IDS = Object.keys(TYPEN);
 
@@ -292,7 +295,7 @@ function daten1(zufall, niveau) {
   return a;
 }
 
-const BAUER = { zaehlen20, vergleichen1, zerlegen, plus10, plus20, strahl20, formen1, muster1, geld1, uhr1, geschichten1, lage1, daten1 };
+const BAUER = { zaehlen20, vergleichen1, zerlegen, plus10, plus20, strahl20, formen1, muster1, geld1, uhr1, geschichten1, lage1, daten1, ...BAUER_WEGE1 };
 
 // Höchstens vier Aufgaben je Seite: Das Vorlesen braucht Zeit.
 export function baueSeite(typ, niveau, zufall, nr = TYPEN[typ].buch) {

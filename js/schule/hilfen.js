@@ -15,6 +15,7 @@ import { HILFEN_WEITERE } from './hilfen-weitere.js';
 import { HILFEN_KLASSE4 } from './hilfen-klasse4.js';
 import { HILFEN_KLASSE2 } from './hilfen-klasse2.js';
 import { HILFEN_KLASSE1 } from './hilfen-klasse1.js';
+import { HILFEN_LEHRWEGE } from './hilfen-lehrwege.js';
 import { stimmt } from './bausteine.js';
 
 // Punkte je Teil nach Versuchen: richtig beim 1. Versuch 1, beim 2. ½, beim 3. ¼, nach der Lösung 0.
@@ -470,6 +471,7 @@ export const HILFEN = {
   ...HILFEN_KLASSE4,
   ...HILFEN_KLASSE2,
   ...HILFEN_KLASSE1,
+  ...HILFEN_LEHRWEGE,
 };
 
 // Die Teile eines Zahlworts: „neunhundert“ und „achtundfünfzig“. Rein.

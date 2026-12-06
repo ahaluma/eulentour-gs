@@ -17,6 +17,7 @@ import { VORGRIFF_BAUER, hatVorgriff } from './vorgriff.js';
 import { glattSeite } from './glatt.js';
 import { EINFACH_BAUER } from './einfach.js';
 import { WEITERE_BAUER } from './weitere.js';
+import { TYPEN_WEGE3, BAUER_WEGE3 } from './lehrwege.js';
 
 export const NIVEAUS = [1, 2, 3];
 // Niveau 4 ist der Vorgriff auf Klasse 4 (js/schule/vorgriff.js); es gibt ihn nur bei einigen Typen.
@@ -54,6 +55,8 @@ export const TYPEN = {
   muster: { name: 'Muster und Zuordnungen', buch: 154, start: 1, braucht: [], aus: ['muster2'] },
   lage: { name: 'Lage, Wege und Figuren', buch: 160, start: 1, braucht: [], aus: ['formen2', 'lage2'] },
   zufall: { name: 'Zufall: sicher, möglich, unmöglich', buch: 166, start: 1, braucht: [], aus: ['daten2'] },
+  // Rechenwege anderer Länder für Aufgaben dieser Klasse (js/schule/lehrwege.js).
+  ...TYPEN_WEGE3,
 };
 export const TYP_IDS = Object.keys(TYPEN);
 // Der Name über einer Seite (nur Klasse 3; für alle Klassen js/schule/klassen.js).
@@ -418,7 +421,7 @@ function sach(zufall, niveau) {
   return a;
 }
 
-const BAUER = { stellen, glatt: glattSeite, nachbarn, strahl, kopf, schriftlich, abziehen, einmaleins, halbschriftlich, raetsel, alle, sach, zeit, groessen, mauern, daten, formen, koerper: wuerfel, ...EINFACH_BAUER, ...WEITERE_BAUER };
+const BAUER = { stellen, glatt: glattSeite, nachbarn, strahl, kopf, schriftlich, abziehen, einmaleins, halbschriftlich, raetsel, alle, sach, zeit, groessen, mauern, daten, formen, koerper: wuerfel, ...EINFACH_BAUER, ...WEITERE_BAUER, ...BAUER_WEGE3 };
 
 // Eine Übungsseite: die Aufgaben eines Typs auf einem Niveau. Jede Seite hat höchstens fünf Aufgaben.
 export function baueSeite(typ, niveau, zufall, nr = TYPEN[typ].buch) {

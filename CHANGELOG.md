@@ -4,6 +4,11 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Rechenwege aus anderen Ländern
+
+- Fünf neue Seiten mit Aufgaben, die es schon gibt, auf dem Weg anderer Länder: Minus über die 10 vom Zehner aus wie in Japan und China (Klasse 1), schriftlich subtrahieren durch Ergänzen und Erweitern wie in Frankreich (Klasse 3), Uhrzeiten, wie England, Frankreich, Russland, China und Japan sie sagen (Klasse 3), schriftlich dividieren im Winkel und unter dem Haken mit dem Rest in anderer Schreibweise und schriftlich multiplizieren untereinander (Klasse 4).
+- Jede dieser Fragen gibt es in mehreren Formulierungen; Frau Eule wählt jedes Mal eine.
+
 ### Der Eltern-Blick erklärt, was das Profil bewirkt
 
 - Im Reiter „Profil“ steht unter jeder Einstellung, was sie genau bewirkt: Das Alter schlägt nur beim Anlegen die Klasse vor, die Klasse bestimmt Themen, Vorlesen und Sternseiten, der Start legt fest, wo jedes Thema beginnt, die Schulzeit, was gezählt wird, Geschlecht und Profilbild wirken nur auf Platz und Stimme.

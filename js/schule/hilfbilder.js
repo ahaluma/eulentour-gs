@@ -6,6 +6,7 @@
 import { zahlenstrahl, stellentafel } from './bilder.js';
 import { stellenDifferenzen } from './bausteine.js';
 import { mauer, dreieck, saeulen, tabelle, kugeln, zwanzig } from './aufgbilder.js';
+import { teilenWinkel, teilenHaken, malUntereinander } from './wegebilder.js';
 import { gitter, form, bauplan, gebaeude, netz, koerper, plan, pizza, rechteck } from './raumbilder.js';
 
 const D = '#2b1a10', ROT = '#c0392b', GRUEN = '#2e7d32', BLAU = '#1f5fa8';
@@ -227,6 +228,9 @@ export function hilfeBild(spec, stufe = 3) {
     case 'tabelle': return tabelle(spec);
     case 'kugeln': return kugeln(spec);
     case 'zwanzig': return zwanzig(spec);
+    case 'teilenWinkel': return teilenWinkel(spec);
+    case 'teilenHaken': return teilenHaken(spec);
+    case 'malUntereinander': return malUntereinander(spec);
     case 'gitter': return gitter(spec);
     case 'plan': return plan(spec);
     case 'pizza': return pizza(spec);
