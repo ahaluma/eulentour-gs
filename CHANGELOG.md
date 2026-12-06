@@ -4,6 +4,10 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Ein Reiter „Tipps“ hilft Eltern beim Einstellen
+
+- Jedes Kind hat im Eltern-Blick einen neuen Reiter „Tipps“. Er geht von typischen Lagen aus, etwa „Das Kind sagt: Die Aufgaben sind zu schwer“, „zu leicht“, „ein Thema klappt nicht“ oder „die Noten machen traurig“, und sagt je Lage, was Frau Eule schon von selbst tut, was Eltern ändern können (mit einem Knopf zum passenden Reiter) und was sich heute nicht einstellen lässt. Darunter steht, welcher Regler worauf wirkt. Die Sätze passen sich an Klasse und Stand des Kindes an.
+
 ### Eltern sagen, welche Themen dran sind
 
 - Im Eltern-Blick hat jedes Kind einen neuen Reiter „Themen“: Je Thema lässt sich „jetzt“, „normal“ oder „warten“ wählen. „Jetzt“ (höchstens drei) kommt als Nächstes; fehlt eine Grundlage, kommt zuerst sie, an der Tafel mit „Grundlage“. „Warten“ kommt noch nicht, Themen, die darauf aufbauen, warten mit. Frau Eule wählt weiter aus, was wackelt, kommt trotzdem zuerst.
