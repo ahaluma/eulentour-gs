@@ -11,6 +11,7 @@ import { SCHULZEIT, proTag, schulzeitText } from './schule/zeit.js';
 import { nameVon, alterVon, geschlechtVon, figurVon, KINDER_MAX } from './kinder.js';
 import { GESCHLECHT, NAME_LAENGE, sauberName, tierwahl, wahlKnoepfe, verdrahteWahl, bildVon, esc, zeigeAuswahl, zeigeAnlegen } from './startseite.js';
 import { sicherungHtml, kontoHtml, kindDatenHtml, verdrahteDaten } from './elterndaten.js';
+import { WIRKUNG, WIRKUNG_ALTER, wirkungKlasse, wirkungStart, wirkungSchulzeit, auswahlHtml } from './elternprofil.js';
 
 export const zeichen = (pfade, breite = 2.4) => `<svg viewBox="0 0 24 24" fill="none" stroke="#5a3a22" stroke-width="${breite}" stroke-linecap="round" stroke-linejoin="round">${pfade}</svg>`;
 const tiername = (t) => gross(TIERE[t].name[0].split(' ')[1]);
@@ -78,12 +79,22 @@ export function zeigeEltern(r, kind, bearbeiten = false, reiter = null) {
   if (bearbeiten) return zeigeProfilForm(r, e, kopf, kind);
   const s = kind.schule, name = esc(nameVon(kind));
   const zurueck = r.daten.profile.length > 1 || !r.laeuft ? '<button class="klein" id="alleKinder">Alle Kinder</button>' : '';
-  const profil = `<tr><th>Name</th><td>${name}</td></tr>${s.alter ? `<tr><th>Alter</th><td>${s.alter} Jahre</td></tr>` : ''}<tr><th>Klasse</th><td>${s.klasse}</td></tr>${s.start ? `<tr><th>Start</th><td>${START_TEXT[s.start]}</td></tr>` : ''}
-      <tr><th>Profilbild</th><td>${s.figur ? tiername(s.figur) : 'noch keins, das Kind wählt es beim nächsten Start'}</td></tr><tr><th>Schulzeit</th><td>${schulzeitText(proTag(s))} pro Tag</td></tr>
-      <tr><th>Geschlecht</th><td>${GESCHLECHT[geschlechtVon(kind)] ?? 'nicht gewählt'}</td></tr><tr><th>Stunden</th><td>${s.stunden}</td></tr>`;
+  // Jede Zeile sagt, was die Einstellung bewirkt (js/elternprofil.js).
+  const zeile = (titel, wert, wirkung) => `<tr><th>${titel}</th><td>${wert}<small class="wirkt">${wirkung}</small></td></tr>`;
+  const profil = [
+    zeile('Name', name, WIRKUNG.name),
+    s.alter ? zeile('Alter', `${s.alter} Jahre`, WIRKUNG.alter) : '',
+    zeile('Klasse', s.klasse, wirkungKlasse(s.klasse)),
+    s.start ? zeile('Start', START_TEXT[s.start], wirkungStart(s.start)) : '',
+    zeile('Profilbild', s.figur ? tiername(s.figur) : 'noch keins, das Kind wählt es beim nächsten Start', WIRKUNG.profilbild),
+    zeile('Schulzeit', `${schulzeitText(proTag(s))} pro Tag`, wirkungSchulzeit(proTag(s))),
+    zeile('Geschlecht', GESCHLECHT[geschlechtVon(kind)] ?? 'nicht gewählt', WIRKUNG.geschlecht),
+    zeile('Stunden', s.stunden, WIRKUNG.stunden),
+  ].join('');
   const teile = {
     notenheft: `${haengtHtml(s)}${wechselHtml(s)}${notenheftHtml(s)}`,
-    profil: `<table>${profil}</table><button class="klein" id="bearbeiten">Profil bearbeiten</button>`,
+    profil: `<table class="profiltabelle">${profil}</table><button class="klein" id="bearbeiten">Profil bearbeiten</button>
+      <details class="auswahl"><summary>So wählt Frau Eule die Seiten aus</summary><div class="innen">${auswahlHtml(s.klasse)}</div></details>`,
     daten: `<p class="titel">Sicherung</p>${sicherungHtml(true, r.laeuft)}${kindDatenHtml(kind, r.laeuft && kind === r.profil)}`,
   };
   const jetzt = r.elternReiter;
@@ -161,12 +172,12 @@ function zeigeProfilForm(r, e, kopf, kind) {
   const knoepfe = (art, werte, text) => wahlKnoepfe(wahl, art, werte, text);
   e.innerHTML = `${kopf}<form class="profil" autocomplete="off"><h3>Profil bearbeiten</h3>
       <label for="profilName">Name des Kindes</label><input id="profilName" maxlength="${NAME_LAENGE}" enterkeyhint="done" autocapitalize="words" spellcheck="false">
-      <span class="frage">Alter</span>${knoepfe('alter', SCHULALTER, (w) => w)}
+      <span class="frage">Alter</span>${knoepfe('alter', SCHULALTER, (w) => w)}<p class="leise">${WIRKUNG_ALTER}</p>
       <span class="frage">Klasse</span>${klassenWahl(wahl.klasse)}<p class="leise">Beim Wechsel bleiben Noten und Seiten der alten Klasse; zurück geht es jederzeit. ${KLASSEN_HINWEIS}</p>
       <span class="frage">Schulzeit pro Tag</span>${knoepfe('proTag', SCHULZEIT, schulzeitText)}<p class="leise">${SCHULZEIT_HINWEIS}</p>
       <span class="frage">Das Kind ist ein</span>${knoepfe('geschlecht', Object.keys(GESCHLECHT), (w) => GESCHLECHT[w])}
-      <p class="leise">Das Geschlecht bestimmt, wie die Stimme des Kindes klingt.</p>
-      <span class="frage">Profilbild des Kindes</span>${tierwahl(wahl.tier)}<p class="leise">Damit sitzt das Kind im Klassenzimmer an seinem Platz.</p>
+      <p class="leise">${WIRKUNG.geschlecht}</p>
+      <span class="frage">Profilbild des Kindes</span>${tierwahl(wahl.tier)}<p class="leise">${WIRKUNG.profilbild}</p>
       <div class="knoepfe"><button class="klein" type="button" id="abbrechen">Abbrechen</button><button class="gross" id="speichern">Speichern</button></div></form>`;
   const feld = e.querySelector('#profilName'), speichern = e.querySelector('#speichern');
   feld.value = nameVon(kind);

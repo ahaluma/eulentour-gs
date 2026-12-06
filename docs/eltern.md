@@ -55,8 +55,23 @@ Auf einem Gerät können bis zu sechs Schulkinder üben (`KINDER_MAX` in `js/kin
 Oben Profilbild, Name, Alter und Klasse, darunter drei Reiter. Der gewählte Reiter bleibt, solange es um dasselbe Kind geht.
 
 - **Notenheft**: Gesamtnote, Note, Niveau und Seiten je Aufgabentyp, der Weg in die nächste Klasse (sitzen alle Sternthemen und gibt es die Klasse, darüber „In Klasse … wechseln“), darüber ein Hinweis, wenn ein Thema hakt (sechs Seiten hintereinander mit 3 oder schlechter, [Schule](schule.md#was-die-lehrerin-auswählt)), die Rekorde der Pause und die korrigierten Seiten zum Aufklappen ([Schule](schule.md#notenheft-und-eltern-blick)).
-- **Profil**: Name, Alter, Klasse, Profilbild, Schulzeit, Geschlecht und Stunden, mit „Profil bearbeiten“ (dieselben Felder wie beim Anlegen; gespeichert wird erst mit „Speichern“).
+- **Profil**: Name, Alter, Klasse, Start, Profilbild, Schulzeit, Geschlecht und Stunden, unter jedem Wert ein Satz, was er bewirkt ([Was das Profil bewirkt](#was-das-profil-bewirkt)), darunter zum Aufklappen „So wählt Frau Eule die Seiten aus“. Mit „Profil bearbeiten“ (dieselben Felder wie beim Anlegen außer dem Start; gespeichert wird erst mit „Speichern“).
 - **Daten**: Sicherung und, solange das Kind nicht gerade übt, „Notenheft zurücksetzen“ und „Kind entfernen“.
+
+### Was das Profil bewirkt
+
+Die Sätze stehen in `js/elternprofil.js` und nehmen ihre Zahlen aus den Konstanten, die die Schule benutzt (`js/schule/noten.js`, `js/schule/zeit.js`, `js/schule/klassen.js`). Ändert sich dort eine Regel, ändert sich der Text mit; ändert sich die Art der Regel, muss der Satz nachgezogen werden (`test/elternprofil.test.mjs` prüft einige davon).
+
+| Einstellung | Was sie bewirkt |
+| --- | --- |
+| Name | Startseite, Los-Knopf, Notenheft. Keine Wirkung auf Aufgaben. |
+| Alter | Schlägt beim Anlegen die Klasse vor. Sonst keine Wirkung; ein neues Alter unter „Profil bearbeiten“ ändert die Klasse nicht. |
+| Klasse | Die Themen der Klasse; Klasse 1 liest jede Aufgabe vor, Klasse 2 hat einen Vorleseknopf; Sternseiten aus der nächsten Klasse (Klasse 4 keine). Ein Wechsel behält Noten, offene Seiten warten. |
+| Start | Leicht: alle Themen auf ★, Grundlagen zuerst. Normal: höchstens ★★, Reihenfolge des Buchs. Stark: Startniveau des Buchs, Grundlagen zuletzt. Gilt auch für eine neue Klasse und nach dem Zurücksetzen; nicht änderbar. |
+| Profilbild | Platz im Klassenzimmer; ohne Geschlecht auch die Stimme des Kindes. Das Kind kann es selbst ändern. |
+| Schulzeit | Höchstgrenze am Tag; Pausen zählen mit, Schlaf des Geräts nicht; 10 Minuten Arbeit, 5 Minuten Pause; neu am nächsten Tag nach der Uhr des Geräts. |
+| Geschlecht | Nur die Stimme des Kindes (passende Gerätestimme oder Tonhöhe). |
+| Stunden | Zählt Stunden mit drei fertigen Seiten. |
 
 ## Selbst üben
 
