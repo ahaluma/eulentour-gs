@@ -4,6 +4,10 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Memory zählt die Tipps
+
+- Nach dem Memory steht, wie viele Tipps es waren und wie viele davon mehr als nötig (nötig sind zwei je Paar, also 16), dazu der beste Wert bisher. Die Zahl wird mit jedem Spiel gespeichert und steht im Notenheft hinter den letzten Zeiten.
+
 ### Frau Eule verteilt die Seiten gerechter
 
 - Wiederholungen kommen gleichmäßig über alle Themen. Vorher kamen an Tagen mit vielen Seiten die Themen vorn im Buch fast doppelt so oft.

@@ -11,7 +11,7 @@ import { klassenzimmer, kopf } from '../js/schule/bilder.js';
 import { figurVon } from '../js/kinder.js';
 import { findeLaute } from '../js/basis/sprache.js';
 import { lade, speichere, leer, sicherungText, leseSicherung } from '../js/speicher.js';
-import { memoryKarten, doppeltKarten, gemeinsam, MEMORY_PAARE, DOPPELT } from '../js/schule/spiele.js';
+import { memoryKarten, doppeltKarten, gemeinsam, MEMORY_PAARE, DOPPELT, memoryMinTipps, mehrTipps } from '../js/schule/spiele.js';
 
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
@@ -279,6 +279,17 @@ test('Rekorde der Pausenspiele', () => {
   assert.equal(verbucheSpiel(s, 'memory', { ms: 50000, fehler: 7, zuege: 15 }, 'x').rekord, true);
   assert.equal(s.spiele.memory.best.ms, 50000);
   assert.equal(s.spiele.memory.gespielt, 3);
+});
+
+test('Memory zählt die Tipps über dem Minimum', () => {
+  assert.equal(memoryMinTipps(), 16);
+  assert.equal(mehrTipps(16), 0);
+  assert.equal(mehrTipps(40), 24);
+  const s = neueSchule('Test', { angelegt: '2026-12-01' });
+  verbucheSpiel(s, 'memory', { ms: 60000, fehler: 12, zuege: 20, tipps: 40, mehrTipps: 24 }, 'x');
+  verbucheSpiel(s, 'doppelt', { ms: 30000, fehler: 1 }, 'x');
+  assert.deepEqual([s.spiele.memory.zeiten[0].tipps, s.spiele.memory.zeiten[0].mehrTipps], [40, 24]);
+  assert.equal('mehrTipps' in s.spiele.doppelt.zeiten[0], false);
 });
 
 test('Das Schulkind wird gespeichert, geladen und gesichert', () => {
