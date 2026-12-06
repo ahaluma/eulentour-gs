@@ -256,6 +256,21 @@ Jede Klasse bringt ihre Aufgabentypen mit; `js/schule/klassen.js` wählt sie nac
 
 Bilder: Pizza und Rechteck auf Zentimeterpapier (`pizza`, `rechteck` in `js/schule/raumbilder.js`). Schriftlich addieren und subtrahieren zeigen bis zu sechs Stellen (ZT, HT).
 
+
+## Rechenwege aus anderen Ländern
+
+`js/schule/lehrwege.js`, Hilfen in `js/schule/hilfen-lehrwege.js`, Bilder in `js/schule/wegebilder.js`. Aufgaben, die es in der Schule schon gibt, die Kinder in Russland, China, Iran, den USA, Japan, Frankreich und England aber auf einem ganz anderen Weg lernen. Neue Themen gibt es dafür nicht: Was nur andere Länder lernen (Dezimalzahlen, Winkel in Grad und Ähnliches), kommt bewusst nicht dazu. Die Aufgaben stehen auf Deutsch, der Weg ist der des anderen Landes, und der Titel nennt das Land. Jede Frage hat eine Liste gleichwertiger Formulierungen; der Zufall wählt eine (`sag`).
+
+| Klasse | Typ | Bei uns | Anderer Weg | Woher |
+| --- | --- | --- | --- | --- |
+| 1 | Minus über die 10: der Zehner-Weg | 13 − 8: erst bis zur 10 (13 − 3), dann weiter (10 − 5) | von der 10 abziehen, dann die Einer dazu: 10 − 8 = 2, 2 + 3 = 5; das Zwanzigerfeld streicht in der ersten Reihe (`wegAb`); ★★★ beide Wege nebeneinander | Japan, China |
+| 3 | Schriftlich subtrahieren: Ergänzen und Erweitern | Abziehen mit Entbündeln (Tauschen) | Ergänzen von unten nach oben und Abziehen mit Erweitern: oben 10 mehr, unten an der nächsten Stelle 1 mehr; ★ einmal, ★★ zweimal, ★★★ über die Null | Frankreich, andere Bundesländer, Österreich |
+| 3 | Uhrzeit: wie andere Länder sie sagen | halb vier, Viertel vor vier | „halb nach drei“ (England), „drei Uhr halb“ (China, Japan), „vier Uhr weniger ein Viertel“ (Frankreich), „ohne ein Viertel vier“ (Russland), ★★★ „viertel vier“, „dreiviertel vier“ und 15 Uhr 30; Minuten tippen, unsere Sprechweise wählen | England, USA, China, Japan, Frankreich, Russland, Sachsen und Bayern |
+| 4 | Schriftlich dividieren: Winkel und Haken | in einer Zeile: 864 : 4 = 216 | im Winkel, Ergebnis unter dem Teiler (`teilenWinkel`), und unter dem Haken, Ergebnis oben (`teilenHaken`); ★★ der Rest als 17 = 5 · 3 + 2 oder 17 : 5 = 3 …… 2 | Russland, Frankreich, Iran; USA, England, China, Japan |
+| 4 | Schriftlich multiplizieren: untereinander | Faktoren nebeneinander, erst mit der Zehnerziffer, Zeilen nach rechts | untereinander, erst die Einer, die zweite Zeile mit 0 nach links (`malUntereinander`); ★★★ der Vergleich mit unserem Weg | USA, England, Russland, China, Japan |
+
+Die Typen stehen hinten im Buch ihrer Klasse und brauchen den Weg von bei uns als Grundlage (`braucht`). Die Klasse-4-Typen nennen `halbschriftlich` als Vorläufer und kommen so auch als Sternseiten.
+
 ## Code
 
 | Datei | Inhalt |

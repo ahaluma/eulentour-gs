@@ -9,6 +9,7 @@ import { zahlwortGross } from './vorgriff.js';
 import { VERGLEICH } from './einfach.js';
 import { CHANCE } from './weitere.js';
 import { KOERPER, halbeFigur } from './raum.js';
+import { TYPEN_WEGE4, BAUER_WEGE4 } from './lehrwege.js';
 
 export const NIVEAUS = [1, 2, 3];
 export const maxNiveau = () => 3;
@@ -30,6 +31,8 @@ export const TYPEN = {
   daten4: { name: 'Daten, Kombinieren und Chancen', buch: 86, start: 1, braucht: [], aus: ['daten', 'alle', 'zufall'] },
   muster4: { name: 'Regeln, Tabellen und Platzhalter', buch: 92, start: 1, braucht: [], aus: ['muster', 'raetsel'] },
   spiegeln4: { name: 'Spiegeln, Vergrößern, Verkleinern', buch: 98, start: 1, braucht: [], aus: ['formen'] },
+  // Rechenwege anderer Länder für Aufgaben dieser Klasse (js/schule/lehrwege.js).
+  ...TYPEN_WEGE4,
 };
 export const TYP_IDS = Object.keys(TYPEN);
 
@@ -445,7 +448,7 @@ function spiegeln4(zufall, niveau) {
   return a;
 }
 
-const BAUER = { millionen, runden4, kopf4, addSub4, malSchrift, teilSchrift, kommaGroessen, hohlmasse, zeit4, brueche, umfang, koerper4, sach4, daten4, muster4, spiegeln4 };
+const BAUER = { millionen, runden4, kopf4, addSub4, malSchrift, teilSchrift, kommaGroessen, hohlmasse, zeit4, brueche, umfang, koerper4, sach4, daten4, muster4, spiegeln4, ...BAUER_WEGE4 };
 
 export function baueSeite(typ, niveau, zufall, nr = TYPEN[typ].buch) {
   if (!BAUER[typ]) throw new Error(`Unbekannter Aufgabentyp: ${typ}`);
