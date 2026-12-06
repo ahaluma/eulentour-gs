@@ -4,6 +4,10 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Neues Logo
+
+- Das Logo zeigt jetzt Frau Eule im Klassenzimmer: Sie steht vor der Tafel und schreibt mit Kreide 1+2=3. Es gilt für das Symbol im Browser, auf dem Startbildschirm und beim Teilen der Seite.
+
 ### Kleine Korrekturen
 
 - Auf einer Übungsseite steht keine Aufgabe mehr zweimal (vorher etwa bei vollen Stunden in Klasse 1 oder kleinen Flächen in Klasse 3).
