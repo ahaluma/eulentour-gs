@@ -4,6 +4,10 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Ein Bericht zeigt, wie Frau Eule lernende Kinder begleitet
+
+- Für Mitarbeitende: `npm run bericht` lässt fünf feste Kinder (stark, normal, schwach, eines mit einem schweren Thema, eines, das immer die erste Seite nimmt) 100 Tage je Klasse üben. Sie werden mit jeder Seite besser, mehr nach Seiten mit Fehlern. Der Bericht zeigt je Thema, wie oft und ab wann es kommt, wo es endet und wie viele Seiten mit 5 oder 6 es gab. Zwei neue Tests: Ein normales Kind bringt in 100 Tagen jedes Thema mindestens auf ★★, ein schwaches bekommt in keiner Woche mehr als ein Drittel Seiten mit 5 oder 6.
+
 ### Rechenwege aus anderen Ländern
 
 - Fünf neue Seiten mit Aufgaben, die es schon gibt, auf dem Weg anderer Länder: Minus über die 10 vom Zehner aus wie in Japan und China (Klasse 1), schriftlich subtrahieren durch Ergänzen und Erweitern wie in Frankreich (Klasse 3), Uhrzeiten, wie England, Frankreich, Russland, China und Japan sie sagen (Klasse 3), schriftlich dividieren im Winkel und unter dem Haken mit dem Rest in anderer Schreibweise und schriftlich multiplizieren untereinander (Klasse 4).

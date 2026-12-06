@@ -108,5 +108,12 @@ Mit `?probe` oder `?schnell` hängt der Rahmen als `globalThis.eulentour` an der
 | `test/elternsperre.test.mjs` | die Rechenaufgabe vor dem Eltern-Blick |
 | `test/wachbleiben.test.mjs` | der Bildschirm bleibt an |
 | `test/ohne-netz.test.mjs` | Dateiliste des Service Workers, Manifest, eigener Vorsatz der Vorräte |
+| `test/empfehlung.test.mjs` | was Frau Eule über viele Tage auswählt, mit Kindern aus `scripts/sim.mjs` |
+
+### Bericht
+
+`npm run bericht` zeigt, wie Frau Eule fünf feste Kinder über 100 Tage je Klasse begleitet (`scripts/bericht.mjs`, Ausgabe in Markdown). Die Kinder lernen: Jedes Thema beginnt bei einem Können je Kind (stark 85 %, normal 65 %, schwach 45 %, „einThema“ 65 % mit einem Thema auf 35 %, „ersteSeite“ 65 % und nimmt immer die erste Seite) und schließt nach jeder Seite einen Teil der Lücke zu 100 %, mehr nach einer Seite mit Fehlern als nach einer glatten. Ein neues Thema beginnt niedriger, wenn seine Grundlagen (`braucht`) noch nicht sicher sind. Die Zahlen stehen in `LERNEN` in `scripts/sim.mjs`; Tests und Bericht teilen dieselbe Simulation.
+
+Je Klasse steht eine Zeile je Kind (Anteil Seiten mit 5 oder 6, schlechteste Woche, längste Folge desselben Themas, Themen auf ★★★, nie gesehene Themen, Sternseiten) und eine Tabelle je Thema (Seiten, Tag der ersten Seite, Niveau am Ende, Anteil 5 und 6, Seiten bis ★★★). Auswahl mit `npm run bericht -- --klasse 2 --kind schwach --tage 60`, nur die Zeilen je Kind mit `--kurz`. Ein Pull Request, der die Auswahl, das Niveau oder die Noten ändert, zeigt den Bericht vorher und nachher.
 
 Im Browser: `python3 -m http.server 8000` im Projektordner, dann `http://localhost:8000/?probe`.

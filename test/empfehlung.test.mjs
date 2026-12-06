@@ -1,35 +1,11 @@
 // Was Frau Eule empfiehlt, über viele Tage (docs/schule.md#was-die-lehrerin-auswählt): Ein Kind macht 40 Tage lang je
-// sechs Seiten, abwechselnd von den offenen Plätzen. Wie gut es eine Seite schafft, hängt an seinem Können je Typ.
+// sechs Seiten, abwechselnd von den offenen Plätzen. Wie gut es eine Seite schafft, hängt an seinem Können je Typ;
+// ein lernendes Kind wird mit jeder Seite besser (scripts/sim.mjs, dieselbe Simulation wie npm run bericht).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { neueSchule, fuelleSeiten, legeWeg, verbucheSeite, sternStand, sternTypen, haengendeTypen, planeStern, FOLGE_MAX, LIEGT_MAX } from '../js/schule/noten.js';
 import { klasseVon, KLASSEN_DA, naechsteKlasse, klasseDesTyps } from '../js/schule/klassen.js';
-
-const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-
-// wahl: 'rund' nimmt die offenen Seiten reihum, 'erste' immer die erste (wie ein Tipp aufs Heft), 'stern' immer die
-// Sternseite, wenn eine da ist.
-function simuliere({ klasse, start = 'normal', koennen = 0.95, je = {}, tage = 40, proTag = 6, saat = 1, wahl = 'rund' }) {
-  const z = zufallMit(saat), s = neueSchule('Sim', { klasse, angelegt: '2026-01-01', start });
-  const log = [];
-  for (let tag = 0, i = 0; tag < tage; tag += 1) {
-    const datum = new Date(Date.UTC(2026, 0, 1 + tag)).toISOString().slice(0, 10);
-    for (let n = 0; n < proTag; n += 1, i += 1) {
-      fuelleSeiten(s, z);
-      const seite = wahl === 'erste' ? s.offen[0] : wahl === 'stern' ? s.offen.find((o) => o.stern || o.niveau >= 4) ?? s.offen[0] : s.offen[i % s.offen.length];
-      // Je Stern etwas schwerer, dazu ein wenig Streuung.
-      const anteil = Math.max(0, Math.min(1, (je[seite.typ] ?? koennen) - 0.05 * (seite.niveau - 1) + (z() - 0.5) * 0.1));
-      verbucheSeite(s, { typ: seite.typ, nr: seite.nr, niveau: seite.niveau, punkte: Math.round(anteil * 20), max: 20 }, datum);
-      log.push({ typ: seite.typ, niveau: seite.niveau, platz: seite.platz, warum: seite.warum, stern: Boolean(seite.stern) || seite.niveau >= 4 });
-      legeWeg(s, seite);
-    }
-  }
-  const eigene = log.filter((l) => !l.stern && klasseVon(s).TYPEN[l.typ]).map((l) => l.typ);
-  let lauf = 0, laengsterLauf = 0;
-  eigene.forEach((t, i) => { lauf = t === eigene[i - 1] ? lauf + 1 : 1; laengsterLauf = Math.max(laengsterLauf, lauf); });
-  const anzahl = Object.fromEntries(klasseVon(s).TYP_IDS.map((t) => [t, eigene.filter((x) => x === t).length]));
-  return { s, log, nie: klasseVon(s).TYP_IDS.filter((t) => !log.some((l) => l.typ === t)), laengsterLauf, anzahl, eigene };
-}
+import { simuliere, simuliereKind, zufallMit, schlechtJeWoche } from '../scripts/sim.mjs';
 
 test('Ein starkes Kind in Klasse 1 und 2 bekommt alle Themen seiner Klasse, auch wenn der Sternplatz offen ist', () => {
   for (const klasse of [1, 2]) for (const start of ['stark', 'normal']) {
@@ -144,5 +120,20 @@ test('Wer sicher 80 bis 89 % schafft, steigt auf; wer ein Niveau zu früh erreic
     const r = simuliere({ klasse, koennen: 0.85, tage: 50 }), { TYP_IDS } = klasseVon(r.s);
     assert.ok(TYP_IDS.every((t) => r.s.niveau[t] >= 2), `Klasse ${klasse}: ${JSON.stringify(r.s.niveau)}`);
     assert.deepEqual(haengendeTypen(r.s), [], `Klasse ${klasse}`);
+  }
+});
+
+test('Ein lernendes normales Kind erreicht in 100 Tagen jedes Thema seiner Klasse mindestens auf ★★', () => {
+  for (const klasse of KLASSEN_DA) {
+    const r = simuliereKind('normal', klasse), { TYP_IDS } = klasseVon(r.s);
+    const unten = TYP_IDS.filter((t) => (r.s.niveau[t] ?? 0) < 2 || !r.log.some((l) => l.typ === t));
+    assert.deepEqual(unten, [], `Klasse ${klasse}`);
+  }
+});
+
+test('Ein lernendes schwaches Kind bekommt in keiner Woche mehr als ein Drittel Seiten mit 5 oder 6', () => {
+  for (const klasse of KLASSEN_DA) {
+    const wochen = schlechtJeWoche(simuliereKind('schwach', klasse));
+    wochen.forEach((x, w) => assert.ok(x <= 1 / 3 + 1e-9, `Klasse ${klasse}, Woche ${w + 1}: ${Math.round(x * 100)} %`));
   }
 });
