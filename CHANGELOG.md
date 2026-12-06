@@ -4,6 +4,11 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Ein neues Thema beginnt mit einem Beispiel
+
+- Die erste Seite eines Themas, das das Kind noch nie hatte, zeigt vor Aufgabe 1 „So geht das“: eine gelöste Aufgabe mit dem Weg und der Lösung, wie sie sonst in der Korrektur stehen. „Jetzt ich“ führt zur ersten Aufgabe; über „?“ kommt das Kind jederzeit zurück. In Klasse 1 liest Frau Eule das Beispiel vor.
+- War die erste Seite nicht sehr gut, kommt dasselbe Thema gleich als nächste normale Seite noch einmal, statt erst nach einigen anderen.
+
 ### Stufen statt Ziffernnoten in Klasse 1 und 2
 
 - Ein Kind in Klasse 1 und 2 sieht nach jeder Seite, am Ende der Stunde und im Notenheft keine Ziffer mehr, sondern eine Stufe: „★★★ Super“, „★★★ Sicher“, „★★ Fast“, „★ Weiter üben“ oder „↻ Noch einmal üben“. Frau Eule sagt dazu Sätze ohne Notenwörter.

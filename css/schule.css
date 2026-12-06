@@ -259,3 +259,14 @@
   font-size: 0.95em; line-height: 1; cursor: pointer; vertical-align: middle; margin-inline-end: 0.3em;
 }
 .aufgabe .vorlesen:active { background: #d6e5f8; }
+
+/* Das gelöste Beispiel vor Aufgabe 1 einer neuen Seite („So geht das“). Grün wie eine richtige Antwort, nicht rot
+   wie die Lösung nach drei Fehlern: Hier hat niemand etwas falsch gemacht. */
+#heft .beispiel .kopf{display:inline-block;background:#2e7d32;color:#fff;border-radius:var(--u);padding:calc(.4*var(--u)) calc(1.4*var(--u));font:700 calc(2.4*var(--u))/1.2 Fredoka,system-ui,sans-serif;margin:0 0 var(--u)}
+#heft .beispiel .frage{font:600 calc(3*var(--u))/1.4 Fredoka,system-ui,sans-serif;margin:var(--u) 0}
+#heft .beispiel .antwort{color:#2e7d32;border-bottom:calc(.3*var(--u)) solid #2e7d32;padding:0 calc(.4*var(--u))}
+#heft .beispiel .hilfe{margin:calc(.6*var(--u)) 0}
+#heft .beispiel .hilfe.stufe3{border-color:#2e7d32;background:#eaf6ea}
+#heft .beispielseite #jetztIch{margin-top:calc(2*var(--u))}
+#heft .aufgnav button.bsp{border-color:#2e7d32;color:#2e7d32}
+#heft .beispiel .hilfe.stufe3 .marke{color:#2e7d32}

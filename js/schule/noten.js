@@ -165,6 +165,11 @@ export function haengendeTypen(schule) {
   });
 }
 
+// Ein neues Thema kommt gleich danach noch einmal (A52): Hat der Typ der letzten normalen Seite weniger als EINSTIEG
+// fertige Seiten und war sie nicht sehr gut (Note 2 oder schlechter), ist er die nächste normale Seite, auch gegen
+// das Abwechseln von Üben und Neuem. Sonst käme die zweite Seite erst nach Tagen, wenn das Beispiel vergessen ist.
+export const EINSTIEG = 2;
+
 // Derselbe Typ kommt auf dem normalen Platz höchstens so oft hintereinander, ein hängender nur einmal. So blockiert
 // ein schwaches Thema nicht alle anderen.
 export const FOLGE_MAX = 2;
@@ -207,6 +212,10 @@ export function planeNaechste(schule, offen = []) {
   const zuOft = letzter && verlauf.length >= folge && verlauf.slice(-folge).every((t) => t === letzter) ? letzter : null;
   const erlaubt = (t) => !belegt.has(t) && !istStern(schule.niveau[t]);
   const passt = (t) => erlaubt(t) && t !== zuOft;
+  if (letzter && TYP_IDS.includes(letzter) && passt(letzter)) {
+    const x = typStand(schule, letzter), zuletzt = schule.seiten.findLast((s) => s.typ === letzter);
+    if (x.seiten < EINSTIEG && zuletzt?.note >= 2) return { typ: letzter, warum: 'ueben' };
+  }
   const plan = planeSeiten(schule).filter((p) => passt(p.typ));
   const warNeu = letzter != null && verlauf.filter((t) => t === letzter).length === 1;
   const geplant = (!warNeu && plan.find((p) => p.warum === 'neu')) || plan[0];
@@ -299,7 +308,12 @@ function baueTypSeite(schule, offen, { typ, warum }, zufall) {
   if (k.klasse < klasseVon(schule).klasse) schule.niveau[typ] ??= 2;
   let nr = seitenNummer(schule, typ, hoeher);
   while (offen.some((o) => o.nr === nr)) nr += 1;
-  return { ...k.baueSeite(typ, schule.niveau[typ] ?? k.TYPEN[typ].start, zufall, nr), klasse: klasseVon(schule).klasse, warum, ...(hoeher ? { stern: true } : {}) };
+  const niveau = schule.niveau[typ] ?? k.TYPEN[typ].start;
+  const seite = { ...k.baueSeite(typ, niveau, zufall, nr), klasse: klasseVon(schule).klasse, warum, ...(hoeher ? { stern: true } : {}) };
+  // Ein Thema, das das Kind noch nie hatte, beginnt mit einem gelösten Beispiel „So geht das“ (A52): eine Aufgabe
+  // desselben Typs und Niveaus mit eigenen Zahlen, die das Heft mit Hilfe 2 und Lösung vorrechnet (js/schule/schule.js).
+  if (warum === 'neu' && typStand(schule, typ).seiten === 0) seite.beispiel = k.baueSeite(typ, niveau, zufall, nr).aufgaben[0];
+  return seite;
 }
 
 // Offene Seiten von vorher (zwei Seiten ohne Platz) bekommen einen: die Sternseite den Sternplatz, die anderen

@@ -3,7 +3,7 @@
 // ein lernendes Kind wird mit jeder Seite besser (scripts/sim.mjs, dieselbe Simulation wie npm run bericht).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { neueSchule, fuelleSeiten, legeWeg, verbucheSeite, sternStand, sternTypen, haengendeTypen, planeStern, gesamtNote, FOLGE_MAX, LIEGT_MAX } from '../js/schule/noten.js';
+import { neueSchule, fuelleSeiten, legeWeg, verbucheSeite, sternStand, sternTypen, haengendeTypen, planeStern, planeNaechste, gesamtNote, FOLGE_MAX, LIEGT_MAX, EINSTIEG } from '../js/schule/noten.js';
 import { klasseVon, KLASSEN_DA, naechsteKlasse, klasseDesTyps, aktiveTypen, ALLE_TYPEN } from '../js/schule/klassen.js';
 import { simuliere, simuliereKind, zufallMit, schlechtJeWoche } from '../scripts/sim.mjs';
 
@@ -149,8 +149,8 @@ test('Rechenwege anderer Länder kommen nur, wenn Eltern sie einschalten, und er
       assert.ok(vorher && vorher.niveauDanach >= 3, `Klasse ${klasse}: ${t} kam vor ★★★ in ${nach}`);
     }
   }
-  // Ein Kind in Klasse 3 mit Schalter bekommt sie auch wirklich.
-  const mit = simuliereKind('normal', 3, { wege: true });
+  // Ein starkes Kind in Klasse 3 mit Schalter bekommt sie auch wirklich.
+  const mit = simuliereKind('stark', 3, { wege: true });
   assert.ok(mit.log.some((l) => l.typ === 'minusErgaenzen') && mit.log.some((l) => l.typ === 'uhrWorte'));
 });
 
@@ -178,4 +178,43 @@ test('aktiveTypen lässt Rechenwege weg, bis sie eingeschaltet und frei sind', (
   assert.ok(!aktiveTypen(s).includes('minusErgaenzen'));
   // Auf dem Sternplatz von Klasse 3 kommen die Rechenwege aus Klasse 4 ebenso nur mit Schalter.
   assert.ok(!sternTypen(s).naechste.includes('teilenWege'));
+});
+
+test('Ein neues Thema beginnt mit einem gelösten Beispiel, nur beim ersten Mal', () => {
+  const s = neueSchule('Mia', { klasse: 2, angelegt: '2026-12-01' }), z = zufallMit(4);
+  fuelleSeiten(s, z);
+  const neu = s.offen.filter((o) => o.warum === 'neu');
+  assert.ok(neu.length);
+  for (const o of neu) {
+    assert.equal(o.beispiel?.typ, o.typ);
+    assert.ok(o.beispiel.teile.length);
+  }
+  const erste = neu[0];
+  verbucheSeite(s, { typ: erste.typ, nr: erste.nr, niveau: erste.niveau, punkte: 10, max: 10 }, '2026-12-02');
+  legeWeg(s, erste);
+  for (let i = 0; i < 20; i += 1) {
+    const o = s.offen.find((x) => x.typ === erste.typ);
+    if (o) assert.equal(o.beispiel, undefined, 'zweites Beispiel');
+    const x = s.offen[0];
+    verbucheSeite(s, { typ: x.typ, nr: x.nr, niveau: x.niveau, punkte: 10, max: 10 }, '2026-12-02');
+    legeWeg(s, x);
+    fuelleSeiten(s, z);
+  }
+});
+
+test('Ein neues Thema kommt gleich danach noch einmal, wenn die erste Seite nicht sehr gut war', () => {
+  for (const [punkte, wieder] of [[7, true], [8, true], [10, false]]) {
+    const s = neueSchule('Mia', { klasse: 2, angelegt: '2026-12-01' });
+    // Zahlen bis 100 sitzt, Plus und Minus bis 100 ist neu.
+    for (let i = 0; i < 2; i += 1) verbucheSeite(s, { typ: 'zahlen100', nr: 6, niveau: 1, punkte: 10, max: 10 }, '2026-12-02');
+    verbucheSeite(s, { typ: 'plus100', nr: 12, niveau: 1, punkte, max: 10 }, '2026-12-02');
+    const p = planeNaechste(s, []);
+    assert.equal(p.typ === 'plus100', wieder, `${punkte} von 10: ${p.typ}`);
+    if (wieder) {
+      assert.equal(p.warum, 'ueben');
+      // Nach der zweiten Seite gilt wieder das Abwechseln.
+      verbucheSeite(s, { typ: 'plus100', nr: 12, niveau: 1, punkte, max: 10 }, '2026-12-03');
+      assert.ok(EINSTIEG === 2 && planeNaechste(s, []).warum === 'neu');
+    }
+  }
 });
