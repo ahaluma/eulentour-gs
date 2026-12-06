@@ -6,7 +6,7 @@ import { Wachhalter } from './basis/wachbleiben.js';
 import { schalter, takt, zufallMit } from './basis/werkzeug.js';
 import { lade, speichere, loescheAlles, leer } from './speicher.js';
 import { klassenzimmer } from './schule/bilder.js';
-import { wechsleKlasse, ANZEIGEN } from './schule/noten.js';
+import { wechsleKlasse, setzeThema, ANZEIGEN } from './schule/noten.js';
 import { zeigeSchulStart, legeSchuleAn, probiereSchule, verlasseSchule, SCHULALTER, SCHUL_FIGUREN } from './schule/einstieg.js';
 import { SCHULZEIT } from './schule/zeit.js';
 import { GESCHLECHT, sauberName, zeigeAuswahl, zeigeAnlegen } from './startseite.js';
@@ -182,6 +182,15 @@ export class Rahmen {
     this.sichere();
     nachAenderung(this);
     return kind;
+  }
+
+  // Eltern steuern Themen (Reiter „Themen“): 'jetzt', 'normal' oder 'warten' je Typ. Liefert false, wenn es nicht
+  // geht (ein viertes „jetzt“).
+  aendereThema(kind, typ, wert) {
+    if (!this.daten.profile.includes(kind) || !setzeThema(kind.schule, typ, wert)) return false;
+    this.sichere();
+    nachAenderung(this);
+    return true;
   }
 
   // Das Notenheft beginnt neu wie beim Anlegen; Name, Alter, Geschlecht, Bild und Schulzeit bleiben.

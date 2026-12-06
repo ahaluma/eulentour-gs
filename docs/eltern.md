@@ -52,10 +52,11 @@ Auf einem Gerät können bis zu sechs Schulkinder üben (`KINDER_MAX` in `js/kin
 
 ### Die Seite eines Kindes
 
-Oben Profilbild, Name, Alter und Klasse, darunter drei Reiter. Der gewählte Reiter bleibt, solange es um dasselbe Kind geht.
+Oben Profilbild, Name, Alter und Klasse, darunter vier Reiter. Der gewählte Reiter bleibt, solange es um dasselbe Kind geht.
 
 - **Notenheft**: Gesamtnote, Note (sieht das Kind Stufen, steht die Stufe neben der Ziffer), Niveau und Seiten je Aufgabentyp, der Weg in die nächste Klasse (sitzen alle Sternthemen und gibt es die Klasse, darüber „In Klasse … wechseln“), darüber ein Hinweis, wenn ein Thema hakt (sechs Seiten hintereinander mit 3 oder schlechter, [Schule](schule.md#was-die-lehrerin-auswählt)), die Rekorde der Pause und die korrigierten Seiten zum Aufklappen ([Schule](schule.md#notenheft-und-eltern-blick)).
-- **Profil**: Name, Alter, Klasse, Start, Profilbild, Schulzeit, „Was das Kind sieht“ (Stufen oder Noten, Umschalten direkt in der Zeile), der Schalter „Rechenwege anderer Länder“ (Ein- und Ausschalten direkt in der Zeile), Geschlecht und Stunden, unter jedem Wert ein Satz, was er bewirkt ([Was das Profil bewirkt](#was-das-profil-bewirkt)), darunter zum Aufklappen „So wählt Frau Eule die Seiten aus“. Mit „Profil bearbeiten“ (dieselben Felder wie beim Anlegen außer dem Start; gespeichert wird erst mit „Speichern“).
+- **Profil**: Name, Alter, Klasse, Start, Profilbild, Schulzeit, „Was das Kind sieht“ (Stufen oder Noten, Umschalten direkt in der Zeile), Geschlecht und Stunden, unter jedem Wert ein Satz, was er bewirkt ([Was das Profil bewirkt](#was-das-profil-bewirkt)), darunter zum Aufklappen „So wählt Frau Eule die Seiten aus“. Mit „Profil bearbeiten“ (dieselben Felder wie beim Anlegen außer dem Start; gespeichert wird erst mit „Speichern“).
+- **Themen**: je Thema der Klasse „jetzt“, „normal“ oder „warten“, darunter die Rechenwege anderer Länder mit ihrem Schalter ([Themen](#themen)).
 - **Daten**: Sicherung und, solange das Kind nicht gerade übt, „Notenheft zurücksetzen“ und „Kind entfernen“.
 
 ### Was das Profil bewirkt
@@ -71,9 +72,21 @@ Die Sätze stehen in `js/elternprofil.js` und nehmen ihre Zahlen aus den Konstan
 | Profilbild | Platz im Klassenzimmer; ohne Geschlecht auch die Stimme des Kindes. Das Kind kann es selbst ändern. |
 | Schulzeit | Höchstgrenze am Tag; Pausen zählen mit, Schlaf des Geräts nicht; 10 Minuten Arbeit, 5 Minuten Pause; neu am nächsten Tag nach der Uhr des Geräts. |
 | Was das Kind sieht | Stufen (★★★ Super bis ↻ Noch einmal üben) oder Noten 1 bis 6, in der Korrektur, am Ende der Stunde und im Notenheft des Kindes. Ohne Wahl in Klasse 1 und 2 Stufen, ab Klasse 3 Noten. Gerechnet wird immer mit Noten; Sie sehen beide. |
-| Rechenwege anderer Länder | Aus, bis Sie sie einschalten, auch für Kinder von früher. Eingeschaltet kommt jedes dieser Themen erst, wenn der Weg von hier auf ★★★ steht; der Satz nennt die Themen der Klasse. Nie in der Gesamtnote. Eine Seite, die schon an der Tafel liegt, bleibt. |
+| Rechenwege anderer Länder (Reiter „Themen“) | Aus, bis Sie sie einschalten, auch für Kinder von früher. Eingeschaltet kommt jedes dieser Themen erst, wenn der Weg von hier auf ★★★ steht; der Satz nennt die Themen der Klasse. Nie in der Gesamtnote. Eine Seite, die schon an der Tafel liegt, bleibt. |
 | Geschlecht | Nur die Stimme des Kindes (passende Gerätestimme oder Tonhöhe). |
 | Stunden | Zählt Stunden mit drei fertigen Seiten. |
+
+### Themen
+
+Der Reiter „Themen“ (`themenHtml` in `js/elternprofil.js`, gespeichert in `schule.themen`) zeigt jedes Thema der Klasse in der Reihenfolge des Buchs mit Niveau, Note und drei Knöpfen. Frau Eule wählt weiter aus ([Schule](schule.md#was-die-lehrerin-auswählt)); die Knöpfe verschieben nur ihre Reihenfolge.
+
+| Wahl | Was sie bewirkt |
+| --- | --- |
+| jetzt | Kommt als Neues vor allen anderen Themen und bei der Wiederholung vor „am längsten nicht geübt“. Sitzt eine Grundlage dazu noch nicht, kommt zuerst sie, an der Tafel mit „Grundlage“; die Zeile nennt sie. Höchstens drei Themen gleichzeitig (`JETZT_MAX`), ein viertes weist der Knopf mit einem Hinweis ab. |
+| normal | Wie bisher. Ohne Wahl ist jedes Thema „normal“. |
+| warten | Kommt nicht, weder neu noch zur Wiederholung. Ist es schon geübt und wackelt, wird es weiter geübt (die Zeile sagt „Wackelt noch“). Themen, die darauf aufbauen, warten mit, solange es nicht sitzt; die Zeile nennt sie. |
+
+Was wackelt, kommt weiter zuerst, und ein Thema kommt erst, wenn seine Grundlagen sitzen. Darunter stehen die Rechenwege anderer Länder mit ihrem Schalter (vorher im Profil) und, wenn er an ist, mit denselben Knöpfen.
 
 ## Selbst üben
 

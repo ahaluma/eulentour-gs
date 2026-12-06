@@ -25,11 +25,12 @@ export const schweresThema = (klasse) => klasseVon({ klasse }).TYP_IDS.filter((t
 
 // wahl: 'rund' nimmt die offenen Seiten reihum, 'erste' immer die erste (wie ein Tipp aufs Heft), 'stern' immer die
 // Sternseite, wenn eine da ist. lernt: false hält das Können fest (das alte Modell), true lässt es nach LERNEN wachsen.
-// wege: true schaltet die Rechenwege anderer Länder ein, wie Eltern im Profil. Liefert die Schule am Ende, das
+// wege: true schaltet die Rechenwege anderer Länder ein, themen setzt „jetzt“ und „warten“, wie Eltern im Eltern-Blick. Liefert die Schule am Ende, das
 // Protokoll aller Seiten und daraus einige Zahlen; nie und anzahl zählen die Typen, aus denen Frau Eule am Ende wählt.
-export function simuliere({ klasse, start = 'normal', koennen = 0.95, je = {}, tage = 40, proTag = 6, saat = 1, wahl = 'rund', lernt = false, wege = false, schule = null }) {
+export function simuliere({ klasse, start = 'normal', koennen = 0.95, je = {}, tage = 40, proTag = 6, saat = 1, wahl = 'rund', lernt = false, wege = false, themen = null, schule = null }) {
   const z = zufallMit(saat), s = schule ?? neueSchule('Sim', { klasse, angelegt: '2026-01-01', start });
   if (wege) s.wege = true;
+  if (themen) s.themen = { ...themen };
   const kann = {};
   const koennenVon = (typ) => {
     if (!lernt) return je[typ] ?? koennen;

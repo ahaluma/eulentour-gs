@@ -3,9 +3,10 @@
 // Konstanten, die die Schule wirklich benutzt, damit der Text nicht von der Wirkung abweicht. Rein: kein DOM.
 import {
   HOCH, STABIL, STABIL_SEITEN, RUNTER, SEHR_RUNTER, DAUER_SEITEN, SCHLUESSEL, NOTE_AUS, WACKELT, FOLGE_MAX, HAENGT_AB,
-  LIEGT_MAX, STERN_FENSTER, STERN_HOECHSTENS, UEBERGANG_NOTE, OFFENE_SEITEN, EINSTIEG, bewertung,
+  LIEGT_MAX, STERN_FENSTER, STERN_HOECHSTENS, UEBERGANG_NOTE, OFFENE_SEITEN, EINSTIEG, JETZT_MAX, bewertung,
+  typStand, themaVon, fehlendeGrundlagen, anzeigeVon, alsText,
 } from './schule/noten.js';
-import { klasseVon, klasseDa, naechsteKlasse, klasseZumAlter, notenTypen, ALLE_TYPEN } from './schule/klassen.js';
+import { klasseVon, klasseDa, naechsteKlasse, klasseZumAlter, notenTypen, ALLE_TYPEN, aktiveTypen } from './schule/klassen.js';
 import { ARBEIT_MS, PAUSE_MS, SCHULZEIT, schulzeitText } from './schule/zeit.js';
 import { SCHULALTER } from './kinder.js';
 import { MEMORY_PAARE } from './schule/spiele.js';
@@ -97,8 +98,35 @@ export function auswahlHtml(klasse) {
     ['Welche Seite als Nächstes kommt.', `Zuerst, was wackelt (Note ${komma(WACKELT)} oder schlechter); wackelt auch eine Grundlage davon, kommt zuerst die Grundlage. Ein neues Thema kommt erst, wenn seine Grundlagen sitzen. Seine erste Seite beginnt mit einem gelösten Beispiel „So geht das“, und war sie nicht sehr gut (Note 2 oder schlechter), kommt das Thema gleich danach noch einmal, bis es ${zahl(EINSTIEG)} Seiten hat. Sonst wechseln sich Üben und Neues ab, und dasselbe Thema kommt höchstens ${zahl(FOLGE_MAX)}mal hintereinander. Sonst kommt das Thema, das am längsten nicht dran war.`],
     ['Wenn ein Thema hakt.', `Hatten die letzten ${zahl(HAENGT_AB)} Seiten eines Themas alle eine 3 oder schlechter, kommt es nicht mehr zweimal hintereinander, Themen, die darauf aufbauen, warten, und die Sternseiten pausieren. ${davor ? 'Steht es schon auf ★, übt das Kind abwechselnd eine Grundlage dazu aus der Klasse davor; sie beginnt auf ★★. ' : ''}Im Notenheft steht dann ein Hinweis für Sie.`],
     ...(sterne ? [['Sternseiten.', stern]] : []),
-    ['Rechenwege anderer Länder.', 'Nur wenn Sie sie oben einschalten, und je Thema erst, wenn der Weg von hier auf ★★★ steht. Sie zählen nicht zur Gesamtnote.'],
+    ['Ihre Themen.', `Im Reiter „Themen“ können Sie je Thema „jetzt“ (höchstens ${zahl(JETZT_MAX)}), „normal“ oder „warten“ wählen. „Jetzt“ kommt als Neues und bei der Wiederholung vor den anderen; sitzt eine Grundlage dazu noch nicht, kommt zuerst sie, an der Tafel mit „Grundlage“. „Warten“ kommt nicht, außer es ist schon geübt und wackelt; was darauf aufbaut, wartet mit. Was wackelt, kommt trotzdem zuerst.`],
+    ['Rechenwege anderer Länder.', 'Nur wenn Sie sie im Reiter „Themen“ einschalten, und je Thema erst, wenn der Weg von hier auf ★★★ steht. Sie zählen nicht zur Gesamtnote.'],
     ['Liegengelassene Seiten.', `Rührt das Kind eine Seite nicht an, während ${zahl(LIEGT_MAX)} andere fertig werden, legt Frau Eule eine andere hin. Angefangene Seiten und die Seite zum Nachholen bleiben.`],
     ['Pause.', `Im Memory zählt das Notenheft die Tipps: Die Zahl in Klammern sagt, wie viele mehr als nötig waren. Nötig sind zwei je Paar, bei ${MEMORY_PAARE} Paaren also ${MEMORY_PAARE * 2}.`],
   ]);
+}
+
+// Der Reiter „Themen“ im Eltern-Blick (docs/eltern.md#themen): je Thema der Klasse in der Reihenfolge des Buchs Name,
+// Niveau, Note und drei Knöpfe „jetzt“, „normal“, „warten“ (data-thema, data-wert; js/eltern.js verdrahtet sie).
+// Die Rechenwege anderer Länder stehen als eigene Gruppe darunter, mit ihrem Schalter (#wege).
+const THEMA_WORT = { jetzt: 'jetzt', normal: 'normal', warten: 'warten' };
+const name = (t) => ALLE_TYPEN[t]?.name ?? t;
+const sterne = (n) => '★'.repeat(n) + '☆'.repeat(Math.max(0, 3 - n));
+function themaZeile(schule, t) {
+  const k = klasseVon(schule), x = typStand(schule, t), w = themaVon(schule, t), anzeige = anzeigeVon(schule);
+  const nachfolger = k.TYP_IDS.filter((y) => (k.TYPEN[y].braucht ?? []).includes(t));
+  const fehlt = w === 'jetzt' ? fehlendeGrundlagen(schule, t) : [];
+  const hinweis = w === 'jetzt' && fehlt.length ? `Zuerst die Grundlage: ${aufzaehlen(fehlt.map((g) => `„${name(g)}“${themaVon(schule, g) === 'warten' ? ' (steht auf „warten“)' : ''}`))}.`
+    : w === 'warten' && x.seiten > 0 && x.note >= WACKELT ? 'Wackelt noch: wird weiter geübt, aber nichts Neues.'
+    : w === 'warten' && nachfolger.length && !(x.seiten > 0 && x.note < WACKELT) ? `Wartet mit: ${aufzaehlen(nachfolger.map((y) => `„${name(y)}“`))}.` : '';
+  const note = x.note == null ? '–' : anzeige === 'stufen' ? `${alsText(x.note)} <small>${bewertung(x.note, anzeige).kurz}</small>` : alsText(x.note);
+  const knoepfe = Object.entries(THEMA_WORT).map(([wert, wort]) => `<button type="button" data-thema="${t}" data-wert="${wert}" aria-pressed="${wert === w}">${wort}</button>`).join('');
+  return `<tr><td>${name(t)}${hinweis ? `<small class="wirkt">${hinweis}</small>` : ''}</td><td class="sterne">${sterne(x.niveau)}</td><td>${note}</td><td><span class="dreier" role="group" aria-label="${name(t)}">${knoepfe}</span></td></tr>`;
+}
+export function themenHtml(schule) {
+  const k = klasseVon(schule), wege = k.TYP_IDS.filter((t) => ALLE_TYPEN[t].wege), eigene = k.TYP_IDS.filter((t) => !ALLE_TYPEN[t].wege);
+  const kopf = '<tr><th>Thema</th><th>Niveau</th><th>Note</th><th>Wann</th></tr>';
+  const jetzt = k.TYP_IDS.filter((t) => themaVon(schule, t) === 'jetzt').length;
+  const wegeTeil = wege.length ? `<p class="titel">Rechenwege anderer Länder: ${schule.wege ? 'an' : 'aus'} <button class="klein schalter" id="wege">${schule.wege ? 'Ausschalten' : 'Einschalten'}</button></p><p class="leise">${wirkungWege(k.klasse)}</p>${schule.wege ? `<table class="themen">${kopf}${wege.map((t) => themaZeile(schule, t)).join('')}</table>` : ''}` : '';
+  return `<p class="leise">Was in der Schule gerade dran ist. „jetzt“ kommt als Nächstes (höchstens ${zahl(JETZT_MAX)}, gewählt: ${jetzt}), „warten“ kommt noch nicht. Frau Eule wählt weiter aus: Was wackelt, kommt zuerst, und ein Thema kommt erst, wenn seine Grundlagen sitzen.</p>
+    <table class="themen">${kopf}${eigene.map((t) => themaZeile(schule, t)).join('')}</table>${wegeTeil}`;
 }

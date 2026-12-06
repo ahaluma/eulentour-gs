@@ -34,7 +34,7 @@ export const klasseDesTyps = (typ) => KLASSE_DES_TYPS[typ] ?? null;
 export const maxNiveauVon = (typ) => klasseDesTyps(typ)?.maxNiveau(typ) ?? 3;
 
 // Rechenwege anderer Länder (TYPEN[t].wege, js/schule/lehrwege.js) sind freiwillig: Sie kommen nur, wenn Eltern sie
-// im Profil einschalten (schule.wege), und erst, wenn der Weg, den das Kind hier lernt (TYPEN[t].nach), auf ★★★
+// im Eltern-Blick einschalten (schule.wege, Reiter „Themen“), und erst, wenn der Weg, den das Kind hier lernt (TYPEN[t].nach), auf ★★★
 // steht. Wer einen schon geübt hat, behält ihn, solange der Schalter an ist. Sonst käme ein zweiter Weg, bevor der
 // erste sitzt, und verwirrt eher, als dass er hilft.
 export const istWeg = (typ) => Boolean(ALLE_TYPEN[typ]?.wege);

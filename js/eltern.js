@@ -1,6 +1,6 @@
 // Der Eltern-Blick (docs/eltern.md): eine Seitenleiste. Oben je Schulkind eine Karte mit Klasse und Gesamtnote,
 // darunter „Schulkind hinzufügen“ und „Selbst üben“, ganz unten ruhig „Hilfe & Infos“ zum Aufklappen. Ein Tipp auf
-// eine Karte öffnet die Seite des Kindes mit drei Reitern: Notenheft, Profil und Daten.
+// eine Karte öffnet die Seite des Kindes mit vier Reitern: Notenheft, Profil, Themen und Daten.
 import { TIERE } from './basis/besetzung.js';
 import { gross } from './basis/sprache.js';
 import { notenheftHtml } from './schule/notenheft.js';
@@ -11,7 +11,7 @@ import { SCHULZEIT, proTag, schulzeitText } from './schule/zeit.js';
 import { nameVon, alterVon, geschlechtVon, figurVon, KINDER_MAX } from './kinder.js';
 import { GESCHLECHT, NAME_LAENGE, sauberName, tierwahl, wahlKnoepfe, verdrahteWahl, bildVon, esc, zeigeAuswahl, zeigeAnlegen } from './startseite.js';
 import { sicherungHtml, kontoHtml, kindDatenHtml, verdrahteDaten } from './elterndaten.js';
-import { WIRKUNG, WIRKUNG_ALTER, wirkungKlasse, wirkungStart, wirkungSchulzeit, wirkungWege, wirkungAnzeige, auswahlHtml } from './elternprofil.js';
+import { WIRKUNG, WIRKUNG_ALTER, wirkungKlasse, wirkungStart, wirkungSchulzeit, wirkungAnzeige, auswahlHtml, themenHtml } from './elternprofil.js';
 
 export const zeichen = (pfade, breite = 2.4) => `<svg viewBox="0 0 24 24" fill="none" stroke="#5a3a22" stroke-width="${breite}" stroke-linecap="round" stroke-linejoin="round">${pfade}</svg>`;
 const tiername = (t) => gross(TIERE[t].name[0].split(' ')[1]);
@@ -63,7 +63,7 @@ const haengtHtml = (s) => haengendeTypen(s).map(({ typ, seiten }) => `<div class
 
 const NEU_KLEIN = KLASSEN_DA.length === KLASSEN.length ? 'Klasse 1 bis 4' : `Klasse ${KLASSEN_DA.join(', ')} (${KLASSEN.filter((k) => !KLASSEN_DA.includes(k)).join(', ')} bald)`;
 
-export const REITER = { notenheft: 'Notenheft', profil: 'Profil', daten: 'Daten' };
+export const REITER = { notenheft: 'Notenheft', profil: 'Profil', themen: 'Themen', daten: 'Daten' };
 
 const unterzeile = (k) => `${alterVon(k) ? `${alterVon(k)} Jahre, ` : ''}Klasse ${k.schule.klasse}`;
 
@@ -89,7 +89,6 @@ export function zeigeEltern(r, kind, bearbeiten = false, reiter = null) {
     zeile('Profilbild', s.figur ? tiername(s.figur) : 'noch keins, das Kind wählt es beim nächsten Start', WIRKUNG.profilbild),
     zeile('Schulzeit', `${schulzeitText(proTag(s))} pro Tag`, wirkungSchulzeit(proTag(s))),
     zeile('Was das Kind sieht', `${anzeigeVon(s) === 'stufen' ? 'Stufen (★★ Fast)' : 'Noten (1 bis 6)'} <button class="klein schalter" id="anzeige">${anzeigeVon(s) === 'stufen' ? 'Noten zeigen' : 'Stufen zeigen'}</button>`, wirkungAnzeige(s.klasse, s.anzeige)),
-    zeile('Rechenwege anderer Länder', `${s.wege ? 'an' : 'aus'} <button class="klein schalter" id="wege">${s.wege ? 'Ausschalten' : 'Einschalten'}</button>`, wirkungWege(s.klasse)),
     zeile('Geschlecht', GESCHLECHT[geschlechtVon(kind)] ?? 'nicht gewählt', WIRKUNG.geschlecht),
     zeile('Stunden', s.stunden, WIRKUNG.stunden),
   ].join('');
@@ -97,6 +96,7 @@ export function zeigeEltern(r, kind, bearbeiten = false, reiter = null) {
     notenheft: `${haengtHtml(s)}${wechselHtml(s)}${notenheftHtml(s, { fuerEltern: true })}`,
     profil: `<table class="profiltabelle">${profil}</table><button class="klein" id="bearbeiten">Profil bearbeiten</button>
       <details class="auswahl"><summary>So wählt Frau Eule die Seiten aus</summary><div class="innen">${auswahlHtml(s.klasse)}</div></details>`,
+    themen: themenHtml(s),
     daten: `<p class="titel">Sicherung</p>${sicherungHtml(true, r.laeuft)}${kindDatenHtml(kind, r.laeuft && kind === r.profil)}`,
   };
   const jetzt = r.elternReiter;
@@ -114,6 +114,12 @@ export function zeigeEltern(r, kind, bearbeiten = false, reiter = null) {
   knopf(e, '#alleKinder', () => zeigeEltern(r, null));
   knopf(e, '#bearbeiten', () => zeigeEltern(r, kind, true));
   knopf(e, '#anzeige', () => { r.aendereProfil(kind, { anzeige: anzeigeVon(s) === 'stufen' ? 'noten' : 'stufen' }); zeigeEltern(r, kind); });
+  for (const b of e.querySelectorAll('[data-thema]')) {
+    b.onclick = () => {
+      if (r.aendereThema(kind, b.dataset.thema, b.dataset.wert)) zeigeEltern(r, kind);
+      else r.hinweis('Höchstens drei Themen auf „jetzt“. Stellen Sie erst eins zurück auf „normal“.');
+    };
+  }
   knopf(e, '#wege', () => { r.aendereProfil(kind, { wege: !s.wege }); zeigeEltern(r, kind); });
   knopf(e, '#wechsel', () => { r.aendereProfil(kind, { klasse: sternStand(s).naechste }); zeigeEltern(r, kind); r.hinweis(`${nameVon(kind)} ist jetzt in Klasse ${s.klasse}.`); });
   verdrahteDaten(r, e, kopf, kind);
