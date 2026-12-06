@@ -14,6 +14,17 @@ export function mische(l, zufall) {
 // hilfe: welche Rechenart dahintersteckt und mit welchen Zahlen (js/schule/hilfen.js baut daraus Hilfe 1, Hilfe 2, Lösung).
 export const zahl = (text, antwort, einheit, hilfe) => ({ text, antwort, art: 'zahl', ...(einheit ? { einheit } : {}), ...(hilfe ? { hilfe } : {}) });
 export const mit = (hilfe, teil) => ({ ...teil, hilfe });
+// Baut die Aufgaben einer Seite, bis keine doppelt dasteht: Bei kleinen Zahlenräumen (volle Stunden, kleine Flächen)
+// trifft der Zufall sonst ab und zu zweimal dieselbe Aufgabe. Nach einigen Versuchen bleibt es beim letzten Bau.
+export function ohneDoppelte(baue, versuche = 20) {
+  let aufgaben = baue();
+  for (let v = 1; v < versuche; v += 1) {
+    const schluessel = aufgaben.map((a) => JSON.stringify(a));
+    if (new Set(schluessel).size === schluessel.length) break;
+    aufgaben = baue();
+  }
+  return aufgaben;
+}
 // Ein Teil zum Wählen statt Tippen: Knöpfe wie <, >, = oder „sicher“, „möglich“, „unmöglich“. antwort ist einer davon.
 export const waehle = (text, wahl, antwort, hilfe) => ({ text, antwort, art: 'wahl', wahl, ...(hilfe ? { hilfe } : {}) });
 // Ob eine einzelne Antwort stimmt: bei 'wahl' der gewählte Knopf, sonst die getippte Zahl.

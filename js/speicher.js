@@ -1,5 +1,5 @@
 // Speichert alles nur auf dem Gerät, im Browser (docs/technik.md#speicher). Kein Server, kein Konto.
-import { kinderAus } from './kinder.js';
+import { kinderAus, bereinige } from './kinder.js';
 import { istSchule } from './schule/noten.js';
 
 // Der eigene Schlüssel. Beim allerersten Start übernimmt die Schule ihren Teil aus dem gemeinsamen Stand der alten
@@ -19,7 +19,7 @@ export function leer() {
 function pruefe(daten) {
   if (!daten || typeof daten !== 'object' || !Array.isArray(daten.profile)) return null;
   if (daten.version !== VERSION && daten.version !== 3) return null;
-  const eltern = istSchule(daten.elternSchule) ? daten.elternSchule : null;
+  const eltern = istSchule(daten.elternSchule) ? bereinige(daten.elternSchule) : null;
   const g = daten.eltern?.stand?.profil?.geschlecht;
   if (eltern && !eltern.geschlecht && g) eltern.geschlecht = g;
   return { ...leer(), profile: kinderAus(daten), elternSchule: eltern };

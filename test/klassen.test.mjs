@@ -253,3 +253,17 @@ test('Die Hilfen der Klassen überschreiben einander nicht', async () => {
     }
   }
 });
+
+test('Auf keiner Seite steht dieselbe Aufgabe zweimal', () => {
+  for (const k of KLASSEN_DA) {
+    const kl = klasseVon({ klasse: k });
+    for (const typ of kl.TYP_IDS) {
+      for (let niveau = 1; niveau <= kl.maxNiveau(typ); niveau += 1) {
+        for (let saat = 1; saat <= 150; saat += 1) {
+          const texte = kl.baueSeite(typ, niveau, zufallMit(saat * 31 + niveau)).aufgaben.map((a) => JSON.stringify(a));
+          assert.equal(new Set(texte).size, texte.length, `Klasse ${k}, ${typ}, Niveau ${niveau}, Saat ${saat}`);
+        }
+      }
+    }
+  }
+});

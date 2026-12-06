@@ -1,10 +1,10 @@
 # Schule
 
-Der Übungsplatz: Mathe üben im Klassenzimmer, mit Frau Eule als Lehrerin, zehn Smileys als Mitschülern, Übungsseiten, Hilfen, Noten und Pausen nach der Uhr. Bisher gibt es Klasse 3 mit einem Ausblick auf Klasse 4. Abgeleitet aus `js/schule/`. Wie Eltern Schulkinder anlegen und begleiten, steht in [Eltern](eltern.md); wie die Seite gebaut ist, in [Technik](technik.md).
+Der Übungsplatz: Mathe üben im Klassenzimmer, mit Frau Eule als Lehrerin, zehn Smileys als Mitschülern, Übungsseiten, Hilfen, Noten und Pausen nach der Uhr. Es gibt Klasse 1 bis 4; starke Kinder bekommen Sternseiten aus der nächsten Klasse. Abgeleitet aus `js/schule/`. Wie Eltern Schulkinder anlegen und begleiten, steht in [Eltern](eltern.md); wie die Seite gebaut ist, in [Technik](technik.md).
 
 ## Für wen
 
-Für die Grundschule, Klasse für Klasse; bisher sind Klasse 3 und 4 da. Die Aufgaben richten sich am [Hamburger Bildungsplan Mathematik Grundschule (2022)](https://epub.sub.uni-hamburg.de/epub/volltexte/2023/144943/pdf/mathematik_gs_2022.pdf) aus, Zahlenraum bis 1000 und etwas darüber. Schwerpunkte sind, was bei starken Kindern oft noch hakt: Aufgaben genau lesen, Zahlenstrahl mit ungewohnter Skala, systematisch alle Möglichkeiten finden.
+Für die Grundschule, Klasse für Klasse; Klasse 1 bis 4 sind da. Die Aufgaben richten sich am [Hamburger Bildungsplan Mathematik Grundschule (2022)](https://epub.sub.uni-hamburg.de/epub/volltexte/2023/144943/pdf/mathematik_gs_2022.pdf) aus, im Zahlenraum der Klasse: bis 20 in Klasse 1, bis 100 in Klasse 2, bis 1000 in Klasse 3 und bis zur Million in Klasse 4. Schwerpunkte sind, was bei starken Kindern oft noch hakt: Aufgaben genau lesen, Zahlenstrahl mit ungewohnter Skala, systematisch alle Möglichkeiten finden.
 
 ## Start
 

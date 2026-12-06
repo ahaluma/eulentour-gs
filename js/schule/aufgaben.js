@@ -8,7 +8,7 @@
 //   art 'wahl': einen Knopf wählen (wahl ist die Liste der Knöpfe, antwort einer davon als Text), ein Punkt.
 //   bild: { art: 'strahl', … } oder { art: 'schriftlich', zahlen, op? } oder { art: 'tafel', … } für die Zeichnung.
 
-import { ganz, aus, mische, zahl, mit, stimmt } from './bausteine.js';
+import { ganz, aus, mische, zahl, mit, stimmt, ohneDoppelte } from './bausteine.js';
 import { abziehen, halbschriftlich } from './rechnen.js';
 import { zeit, groessen } from './groessen.js';
 import { mauern, daten } from './mauern.js';
@@ -424,7 +424,7 @@ const BAUER = { stellen, glatt: glattSeite, nachbarn, strahl, kopf, schriftlich,
 export function baueSeite(typ, niveau, zufall, nr = TYPEN[typ].buch) {
   if (!BAUER[typ]) throw new Error(`Unbekannter Aufgabentyp: ${typ}`);
   const bauer = niveau >= 4 && VORGRIFF_BAUER[typ] ? VORGRIFF_BAUER[typ] : BAUER[typ];
-  const aufgaben = bauer(zufall, Math.min(niveau, 3)).slice(0, 5);
+  const aufgaben = ohneDoppelte(() => bauer(zufall, Math.min(niveau, 3)).slice(0, 5));
   return { typ, niveau: Math.min(niveau, maxNiveau(typ)), nr, aufgaben };
 }
 
