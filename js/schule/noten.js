@@ -91,38 +91,86 @@ export function gesamtNote(schule) {
 // Ab dieser Note wackelt ein Typ: Er wird zuerst geübt, und nichts Neues baut auf ihm auf, bis er sitzt.
 export const WACKELT = 2.5;
 
+// Eltern steuern Themen (A69, Reiter „Themen“ im Eltern-Blick): schule.themen = { [typ]: 'jetzt' | 'warten' }, fehlt
+// ein Typ, gilt er als 'normal'. Frau Eule wählt weiter aus, die Grundlagen (braucht) gelten weiter:
+//   jetzt: kommt als Neues vor allen anderen und bei der Wiederholung vor „am längsten nicht geübt“, bis es auf ★★★
+//          mit Note 2 oder besser steht. Sitzt eine
+//          Grundlage dazu noch nicht, kommt zuerst sie, an der Tafel mit „Grundlage“. Höchstens JETZT_MAX Typen.
+//   warten: kommt nicht neu und nicht zur Wiederholung, außer es ist schon geübt und wackelt (dann wird weiter
+//          geübt, aber nichts Neues mehr). Was darauf aufbaut, wartet von selbst, solange es nicht sitzt.
+export const THEMEN = ['jetzt', 'normal', 'warten'];
+export const JETZT_MAX = 3;
+export const themaVon = (schule, typ) => (THEMEN.includes(schule?.themen?.[typ]) ? schule.themen[typ] : 'normal');
+// Die Typen, aus denen Frau Eule wählt: aktiveTypen (ohne Rechenwege, die nicht dran sind) ohne die, die warten.
+export function planbareTypen(schule, klasse = schule?.klasse) {
+  return aktiveTypen(schule, klasse).filter((t) => {
+    if (themaVon(schule, t) !== 'warten') return true;
+    const x = typStand(schule, t);
+    return x.seiten > 0 && x.note >= WACKELT;
+  });
+}
+// Setzt das Thema eines Typs der Klasse. Ein viertes 'jetzt' wird abgewiesen. Liefert true, wenn es gilt. Rein.
+export function setzeThema(schule, typ, wert) {
+  if (!THEMEN.includes(wert) || !klasseVon(schule).TYP_IDS.includes(typ)) return false;
+  const jetzt = Object.entries(schule.themen ?? {}).filter(([t, w]) => w === 'jetzt' && t !== typ && klasseVon(schule).TYP_IDS.includes(t));
+  if (wert === 'jetzt' && jetzt.length >= JETZT_MAX) return false;
+  schule.themen ??= {};
+  if (wert === 'normal') delete schule.themen[typ];
+  else schule.themen[typ] = wert;
+  return true;
+}
+// Die Grundlagen eines Typs, die noch nicht sitzen, tiefste zuerst (über braucht, nur Typen dieser Klasse).
+export function fehlendeGrundlagen(schule, typ, tiefe = 0) {
+  const { TYPEN } = klasseVon(schule);
+  const sitzt = (t) => { const x = typStand(schule, t); return x.seiten > 0 && x.note < WACKELT; };
+  return (TYPEN[typ]?.braucht ?? []).filter((t) => TYPEN[t] && !sitzt(t)).flatMap((t) => [...(tiefe < 5 ? fehlendeGrundlagen(schule, t, tiefe + 1) : []), t]).filter((t, i, l) => l.indexOf(t) === i);
+}
+
 // Die zwei Seiten der Stunde in der besten Reihenfolge: erst üben, dann Neues.
 //   1. Seite: Was wackelt (schlechteste Note ab 2,5). Wackelt auch eine Grundlage davon, kommt zuerst die
 //      Grundlage dran, denn dort liegt meist der Fehler (schriftlich minus wackelt, weil Minus im Kopf wackelt).
 //      Wackelt nichts: der am längsten nicht geübte Typ, damit nichts einschläft.
 //   2. Seite: Neues in der Reihenfolge des Buchs, aber nur, wenn alle Grundlagen (TYPEN[t].braucht) sitzen.
 //      Gibt es nichts Neues: der nächste am längsten nicht geübte Typ.
-// Liefert [{ typ, warum }], warum ist 'neu', 'ueben' oder 'wiederholen'. Rein.
+//   Themen auf „jetzt“ (themaVon) gehen beim Neuen und beim Wiederholen vor, danach ihre Grundlagen, die noch nicht
+//   geübt sind (grundlage: der Typ auf „jetzt“, für die Tafel). Themen auf „warten“ fehlen (planbareTypen).
+// Liefert [{ typ, warum, grundlage? }], warum ist 'neu', 'ueben' oder 'wiederholen'. Rein.
 export function planeSeiten(schule) {
-  const { TYPEN } = klasseVon(schule), TYP_IDS = aktiveTypen(schule);
+  const { TYPEN } = klasseVon(schule), TYP_IDS = planbareTypen(schule);
   const stand = Object.fromEntries(TYP_IDS.map((t, i) => [t, { t, i, ...typStand(schule, t) }]));
+  // Ein Typ, der nicht zur Wahl steht (wartet), zählt als Grundlage trotzdem mit seinem Stand.
+  const st = (t) => stand[t] ?? { t, i: 99, ...typStand(schule, t) };
   const alle = Object.values(stand), geuebt = alle.filter((s) => s.seiten > 0);
   const wackelt = (s) => s.seiten > 0 && s.note >= WACKELT;
-  const sitzt = (t) => stand[t].seiten > 0 && stand[t].note < WACKELT;
+  const sitzt = (t) => st(t).seiten > 0 && st(t).note < WACKELT;
   const bereit = (s) => (TYPEN[s.t].braucht ?? []).every(sitzt);
-  const lange = (l) => [...l].sort(nachReihe);
+  const jetzt = TYP_IDS.filter((t) => themaVon(schule, t) === 'jetzt');
+  // Bei der Wiederholung geht „jetzt“ nur vor, bis das Thema oben sitzt (★★★, Note 2 oder besser). Sonst käme es
+  // jede zweite Seite, solange die Eltern es nicht zurückstellen.
+  const oben = (s) => (schule.niveau[s.t] ?? 0) >= 3 && s.note != null && s.note <= 2;
+  const vorn = (s) => (jetzt.includes(s.t) && !oben(s) ? 0 : 1);
+  const lange = (l) => [...l].sort((a, b) => vorn(a) - vorn(b) || nachReihe(a, b));
+  // Für welchen Typ auf „jetzt“ ein Typ eine fehlende Grundlage ist.
+  const fuer = Object.fromEntries(jetzt.flatMap((j) => fehlendeGrundlagen(schule, j).map((g) => [g, j])));
   // Die tiefste wackelnde Grundlage eines Typs.
   const grundlage = (s, tiefe = 0) => {
-    const g = (TYPEN[s.t].braucht ?? []).map((t) => stand[t]).filter(wackelt).sort((a, b) => b.note - a.note || a.i - b.i)[0];
+    const g = (TYPEN[s.t].braucht ?? []).map(st).filter((x) => stand[x.t] && wackelt(x)).sort((a, b) => b.note - a.note || a.i - b.i)[0];
     return g && tiefe < 5 ? grundlage(g, tiefe + 1) : s;
   };
   const schwach = alle.filter(wackelt).sort((a, b) => b.note - a.note || a.i - b.i)[0];
   // Neues kommt in der Reihenfolge des Buchs. Wer „leicht“ startet, bekommt die Grundlagen (einfach) zuerst; wer
   // „stark“ startet oder einen Stand von früher hat, bekommt sie zuletzt, als Wiederholung.
   const rang = (s) => (TYPEN[s.t].einfach ? (schule.start === 'leicht' ? 0 : schule.start === 'normal' ? 1 : 2) : 1);
-  const neu = alle.filter((s) => s.seiten === 0 && bereit(s)).sort((a, b) => rang(a) - rang(b) || a.i - b.i);
+  const zuerst = (s) => (jetzt.includes(s.t) ? 0 : fuer[s.t] ? 1 : 2);
+  const neu = alle.filter((s) => s.seiten === 0 && bereit(s)).sort((a, b) => zuerst(a) - zuerst(b) || rang(a) - rang(b) || a.i - b.i);
+  const alsNeu = (s) => ({ typ: s.t, warum: 'neu', ...(fuer[s.t] ? { grundlage: fuer[s.t] } : {}) });
   let erste;
   if (schwach) erste = { typ: grundlage(schwach).t, warum: 'ueben' };
-  else if (!geuebt.length) erste = { typ: (neu[0] ?? alle[0]).t, warum: 'neu' };
+  else if (!geuebt.length) erste = neu[0] ? alsNeu(neu[0]) : { typ: alle[0].t, warum: 'neu' };
   else erste = { typ: lange(geuebt)[0].t, warum: 'wiederholen' };
   const neuRest = neu.filter((s) => s.t !== erste.typ);
   const zweite = neuRest.length
-    ? { typ: neuRest[0].t, warum: 'neu' }
+    ? alsNeu(neuRest[0])
     : { typ: lange(alle.filter((s) => s.t !== erste.typ && (s.seiten > 0 || bereit(s))))[0].t, warum: 'wiederholen' };
   if (stand[zweite.typ].seiten > 0 && wackelt(stand[zweite.typ])) zweite.warum = 'ueben';
   // Höchstens eine Sternseite (Niveau 4) je Stunde: Die zweite wird dann Übung aus Klasse 3.
@@ -157,7 +205,7 @@ export const FEHLER_MAX = 5;
 // eine 3 oder schlechter hatten. Rein.
 export const HAENGT_AB = 6;
 export function haengendeTypen(schule) {
-  return aktiveTypen(schule).flatMap((typ) => {
+  return planbareTypen(schule).flatMap((typ) => {
     const noten = schule.seiten.filter((s) => s.typ === typ).map((s) => s.note);
     let n = 0;
     while (n < noten.length && noten[noten.length - 1 - n] >= 3) n += 1;
@@ -200,7 +248,7 @@ export function bruecke(schule, plan, belegt = new Set()) {
 // Sternplatz nur noch Wiederholungen auf dem einen normalen Platz, und neue Themen kämen nie. Passt keiner, der am
 // längsten nicht geübte Typ, der erlaubt ist. Liefert { typ, warum }. Rein.
 export function planeNaechste(schule, offen = []) {
-  const { TYPEN } = klasseVon(schule), TYP_IDS = aktiveTypen(schule);
+  const { TYPEN } = klasseVon(schule), TYP_IDS = planbareTypen(schule);
   // Ein Typ mit Brücke und seine Vorläufer zählen wie ein Typ: höchstens einer davon liegt offen, und eine Seite
   // der Grundlage zählt im Verlauf für ihn.
   const kette = brueckenKette(schule), als = (t) => kette[t] ?? t;
@@ -235,7 +283,7 @@ export function planeNaechste(schule, offen = []) {
 export const UEBERGANG_NOTE = 2;
 export function sternTypen(schule) {
   const k = klasseVon(schule), n = naechsteKlasse(schule);
-  const eigene = aktiveTypen(schule).filter((t) => k.maxNiveau(t) === 4);
+  const eigene = planbareTypen(schule).filter((t) => k.maxNiveau(t) === 4);
   if (!n) return { eigene, naechste: [], frei: eigene.filter((t) => istStern(schule.niveau[t])) };
   const oben = (t) => (schule.niveau[t] ?? 0) >= 3 && (typStand(schule, t).note ?? 6) <= UEBERGANG_NOTE;
   const sitzt = (t) => { const x = typStand(schule, t); return x.seiten > 0 && x.note < WACKELT; };
@@ -301,7 +349,7 @@ function baueFehlerseite(schule, offen) {
 // Eine normale Seite (oder Sternseite) bauen und gleich mit ihren Aufgaben speichern. Ein Typ der nächsten Klasse
 // wird mit deren Bauer gebaut und ist eine Sternseite. Er beginnt auf ★, egal wo die nächste Klasse ihn starten
 // lässt, und geht nicht über ★★★: Sein viertes Niveau wäre Stoff aus der übernächsten Klasse.
-function baueTypSeite(schule, offen, { typ, warum }, zufall) {
+function baueTypSeite(schule, offen, { typ, warum, grundlage }, zufall) {
   const k = klasseDesTyps(typ) ?? klasseVon(schule), hoeher = k.klasse > klasseVon(schule).klasse;
   if (hoeher) schule.niveau[typ] = Math.min(NIVEAUS.at(-1), schule.niveau[typ] ?? NIVEAUS[0]);
   // Eine Grundlage aus der Klasse davor (bruecke) beginnt auf ★★.
@@ -309,7 +357,8 @@ function baueTypSeite(schule, offen, { typ, warum }, zufall) {
   let nr = seitenNummer(schule, typ, hoeher);
   while (offen.some((o) => o.nr === nr)) nr += 1;
   const niveau = schule.niveau[typ] ?? k.TYPEN[typ].start;
-  const seite = { ...k.baueSeite(typ, niveau, zufall, nr), klasse: klasseVon(schule).klasse, warum, ...(hoeher ? { stern: true } : {}) };
+  // grundlage: der Typ auf „jetzt“, für den diese Seite eine Grundlage ist (planeSeiten); an der Tafel „Grundlage“.
+  const seite = { ...k.baueSeite(typ, niveau, zufall, nr), klasse: klasseVon(schule).klasse, warum, ...(hoeher ? { stern: true } : {}), ...(grundlage ? { grundlage } : {}) };
   // Ein Thema, das das Kind noch nie hatte, beginnt mit einem gelösten Beispiel „So geht das“ (A52): eine Aufgabe
   // desselben Typs und Niveaus mit eigenen Zahlen, die das Heft mit Hilfe 2 und Lösung vorrechnet (js/schule/schule.js).
   if (warum === 'neu' && typStand(schule, typ).seiten === 0) seite.beispiel = k.baueSeite(typ, niveau, zufall, nr).aufgaben[0];

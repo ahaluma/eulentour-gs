@@ -4,6 +4,10 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Eltern sagen, welche Themen dran sind
+
+- Im Eltern-Blick hat jedes Kind einen neuen Reiter „Themen“: Je Thema lässt sich „jetzt“, „normal“ oder „warten“ wählen. „Jetzt“ (höchstens drei) kommt als Nächstes; fehlt eine Grundlage, kommt zuerst sie, an der Tafel mit „Grundlage“. „Warten“ kommt noch nicht, Themen, die darauf aufbauen, warten mit. Frau Eule wählt weiter aus, was wackelt, kommt trotzdem zuerst.
+
 ### Ein neues Thema beginnt mit einem Beispiel
 
 - Die erste Seite eines Themas, das das Kind noch nie hatte, zeigt vor Aufgabe 1 „So geht das“: eine gelöste Aufgabe mit dem Weg und der Lösung, wie sie sonst in der Korrektur stehen. „Jetzt ich“ führt zur ersten Aufgabe; über „?“ kommt das Kind jederzeit zurück. In Klasse 1 liest Frau Eule das Beispiel vor.
@@ -16,7 +20,7 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ### Rechenwege anderer Länder sind freiwillig
 
-- Die Seiten mit Rechenwegen aus Japan, China, Frankreich, Russland und anderen Ländern kommen nur noch, wenn Eltern sie im Profil einschalten („Rechenwege anderer Länder“), und je Thema erst, wenn das Kind den Weg von hier sicher kann (★★★). Für alle Kinder, auch die schon angelegten, sind sie zunächst aus.
+- Die Seiten mit Rechenwegen aus Japan, China, Frankreich, Russland und anderen Ländern kommen nur noch, wenn Eltern sie im Eltern-Blick einschalten („Rechenwege anderer Länder“, im Reiter „Themen“), und je Thema erst, wenn das Kind den Weg von hier sicher kann (★★★). Für alle Kinder, auch die schon angelegten, sind sie zunächst aus.
 - Sie zählen nie zur Gesamtnote. Im Notenheft stehen sie nur, wenn sie dran sind oder schon geübt wurden.
 
 ### Ein Bericht zeigt, wie Frau Eule lernende Kinder begleitet

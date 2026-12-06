@@ -3,7 +3,7 @@
 // ein lernendes Kind wird mit jeder Seite besser (scripts/sim.mjs, dieselbe Simulation wie npm run bericht).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { neueSchule, fuelleSeiten, legeWeg, verbucheSeite, sternStand, sternTypen, haengendeTypen, planeStern, planeNaechste, gesamtNote, FOLGE_MAX, LIEGT_MAX, EINSTIEG } from '../js/schule/noten.js';
+import { neueSchule, fuelleSeiten, legeWeg, verbucheSeite, sternStand, sternTypen, haengendeTypen, planeStern, planeNaechste, gesamtNote, setzeThema, planbareTypen, FOLGE_MAX, LIEGT_MAX, EINSTIEG } from '../js/schule/noten.js';
 import { klasseVon, KLASSEN_DA, naechsteKlasse, klasseDesTyps, aktiveTypen, ALLE_TYPEN } from '../js/schule/klassen.js';
 import { simuliere, simuliereKind, zufallMit, schlechtJeWoche } from '../scripts/sim.mjs';
 
@@ -217,4 +217,43 @@ test('Ein neues Thema kommt gleich danach noch einmal, wenn die erste Seite nich
       assert.ok(EINSTIEG === 2 && planeNaechste(s, []).warum === 'neu');
     }
   }
+});
+
+test('Ein Thema auf „warten“ kommt nie neu; eines, das schon wackelt, wird weiter geübt', () => {
+  for (const klasse of KLASSEN_DA) {
+    const { TYP_IDS, TYPEN } = klasseVon({ klasse });
+    // Ein Thema mitten im Buch, auf dem etwas aufbaut, wenn es eins gibt.
+    const t = TYP_IDS.find((x, i) => i > 2 && TYP_IDS.some((y) => (TYPEN[y].braucht ?? []).includes(x))) ?? TYP_IDS[3];
+    const r = simuliereKind('normal', klasse, { themen: { [t]: 'warten' } });
+    assert.ok(!r.log.some((l) => l.typ === t), `Klasse ${klasse}: ${t} kam trotz „warten“`);
+    // Was darauf aufbaut, wartet mit.
+    for (const y of TYP_IDS.filter((x) => (TYPEN[x].braucht ?? []).includes(t))) assert.ok(!r.log.some((l) => l.typ === y), `Klasse ${klasse}: ${y} baut auf ${t} auf`);
+  }
+  const s = neueSchule('Mia', { klasse: 2, angelegt: '2026-12-01' });
+  for (let i = 0; i < 2; i += 1) verbucheSeite(s, { typ: 'zahlen100', nr: 6, niveau: 1, punkte: 4, max: 10 }, '2026-12-02');
+  assert.ok(setzeThema(s, 'zahlen100', 'warten'));
+  assert.ok(planbareTypen(s).includes('zahlen100'), 'wackelt, also weiter üben');
+  for (let i = 0; i < 5; i += 1) verbucheSeite(s, { typ: 'zahlen100', nr: 6, niveau: 1, punkte: 10, max: 10 }, '2026-12-03');
+  assert.ok(!planbareTypen(s).includes('zahlen100'), 'sitzt, also warten');
+});
+
+test('Ein Thema auf „jetzt“ kommt in den nächsten zwei normalen Seiten; fehlt eine Grundlage, kommt zuerst sie', () => {
+  const s = neueSchule('Mia', { klasse: 2, angelegt: '2026-12-01' });
+  for (let i = 0; i < 3; i += 1) for (const typ of ['zahlen100', 'plus100']) verbucheSeite(s, { typ, nr: 6, niveau: 1, punkte: 10, max: 10 }, '2026-12-02');
+  // Das Einmaleins braucht Verdoppeln, das noch nie dran war: erst Verdoppeln, als Grundlage.
+  assert.ok(setzeThema(s, 'einmaleins2', 'jetzt'));
+  const zwei = () => { const l = []; for (let i = 0; i < 2; i += 1) { const p = planeNaechste(s, []); l.push(p); verbucheSeite(s, { typ: p.typ, nr: 1, niveau: 1, punkte: 10, max: 10 }, '2026-12-04'); } return l; };
+  const vorher = zwei();
+  const g = vorher.find((p) => p.typ === 'verdoppeln');
+  assert.ok(g, JSON.stringify(vorher));
+  assert.equal(g.grundlage, 'einmaleins2');
+  verbucheSeite(s, { typ: 'verdoppeln', nr: 24, niveau: 1, punkte: 10, max: 10 }, '2026-12-04');
+  assert.ok(zwei().some((p) => p.typ === 'einmaleins2'));
+  // Höchstens drei auf „jetzt“.
+  assert.ok(setzeThema(s, 'verdoppeln', 'jetzt'));
+  assert.ok(setzeThema(s, 'ergaenzen100', 'jetzt'));
+  assert.equal(setzeThema(s, 'plus100', 'jetzt'), false);
+  assert.ok(setzeThema(s, 'verdoppeln', 'normal'));
+  assert.ok(setzeThema(s, 'plus100', 'jetzt'));
+  assert.equal(setzeThema(s, 'stellen', 'jetzt'), false, 'kein Typ dieser Klasse');
 });

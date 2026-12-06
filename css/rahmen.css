@@ -353,3 +353,11 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 .tafel .schulbild svg{display:block;height:min(18vh,120px);margin:0 auto 6px}
 .wahl.tiere.schulbilder{grid-template-columns:repeat(9,1fr)}
 .wahl.tiere.schulbilder svg{height:min(14vh,80px)}
+/* Reiter „Themen“: je Thema drei Knöpfe jetzt, normal, warten. */
+#eltern table.themen td{vertical-align:top}
+#eltern table.themen .wirkt{display:block;color:#6b5a45;font-size:12px;line-height:1.3;margin-top:2px}
+#eltern .dreier{display:inline-flex;border:2px solid var(--kartenrand);border-radius:10px;overflow:hidden}
+#eltern .dreier button{appearance:none;border:0;background:#fff;min-height:44px;padding:0 8px;font:700 13px Nunito,system-ui,sans-serif;color:#6b5a45;cursor:pointer}
+#eltern .dreier button+button{border-left:1px solid var(--kartenrand)}
+#eltern .dreier button[aria-pressed=true]{background:var(--gold);color:var(--tinte)}
+#eltern .dreier button[data-wert=warten][aria-pressed=true]{background:#d9d2c5}

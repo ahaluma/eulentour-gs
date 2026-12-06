@@ -1,7 +1,7 @@
 // Was der Reiter „Profil“ im Eltern-Blick über die Einstellungen sagt (js/elternprofil.js, docs/eltern.md#was-das-profil-bewirkt).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { WIRKUNG_ALTER, wirkungKlasse, wirkungStart, wirkungSchulzeit, wirkungWege, wirkungAnzeige, auswahlHtml, alterKlassenText } from '../js/elternprofil.js';
+import { WIRKUNG_ALTER, wirkungKlasse, wirkungStart, wirkungSchulzeit, wirkungWege, wirkungAnzeige, auswahlHtml, themenHtml, alterKlassenText } from '../js/elternprofil.js';
 import { klasseZumAlter } from '../js/schule/klassen.js';
 import { HAENGT_AB, LIEGT_MAX } from '../js/schule/noten.js';
 
@@ -48,4 +48,28 @@ test('Was das Kind sieht: der Satz nennt die Stufen und die Regel nach der Klass
   assert.match(wirkungAnzeige(1), /hier also Stufen/);
   assert.match(wirkungAnzeige(3), /hier also Noten/);
   assert.match(wirkungAnzeige(3, 'stufen'), /Sie haben das so gewählt/);
+});
+
+test('Der Reiter „Themen“ zeigt jedes Thema mit drei Knöpfen und sagt, was gerade gilt', async () => {
+  const { neueSchule, setzeThema, verbucheSeite } = await import('../js/schule/noten.js');
+  const s = neueSchule('Mia', { klasse: 2, angelegt: '2026-12-01' });
+  let html = themenHtml(s);
+  assert.equal((html.match(/data-wert="jetzt"/g) ?? []).length, 14);
+  assert.doesNotMatch(html, /data-thema="zehnerWeg"/);
+  setzeThema(s, 'einmaleins2', 'jetzt');
+  setzeThema(s, 'zahlen100', 'warten');
+  html = themenHtml(s);
+  assert.match(html, /data-thema="einmaleins2" data-wert="jetzt" aria-pressed="true"/);
+  assert.match(html, /Zuerst die Grundlage: „Verdoppeln und Halbieren“/);
+  assert.match(html, /Wartet mit: „Plus und Minus bis 100“/);
+  // Klasse 3 hat Rechenwege: als eigene Gruppe mit Schalter, die Themen erst, wenn er an ist.
+  const k3 = neueSchule('Ben', { klasse: 3, angelegt: '2026-12-01' });
+  assert.match(themenHtml(k3), /id="wege">Einschalten/);
+  assert.doesNotMatch(themenHtml(k3), /data-thema="minusErgaenzen"/);
+  k3.wege = true;
+  assert.match(themenHtml(k3), /data-thema="minusErgaenzen"/);
+  verbucheSeite(k3, { typ: 'stellen', nr: 1, niveau: 1, punkte: 2, max: 10 }, '2026-12-02');
+  setzeThema(k3, 'stellen', 'warten');
+  assert.match(themenHtml(k3), /Wackelt noch/);
+  assert.match(auswahlHtml(2), /Reiter „Themen“/);
 });
