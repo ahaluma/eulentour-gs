@@ -107,11 +107,22 @@ test('Noten je Typ und gesamt, Niveau steigt und sinkt', () => {
   assert.equal(s.niveau.strahl, 2);
   verbucheSeite(s, { typ: 'strahl', nr: 22, niveau: 2, punkte: 10, max: 10 }, '2026-12-04');
   assert.equal(s.niveau.strahl, 3);
+  // Ein Ausrutscher wirft nicht zurück, der zweite schwache Versuch auf demselben Niveau schon.
+  verbucheSeite(s, { typ: 'strahl', nr: 24, niveau: 3, punkte: 5, max: 10 }, '2026-12-04');
+  assert.equal(s.niveau.strahl, 3);
   verbucheSeite(s, { typ: 'strahl', nr: 24, niveau: 3, punkte: 5, max: 10 }, '2026-12-04');
   assert.equal(s.niveau.strahl, 2);
-  assert.equal(typStand(s, 'strahl').note, 2.5); // 1 und 4
+  assert.equal(typStand(s, 'strahl').note, 3); // 1, 4 und 4
+  // Unter 40 % geht es sofort ein Niveau zurück.
+  s.niveau.alle = 3;
+  verbucheSeite(s, { typ: 'alle', nr: 76, niveau: 3, punkte: 3, max: 10 }, '2026-12-04');
+  assert.equal(s.niveau.alle, 2);
+  // Drei Seiten mit 80 bis 89 % auf demselben Niveau: Es geht hinauf, auch ohne eine Seite ab 90 %.
+  for (const p of [8, 8.5]) { verbucheSeite(s, { typ: 'raetsel', nr: 70, niveau: 2, punkte: p, max: 10 }, '2026-12-04'); assert.equal(s.niveau.raetsel, 2); }
+  verbucheSeite(s, { typ: 'raetsel', nr: 70, niveau: 2, punkte: 8.5, max: 10 }, '2026-12-04');
+  assert.equal(s.niveau.raetsel, 3);
   verbucheSeite(s, { typ: 'kopf', nr: 30, niveau: 2, punkte: 8, max: 10 }, '2026-12-04');
-  assert.equal(gesamtNote(s), 2.3); // (2,5 + 2) / 2
+  assert.equal(gesamtNote(s), 3); // (3 + 5 + 2 + 2) / 4
 });
 
 test('Die Lehrerin wählt zwei verschiedene Seiten, zuerst die schwächste', () => {

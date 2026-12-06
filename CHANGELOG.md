@@ -8,6 +8,11 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 - Nach dem Memory steht, wie viele Tipps es waren und wie viele davon mehr als nötig (nötig sind zwei je Paar, also 16), dazu der beste Wert bisher. Die Zahl wird mit jedem Spiel gespeichert und steht im Notenheft hinter den letzten Zeiten.
 
+### Frau Eule hilft bei hängenden Themen und stuft gerechter ein
+
+- Hakt ein Thema schon auf einem Stern, übt das Kind abwechselnd die Grundlage dazu aus der Klasse davor, etwa „Plus und Minus bis 100“ für Kopfrechnen. An der Tafel steht dann „Grundlage“.
+- Das Niveau richtet sich nach mehreren Seiten: Hinauf geht es auch nach drei Seiten hintereinander mit mindestens 80 %, hinab erst nach zwei schwachen Seiten (unter 40 % sofort) oder nach vier Seiten unter 80 %. Vorher entschied eine einzige Seite, und ein Kind mit sicheren 80 bis 89 % stieg nie auf.
+
 ### Frau Eule verteilt die Seiten gerechter
 
 - Wiederholungen kommen gleichmäßig über alle Themen. Vorher kamen an Tagen mit vielen Seiten die Themen vorn im Buch fast doppelt so oft.

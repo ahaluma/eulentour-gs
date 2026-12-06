@@ -13,8 +13,13 @@ export const HEFTE_MAX = 1000;
 
 // Die letzten so vielen Seiten eines Typs ergeben seine Note.
 export const NOTE_AUS = 5;
-// Wann das Niveau steigt oder sinkt (Anteil der Punkte einer Seite).
-export const HOCH = 0.9, RUNTER = 0.6;
+// Wann das Niveau steigt oder sinkt (Anteil der Punkte einer Seite). Es steigt nach einer Seite ab HOCH oder nach
+// STABIL_SEITEN Seiten hintereinander auf diesem Niveau, jede ab STABIL (Note 2): So kommt auch ein Kind weiter, das
+// sicher 80 bis 89 % schafft. Es sinkt nach zwei Seiten hintereinander unter RUNTER, nach einer unter SEHR_RUNTER
+// sofort und nach DAUER_SEITEN Seiten hintereinander unter STABIL (Note 3 und schlechter auf Dauer): Ein einzelner
+// Ausrutscher wirft niemanden zurück, wer überfordert ist, bekommt gleich Hilfe, und wer ein Niveau zu früh erreicht
+// hat, geht zurück, statt dort festzuhängen.
+export const HOCH = 0.9, RUNTER = 0.6, STABIL = 0.8, STABIL_SEITEN = 3, SEHR_RUNTER = 0.4, DAUER_SEITEN = 4;
 
 // Der Notenschlüssel: ab 95 % eine 1, ab 80 % eine 2, ab 65 % eine 3, ab 50 % eine 4, ab 25 % eine 5.
 export const SCHLUESSEL = [[0.95, 1], [0.8, 2], [0.65, 3], [0.5, 4], [0.25, 5]];
@@ -147,6 +152,26 @@ export function haengendeTypen(schule) {
 // ein schwaches Thema nicht alle anderen.
 export const FOLGE_MAX = 2;
 
+// Die Brücke: Hängt ein Typ und steht schon auf ★, hilft leichter nicht mehr. Dann kommt jedes zweite Mal statt seiner
+// ein Vorläufer aus der Klasse davor (TYPEN[t].aus), der am längsten nicht geübte, als Grundlage (warum 'grundlage').
+// Er beginnt auf ★★ und passt sich nach den Noten an. Liefert { typ, warum } oder null. Rein.
+const vorlaeufer = (schule, t) => (ALLE_TYPEN[t]?.aus ?? []).filter((v) => (klasseDesTyps(v)?.klasse ?? 99) < schule.klasse);
+// Typen mit Brücke: hängend, auf ★ und mit Vorläufern. Liefert { vorläufer: hängender Typ }.
+function brueckenKette(schule) {
+  const k = {};
+  for (const { typ } of haengendeTypen(schule)) if ((schule.niveau[typ] ?? NIVEAUS[0]) <= NIVEAUS[0]) for (const v of vorlaeufer(schule, typ)) k[v] = typ;
+  return k;
+}
+export function bruecke(schule, plan, belegt = new Set()) {
+  const t = plan.typ, vor = vorlaeufer(schule, t).filter((v) => !belegt.has(v));
+  if (!vor.length || (schule.niveau[t] ?? NIVEAUS[0]) > NIVEAUS[0] || !haengendeTypen(schule).some((h) => h.typ === t)) return null;
+  // Abwechseln: War von Typ und Vorläufern zuletzt der Typ selbst dran, kommt jetzt ein Vorläufer.
+  const zuletzt = schule.seiten.findLast((x) => klasseVonSeite(x) === schule.klasse && (x.typ === t || vor.includes(x.typ)));
+  if (zuletzt && zuletzt.typ !== t) return null;
+  const v = vor.map((typ, i) => ({ t: typ, i, ...typStand(schule, typ) })).sort(nachReihe)[0];
+  return { typ: v.t, warum: 'grundlage' };
+}
+
 // Die normale Seite, die Frau Eule zu den offenen dazulegt: aus planeSeiten der beste Typ, der noch nicht offen liegt,
 // keine Sternseite ist und nicht schon zu oft hintereinander kam. Üben oder Wiederholen und Neues wechseln sich ab: War
 // die letzte normale Seite nicht neu, kommt Neues zuerst, wenn es welches gibt. Sonst bekäme ein Kind mit freiem
@@ -154,9 +179,12 @@ export const FOLGE_MAX = 2;
 // längsten nicht geübte Typ, der erlaubt ist. Liefert { typ, warum }. Rein.
 export function planeNaechste(schule, offen = []) {
   const { TYPEN, TYP_IDS } = klasseVon(schule);
-  const belegt = new Set(offen.map((s) => s.typ));
+  // Ein Typ mit Brücke und seine Vorläufer zählen wie ein Typ: höchstens einer davon liegt offen, und eine Seite
+  // der Grundlage zählt im Verlauf für ihn.
+  const kette = brueckenKette(schule), als = (t) => kette[t] ?? t;
+  const belegt = new Set(offen.flatMap((s) => [s.typ, als(s.typ)]));
   // Die bisherigen normalen Seiten dieser Klasse, älteste zuerst.
-  const verlauf = schule.seiten.filter((s) => klasseVonSeite(s) === schule.klasse && TYPEN[s.typ] && !istStern(s.niveau)).map((s) => s.typ);
+  const verlauf = schule.seiten.filter((s) => klasseVonSeite(s) === schule.klasse && (TYPEN[s.typ] || kette[s.typ]) && !istStern(s.niveau)).map((s) => als(s.typ));
   const letzter = verlauf.at(-1);
   const folge = haengendeTypen(schule).some((h) => h.typ === letzter) ? 1 : FOLGE_MAX;
   const zuOft = letzter && verlauf.length >= folge && verlauf.slice(-folge).every((t) => t === letzter) ? letzter : null;
@@ -165,7 +193,7 @@ export function planeNaechste(schule, offen = []) {
   const plan = planeSeiten(schule).filter((p) => passt(p.typ));
   const warNeu = letzter != null && verlauf.filter((t) => t === letzter).length === 1;
   const geplant = (!warNeu && plan.find((p) => p.warum === 'neu')) || plan[0];
-  if (geplant) return geplant;
+  if (geplant) return bruecke(schule, geplant, belegt) ?? geplant;
   const stand = TYP_IDS.map((t, i) => ({ t, i, ...typStand(schule, t) }));
   const sitzt = (t) => { const x = typStand(schule, t); return x.seiten > 0 && x.note < WACKELT; };
   const moeglich = (ok) => stand.filter((s) => ok(s.t) && (s.seiten > 0 || (TYPEN[s.t].braucht ?? []).every(sitzt)));
@@ -248,8 +276,10 @@ function baueFehlerseite(schule, offen) {
 // wird mit deren Bauer gebaut und ist eine Sternseite. Er beginnt auf ★, egal wo die nächste Klasse ihn starten
 // lässt, und geht nicht über ★★★: Sein viertes Niveau wäre Stoff aus der übernächsten Klasse.
 function baueTypSeite(schule, offen, { typ, warum }, zufall) {
-  const k = klasseDesTyps(typ) ?? klasseVon(schule), hoeher = k !== klasseVon(schule);
+  const k = klasseDesTyps(typ) ?? klasseVon(schule), hoeher = k.klasse > klasseVon(schule).klasse;
   if (hoeher) schule.niveau[typ] = Math.min(NIVEAUS.at(-1), schule.niveau[typ] ?? NIVEAUS[0]);
+  // Eine Grundlage aus der Klasse davor (bruecke) beginnt auf ★★.
+  if (k.klasse < klasseVon(schule).klasse) schule.niveau[typ] ??= 2;
   let nr = seitenNummer(schule, typ, hoeher);
   while (offen.some((o) => o.nr === nr)) nr += 1;
   return { ...k.baueSeite(typ, schule.niveau[typ] ?? k.TYPEN[typ].start, zufall, nr), klasse: klasseVon(schule).klasse, warum, ...(hoeher ? { stern: true } : {}) };
@@ -356,8 +386,14 @@ export function verbucheSeite(schule, { typ, nr, niveau, punkte, max, erste }, d
   const darfVorgriff = alt < 3 || (typStand(schule, typ).note ?? 6) <= 2;
   // Ein Typ einer höheren Klasse (Sternseite) bleibt bis ★★★, sein Niveau 4 käme aus der übernächsten Klasse.
   const oben = (klasseDesTyps(typ)?.klasse ?? schule.klasse) > schule.klasse ? NIVEAUS.at(-1) : maxNiveauVon(typ);
-  if (anteil >= HOCH && darfVorgriff) schule.niveau[typ] = Math.min(oben, alt + 1);
-  else if (anteil < RUNTER) schule.niveau[typ] = Math.max(NIVEAUS[0], alt - 1);
+  // Die letzten Seiten dieses Typs, solange sie auf dem jetzigen Niveau waren, neueste zuletzt.
+  const alle = schule.seiten.filter((x) => x.typ === typ), hier = [];
+  for (let i = alle.length - 1; i >= 0 && alle[i].niveau === alt; i -= 1) hier.unshift(alle[i].punkte / alle[i].max);
+  const folge = (k, ok) => hier.length >= k && hier.slice(-k).every(ok);
+  const stabil = folge(STABIL_SEITEN, (x) => x >= STABIL);
+  const schwach = anteil < SEHR_RUNTER || folge(2, (x) => x < RUNTER) || folge(DAUER_SEITEN, (x) => x < STABIL);
+  if ((anteil >= HOCH || stabil) && darfVorgriff) schule.niveau[typ] = Math.min(oben, alt + 1);
+  else if (schwach) schule.niveau[typ] = Math.max(NIVEAUS[0], alt - 1);
   return n;
 }
 

@@ -207,7 +207,7 @@ export class Schule {
   // Die Lehrerin geht zur Tafel, schreibt die offenen Seiten an (mit „neu“, „üben“, „★ Klasse 4“ oder „noch
   // einmal“), sagt sie und setzt sich an den Computer. satz: was sie dazu sagt, wenn es nicht der Anfang der Stunde ist.
   async tafel(seiten, satz = null) {
-    const wort = { neu: '  neu', ueben: '  üben', fehler: '  noch einmal' }, k = klasseVon(this.schule).stern, zusatz = (x) => (x.stern || x.niveau >= 4 ? `  ★ Klasse ${k}` : wort[x.warum] ?? '');
+    const wort = { neu: '  neu', ueben: '  üben', fehler: '  noch einmal', grundlage: '  Grundlage' }, k = klasseVon(this.schule).stern, zusatz = (x) => (x.stern || x.niveau >= 4 ? `  ★ Klasse ${k}` : wort[x.warum] ?? '');
     const l = this.$('#lehrerin'), t = this.$('#tafeltext');
     const geh = ([x, y, s]) => { l.style.transform = `translate(${x}px,${y}px) scale(${s})`; };
     geh(LEHRERIN_TAFEL);
