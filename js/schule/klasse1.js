@@ -3,7 +3,7 @@
 // Rechengeschichten. Kinder in Klasse 1 lesen noch nicht sicher: Frau Eule liest jede Aufgabe vor
 // (js/schule/vorlesen.js), die Sätze sind kurz, viele Aufgaben haben ein Bild (Zwanzigerfeld), eine Seite hat
 // höchstens vier Aufgaben. Dieselbe Form wie js/schule/aufgaben.js. Rein: der Zufall kommt von außen.
-import { ganz, aus, mische, zahl, waehle } from './bausteine.js';
+import { ganz, aus, mische, zahl, waehle, ohneDoppelte } from './bausteine.js';
 import { VERGLEICH } from './einfach.js';
 
 export const maxNiveau = () => 3;
@@ -241,5 +241,5 @@ const BAUER = { zaehlen20, vergleichen1, zerlegen, plus10, plus20, strahl20, for
 export function baueSeite(typ, niveau, zufall, nr = TYPEN[typ].buch) {
   if (!BAUER[typ]) throw new Error(`Unbekannter Aufgabentyp: ${typ}`);
   const n = Math.max(1, Math.min(niveau, 3));
-  return { typ, niveau: n, nr, aufgaben: BAUER[typ](zufall, n).slice(0, 4) };
+  return { typ, niveau: n, nr, aufgaben: ohneDoppelte(() => BAUER[typ](zufall, n).slice(0, 4)) };
 }

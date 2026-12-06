@@ -31,6 +31,22 @@ test('Unbrauchbare Einträge fallen weg, höchstens sechs Kinder', () => {
   assert.equal(kinderAus({ profile: viele }).length, KINDER_MAX);
 });
 
+test('Eine Sicherung mit unbekanntem Bild, Alter oder unbekannter Klasse lädt, die unbekannten Werte fallen weg', () => {
+  const kaputt = heft('Ben', { figur: 'gibtsnicht', alter: '<b>8</b>', klasse: '<i>3</i>' });
+  const datei = sicherungText({ version: 1, profile: [{ schule: kaputt }, { schule: heft('Lea', { figur: 'constructor', klasse: 4, alter: 9 }) }], elternSchule: heft('Papa', { figur: 'toString', klasse: 7 }) });
+  const daten = leseSicherung(datei);
+  const [ben, lea] = daten.profile.map((k) => k.schule);
+  assert.equal(ben.figur, undefined, 'ein Bild, das es nicht gibt, fällt weg; das Kind wählt beim Start ein neues');
+  assert.equal(ben.alter, undefined);
+  assert.equal(ben.klasse, 3);
+  assert.equal(lea.figur, undefined, 'Namen aus dem Prototyp sind keine Bilder');
+  assert.equal(lea.klasse, 4);
+  assert.equal(lea.alter, 9);
+  assert.equal(daten.elternSchule.figur, undefined);
+  assert.equal(daten.elternSchule.klasse, 3);
+  assert.equal(pruefeKind({ schule: heft('Mo', { figur: 'fuchs', klasse: 2 }) }).schule.figur, 'fuchs', 'bekannte Werte bleiben');
+});
+
 test('Beim ersten Start übernimmt die Schule ihren Teil aus der alten Eulentour, der alte Stand bleibt unberührt', () => {
   const lager = lagerMit();
   const alt = {

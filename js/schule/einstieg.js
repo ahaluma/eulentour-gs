@@ -10,12 +10,13 @@ import { heftSeitenHtml } from './notenheft.js';
 import { proTag, restHeute, SCHULZEIT, tagVon } from './zeit.js';
 import { besetze, TIERE, SMILEYS, WAHL } from '../basis/besetzung.js';
 import { FIG } from '../basis/figuren.js';
+import { SCHULALTER } from '../kinder.js';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const heute = (d = new Date()) => d.toISOString().slice(0, 10);
 
-// Für wen die Schule gedacht ist: Kinder der Grundschule, 6 bis 10 Jahre. Das Alter schlägt die Klasse vor.
-export const SCHULALTER = [6, 7, 8, 9, 10];
+// Für wen die Schule gedacht ist: Kinder der Grundschule, 6 bis 10 Jahre (js/kinder.js). Das Alter schlägt die Klasse vor.
+export { SCHULALTER };
 // Die Klassen der Schule (docs/schule.md#klassen). Klassen, die es noch nicht gibt, stehen grau mit „bald“ da.
 export { KLASSEN, klasseZumAlter };
 const fehlen = KLASSEN.filter((k) => !klasseDa(k));

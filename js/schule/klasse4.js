@@ -3,7 +3,7 @@
 // Brüche im Alltag, Umfang und Maßstab, Körper, Sachaufgaben mit zwei Schritten, Daten und Chancen, funktionale
 // Zusammenhänge. Dieselbe Form wie js/schule/aufgaben.js. Jeder Typ nennt in aus seine Vorläufer in Klasse 3: Sitzen
 // sie dort auf ★★★, kommt er als Sternseite (js/schule/noten.js, sternTypen). Rein: der Zufall kommt von außen.
-import { ganz, aus, mische, zahl, waehle } from './bausteine.js';
+import { ganz, aus, mische, zahl, waehle, ohneDoppelte } from './bausteine.js';
 export { malSchritte, teilSchritte } from './bausteine.js';
 import { zahlwortGross } from './vorgriff.js';
 import { VERGLEICH } from './einfach.js';
@@ -397,5 +397,5 @@ const BAUER = { millionen, runden4, kopf4, addSub4, malSchrift, teilSchrift, kom
 export function baueSeite(typ, niveau, zufall, nr = TYPEN[typ].buch) {
   if (!BAUER[typ]) throw new Error(`Unbekannter Aufgabentyp: ${typ}`);
   const n = Math.max(1, Math.min(niveau, 3));
-  return { typ, niveau: n, nr, aufgaben: BAUER[typ](zufall, n).slice(0, 5) };
+  return { typ, niveau: n, nr, aufgaben: ohneDoppelte(() => BAUER[typ](zufall, n).slice(0, 5)) };
 }

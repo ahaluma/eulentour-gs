@@ -66,6 +66,8 @@ Die Kopien gehören jetzt der Schule und dürfen sich unabhängig ändern. Manch
 
 Laden verzeiht: Was `lade` nicht versteht, gilt als „kein Stand“. Ohne Speicher (privater Modus) läuft die Schule weiter und merkt sich nichts. Ist der Speicher voll, kürzt `speichere` zuerst die ältesten Seiten zum Nachschauen (`kuerzeHefte`).
 
+Profilbild, Alter und Klasse eines Notenhefts kommen aus dem Speicher oder einer Sicherungsdatei und landen in Bildern und Texten der Seite. `bereinige` (`js/kinder.js`) lässt beim Laden nur bekannte Werte stehen: Ein unbekanntes Bild und ein Alter außerhalb von 6 bis 10 fallen weg, eine unbekannte Klasse wird Klasse 3. So bricht eine veränderte Datei die Startseite nicht.
+
 ### Übernahme aus der alten Eulentour
 
 Bis Dezember 2026 lagen Vorschule und Schule in einer Seite unter `ahaluma.github.io/eulentour/` und teilten sich `eulentour-v3`. Der Browser trennt den `localStorage` nach Domain, nicht nach Pfad: `/eulentour/`, `/eulentour-vs/` und `/eulentour-gs/` sehen denselben Speicher. Gibt es `eulentour-gs` noch nicht, liest `lade` einmal `eulentour-v3`, nimmt jedes Schulkind mit seinem Notenheft (ohne seinen Lernstand bei der Eule, der zur Vorschule gehört) und das Notenheft der Eltern, und speichert das gleich unter `eulentour-gs`. Das Geschlecht der Eltern stand früher beim Spielstand der Eulenwelt und zieht ins Notenheft der Eltern mit. `eulentour-v3` bleibt dabei unverändert, damit die Vorschule ihren Teil holen kann. „Konto löschen“ nimmt danach auch den Teil der Schule aus `eulentour-v3` und lässt `eulentour-gs` leer stehen, damit die Übernahme nicht noch einmal läuft.

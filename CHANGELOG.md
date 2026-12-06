@@ -8,6 +8,12 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 - Das Logo zeigt jetzt Frau Eule im Klassenzimmer: Sie steht vor der Tafel und schreibt mit Kreide 1+2=3. Es gilt für das Symbol im Browser, auf dem Startbildschirm und beim Teilen der Seite.
 
+### Kleine Korrekturen
+
+- Auf einer Übungsseite steht keine Aufgabe mehr zweimal (vorher etwa bei vollen Stunden in Klasse 1 oder kleinen Flächen in Klasse 3).
+- Eine Sicherungsdatei mit unbekanntem Profilbild, Alter oder unbekannter Klasse lädt jetzt sauber; die unbekannten Werte fallen weg, statt die Startseite anzuhalten.
+- Die Beschreibung für Suchmaschinen und die Dokumentation nennen Klasse 1 bis 4.
+
 ### Klasse 1 und Vorlesen
 
 - Klasse 1 ist da, mit 11 Themen bis 20: Zählen, Vergleichen, Zerlegen, Plus und Minus bis 10 und bis 20, Zahlenstrahl, Formen, Muster, Geld, volle Stunden und Rechengeschichten. Viele Aufgaben zeigen ein Zwanzigerfeld mit Plättchen.
