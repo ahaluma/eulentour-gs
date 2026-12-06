@@ -33,6 +33,18 @@ const KLASSE_DES_TYPS = Object.fromEntries(Object.values(DA).flatMap((d) => d.TY
 export const klasseDesTyps = (typ) => KLASSE_DES_TYPS[typ] ?? null;
 export const maxNiveauVon = (typ) => klasseDesTyps(typ)?.maxNiveau(typ) ?? 3;
 
+// Rechenwege anderer Länder (TYPEN[t].wege, js/schule/lehrwege.js) sind freiwillig: Sie kommen nur, wenn Eltern sie
+// im Profil einschalten (schule.wege), und erst, wenn der Weg, den das Kind hier lernt (TYPEN[t].nach), auf ★★★
+// steht. Wer einen schon geübt hat, behält ihn, solange der Schalter an ist. Sonst käme ein zweiter Weg, bevor der
+// erste sitzt, und verwirrt eher, als dass er hilft.
+export const istWeg = (typ) => Boolean(ALLE_TYPEN[typ]?.wege);
+export const wegFrei = (schule, typ) => schule?.wege === true && ((schule.niveau?.[ALLE_TYPEN[typ].nach] ?? 0) >= 3 || Boolean(schule.seiten?.some((s) => s.typ === typ)));
+// Die Typen, aus denen Frau Eule wählt: die der Klasse ohne die Rechenwege, die (noch) nicht dran sind. klasse:
+// eine andere Klasse als die des Kindes, etwa die nächste für den Sternplatz. Rein.
+export const aktiveTypen = (schule, klasse = schule?.klasse) => (DA[klasse] ?? klasseVon(schule)).TYP_IDS.filter((t) => !istWeg(t) || wegFrei(schule, t));
+// Die Typen der Klasse, die in die Gesamtnote zählen: alle außer den Rechenwegen anderer Länder.
+export const notenTypen = (schule) => klasseVon(schule).TYP_IDS.filter((t) => !istWeg(t));
+
 // Der Name über einer Seite. Die Fehlerseite (js/schule/noten.js, FEHLERSEITE) hat keinen Typ aus TYPEN.
 export const seitenName = (typ) => ALLE_TYPEN[typ]?.name ?? (typ === 'fehler' ? 'Aufgaben von neulich' : typ);
 

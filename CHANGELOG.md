@@ -4,6 +4,11 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Rechenwege anderer Länder sind freiwillig
+
+- Die Seiten mit Rechenwegen aus Japan, China, Frankreich, Russland und anderen Ländern kommen nur noch, wenn Eltern sie im Profil einschalten („Rechenwege anderer Länder“), und je Thema erst, wenn das Kind den Weg von hier sicher kann (★★★). Für alle Kinder, auch die schon angelegten, sind sie zunächst aus.
+- Sie zählen nie zur Gesamtnote. Im Notenheft stehen sie nur, wenn sie dran sind oder schon geübt wurden.
+
 ### Ein Bericht zeigt, wie Frau Eule lernende Kinder begleitet
 
 - Für Mitarbeitende: `npm run bericht` lässt fünf feste Kinder (stark, normal, schwach, eines mit einem schweren Thema, eines, das immer die erste Seite nimmt) 100 Tage je Klasse üben. Sie werden mit jeder Seite besser, mehr nach Seiten mit Fehlern. Der Bericht zeigt je Thema, wie oft und ab wann es kommt, wo es endet und wie viele Seiten mit 5 oder 6 es gab. Zwei neue Tests: Ein normales Kind bringt in 100 Tagen jedes Thema mindestens auf ★★, ein schwaches bekommt in keiner Woche mehr als ein Drittel Seiten mit 5 oder 6.

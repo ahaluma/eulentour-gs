@@ -5,6 +5,9 @@
 // Länder sie sagen, schriftlich dividieren im Winkel (Russland, Frankreich, Iran) oder unter dem Haken (USA,
 // England, China, Japan), der Rest anders geschrieben, schriftlich multiplizieren untereinander mit den Einern
 // zuerst. Jede Frage hat mehrere gleichwertige Formulierungen; der Zufall wählt eine (sag). Rein.
+// Jeder Typ hier trägt wege: true und in nach den Weg, den das Kind bei uns lernt. Er ist freiwillig: Er kommt nur,
+// wenn Eltern ihn einschalten und der eigene Weg auf ★★★ steht, und zählt nie zur Gesamtnote (aktiveTypen in
+// js/schule/klassen.js).
 import { ganz, aus, mische, zahl, waehle, teilSchritte } from './bausteine.js';
 
 const sag = (zufall, liste, w = {}) => aus(zufall, liste)(w);
@@ -15,7 +18,7 @@ const stundeWort = (h) => STUNDE[((h - 1) % 12) + 1];
 // ---------- Klasse 1: Minus über die 10 vom Zehner aus (Japan 減加法, China 破十法)
 
 export const TYPEN_WEGE1 = {
-  zehnerWeg: { name: 'Minus über die 10: der Zehner-Weg', buch: 56, start: 1, braucht: ['plus20'] },
+  zehnerWeg: { name: 'Minus über die 10: der Zehner-Weg', buch: 56, start: 1, braucht: ['plus20'], wege: true, nach: 'plus20' },
 };
 
 // 13 − 8: 13 = 10 + 3, 10 − 8 = 2, 2 + 3 = 5. Bei uns meist: 13 − 3 = 10, 10 − 5 = 5.
@@ -64,8 +67,8 @@ export const BAUER_WEGE1 = { zehnerWeg };
 // ---------- Klasse 3: schriftlich subtrahieren durch Ergänzen oder Erweitern; die Uhrzeit, wie andere Länder sie sagen
 
 export const TYPEN_WEGE3 = {
-  minusErgaenzen: { name: 'Schriftlich subtrahieren: Ergänzen und Erweitern', buch: 172, start: 1, braucht: ['abziehen'] },
-  uhrWorte: { name: 'Uhrzeit: wie andere Länder sie sagen', buch: 178, start: 1, braucht: ['zeit'] },
+  minusErgaenzen: { name: 'Schriftlich subtrahieren: Ergänzen und Erweitern', buch: 172, start: 1, braucht: ['abziehen'], wege: true, nach: 'abziehen' },
+  uhrWorte: { name: 'Uhrzeit: wie andere Länder sie sagen', buch: 178, start: 1, braucht: ['zeit'], wege: true, nach: 'zeit' },
 };
 
 // Die Spalten beim Erweitern, von den Einern an: unten (mit dem Übertrag), oben (mit 10 erweitert) und die Ziffer.
@@ -150,8 +153,8 @@ export const BAUER_WEGE3 = { minusErgaenzen, uhrWorte };
 // schriftlich multiplizieren untereinander
 
 export const TYPEN_WEGE4 = {
-  teilenWege: { name: 'Schriftlich dividieren: Winkel und Haken', buch: 104, start: 1, braucht: ['teilSchrift'], aus: ['halbschriftlich'] },
-  malWege: { name: 'Schriftlich multiplizieren: untereinander', buch: 110, start: 1, braucht: ['malSchrift'], aus: ['halbschriftlich'] },
+  teilenWege: { name: 'Schriftlich dividieren: Winkel und Haken', buch: 104, start: 1, braucht: ['teilSchrift'], aus: ['halbschriftlich'], wege: true, nach: 'teilSchrift' },
+  malWege: { name: 'Schriftlich multiplizieren: untereinander', buch: 110, start: 1, braucht: ['malSchrift'], aus: ['halbschriftlich'], wege: true, nach: 'malSchrift' },
 };
 
 const FORMEN = {

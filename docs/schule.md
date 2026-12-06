@@ -271,6 +271,8 @@ Bilder: Pizza und Rechteck auf Zentimeterpapier (`pizza`, `rechteck` in `js/schu
 
 Die Typen stehen hinten im Buch ihrer Klasse und brauchen den Weg von bei uns als Grundlage (`braucht`). Die Klasse-4-Typen nennen `halbschriftlich` als Vorläufer und kommen so auch als Sternseiten.
 
+**Freiwillig:** Jeder dieser Typen trägt `wege: true` und in `nach` den Weg von bei uns. Frau Eule wählt nur aus `aktiveTypen` (`js/schule/klassen.js`): Dort fehlen sie, solange Eltern sie im Profil nicht einschalten (`schule.wege`, fehlt das Feld, sind sie aus), und eingeschaltet je Typ, bis sein Weg von bei uns auf ★★★ steht. Ein schon geübter Typ bleibt, solange der Schalter an ist. Das gilt für die normale Seite, den Sternplatz (auch die Typen der nächsten Klasse), hängende Themen und die Gesamtnote; zur Gesamtnote zählen sie auch eingeschaltet nie (`notenTypen`). Im Notenheft stehen sie nur, wenn sie dran sind oder schon geübt wurden, mit dem Zusatz „andere Länder, ohne Gesamtnote“. Eine Seite, die beim Ausschalten schon an der Tafel liegt, bleibt, bis sie fertig ist oder nach sechs anderen getauscht wird.
+
 ## Code
 
 | Datei | Inhalt |

@@ -3,8 +3,8 @@
 // ein lernendes Kind wird mit jeder Seite besser (scripts/sim.mjs, dieselbe Simulation wie npm run bericht).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { neueSchule, fuelleSeiten, legeWeg, verbucheSeite, sternStand, sternTypen, haengendeTypen, planeStern, FOLGE_MAX, LIEGT_MAX } from '../js/schule/noten.js';
-import { klasseVon, KLASSEN_DA, naechsteKlasse, klasseDesTyps } from '../js/schule/klassen.js';
+import { neueSchule, fuelleSeiten, legeWeg, verbucheSeite, sternStand, sternTypen, haengendeTypen, planeStern, gesamtNote, FOLGE_MAX, LIEGT_MAX } from '../js/schule/noten.js';
+import { klasseVon, KLASSEN_DA, naechsteKlasse, klasseDesTyps, aktiveTypen, ALLE_TYPEN } from '../js/schule/klassen.js';
 import { simuliere, simuliereKind, zufallMit, schlechtJeWoche } from '../scripts/sim.mjs';
 
 test('Ein starkes Kind in Klasse 1 und 2 bekommt alle Themen seiner Klasse, auch wenn der Sternplatz offen ist', () => {
@@ -62,7 +62,7 @@ test('Wiederholungen verteilen sich gleichmäßig, auch wenn an einem Tag viele 
   // Themen eingeführt sind. Klasse 3 nicht: Dort wandern Typen auf Niveau 4 auf den Sternplatz.
   for (const klasse of [1, 2, 4]) {
     const r = simuliere({ klasse, koennen: 1 }), spaeter = r.eigene.slice(r.eigene.length / 2);
-    const n = klasseVon(r.s).TYP_IDS.map((t) => spaeter.filter((x) => x === t).length);
+    const n = aktiveTypen(r.s).map((t) => spaeter.filter((x) => x === t).length);
     assert.ok(Math.max(...n) - Math.min(...n) <= 2, `Klasse ${klasse}: ${n.join(', ')}`);
   }
 });
@@ -115,9 +115,9 @@ test('Hängt ein Thema auf ★, kommt abwechselnd seine Grundlage aus der Klasse
 
 test('Wer sicher 80 bis 89 % schafft, steigt auf; wer ein Niveau zu früh erreicht, geht zurück, statt festzuhängen', () => {
   // Das Kind schafft auf ★ 85 %, auf ★★ 80 %, auf ★★★ 75 % (je Stern 5 % weniger).
-  // Klasse 4 hat mit den Rechenwegen anderer Länder 18 Typen; 50 Tage zu je 6 Seiten reichen dann für alle.
+  // Mit den Rechenwegen anderer Länder hat Klasse 4 18 Typen; 50 Tage zu je 6 Seiten reichen dann für alle.
   for (const klasse of [2, 4]) {
-    const r = simuliere({ klasse, koennen: 0.85, tage: 50 }), { TYP_IDS } = klasseVon(r.s);
+    const r = simuliere({ klasse, koennen: 0.85, tage: 50, wege: true }), TYP_IDS = aktiveTypen(r.s);
     assert.ok(TYP_IDS.every((t) => r.s.niveau[t] >= 2), `Klasse ${klasse}: ${JSON.stringify(r.s.niveau)}`);
     assert.deepEqual(haengendeTypen(r.s), [], `Klasse ${klasse}`);
   }
@@ -125,7 +125,7 @@ test('Wer sicher 80 bis 89 % schafft, steigt auf; wer ein Niveau zu früh erreic
 
 test('Ein lernendes normales Kind erreicht in 100 Tagen jedes Thema seiner Klasse mindestens auf ★★', () => {
   for (const klasse of KLASSEN_DA) {
-    const r = simuliereKind('normal', klasse), { TYP_IDS } = klasseVon(r.s);
+    const r = simuliereKind('normal', klasse), TYP_IDS = aktiveTypen(r.s);
     const unten = TYP_IDS.filter((t) => (r.s.niveau[t] ?? 0) < 2 || !r.log.some((l) => l.typ === t));
     assert.deepEqual(unten, [], `Klasse ${klasse}`);
   }
@@ -136,4 +136,46 @@ test('Ein lernendes schwaches Kind bekommt in keiner Woche mehr als ein Drittel 
     const wochen = schlechtJeWoche(simuliereKind('schwach', klasse));
     wochen.forEach((x, w) => assert.ok(x <= 1 / 3 + 1e-9, `Klasse ${klasse}, Woche ${w + 1}: ${Math.round(x * 100)} %`));
   }
+});
+
+test('Rechenwege anderer Länder kommen nur, wenn Eltern sie einschalten, und erst, wenn der eigene Weg auf ★★★ steht', () => {
+  for (const klasse of KLASSEN_DA) {
+    const ohne = simuliereKind('stark', klasse);
+    assert.deepEqual(ohne.log.filter((l) => ALLE_TYPEN[l.typ]?.wege).map((l) => l.typ), [], `Klasse ${klasse}: ohne Schalter`);
+    const mit = simuliereKind('stark', klasse, { wege: true });
+    for (const t of new Set(mit.log.filter((l) => ALLE_TYPEN[l.typ]?.wege).map((l) => l.typ))) {
+      const i = mit.log.findIndex((l) => l.typ === t), nach = ALLE_TYPEN[t].nach;
+      const vorher = mit.log.slice(0, i).findLast((l) => l.typ === nach);
+      assert.ok(vorher && vorher.niveauDanach >= 3, `Klasse ${klasse}: ${t} kam vor ★★★ in ${nach}`);
+    }
+  }
+  // Ein Kind in Klasse 3 mit Schalter bekommt sie auch wirklich.
+  const mit = simuliereKind('normal', 3, { wege: true });
+  assert.ok(mit.log.some((l) => l.typ === 'minusErgaenzen') && mit.log.some((l) => l.typ === 'uhrWorte'));
+});
+
+test('Rechenwege anderer Länder zählen nie zur Gesamtnote', () => {
+  const s = { ...neueSchule('Mia', { klasse: 3, angelegt: '2026-12-01' }), wege: true };
+  verbucheSeite(s, { typ: 'abziehen', nr: 1, niveau: 3, punkte: 10, max: 10 }, '2026-12-02');
+  const vorher = gesamtNote(s);
+  verbucheSeite(s, { typ: 'minusErgaenzen', nr: 1, niveau: 1, punkte: 2, max: 10 }, '2026-12-02');
+  assert.equal(gesamtNote(s), vorher);
+  assert.equal(vorher, 1);
+});
+
+test('aktiveTypen lässt Rechenwege weg, bis sie eingeschaltet und frei sind', () => {
+  const s = neueSchule('Mia', { klasse: 3, angelegt: '2026-12-01' });
+  assert.ok(!aktiveTypen(s).includes('minusErgaenzen'));
+  s.wege = true;
+  assert.ok(!aktiveTypen(s).includes('minusErgaenzen'), 'schriftlich subtrahieren noch nicht auf ★★★');
+  s.niveau.abziehen = 3;
+  assert.ok(aktiveTypen(s).includes('minusErgaenzen'));
+  // Schon geübt bleibt er, solange der Schalter an ist, auch wenn der eigene Weg wieder sinkt.
+  verbucheSeite(s, { typ: 'minusErgaenzen', nr: 1, niveau: 1, punkte: 10, max: 10 }, '2026-12-02');
+  s.niveau.abziehen = 2;
+  assert.ok(aktiveTypen(s).includes('minusErgaenzen'));
+  s.wege = false;
+  assert.ok(!aktiveTypen(s).includes('minusErgaenzen'));
+  // Auf dem Sternplatz von Klasse 3 kommen die Rechenwege aus Klasse 4 ebenso nur mit Schalter.
+  assert.ok(!sternTypen(s).naechste.includes('teilenWege'));
 });
