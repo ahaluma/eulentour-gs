@@ -280,3 +280,25 @@ test('Die neuen Rechenarten aus dem Bildungsplan erkennen ihre typischen Fehler'
   const pruefen = { text: 'Stimmt das?', antwort: 'falsch', art: 'wahl', hilfe: { art: 'rechnungPruefen', x: 17146, y: 17923, op: '+', gezeigt: 24069 } };
   assert.equal(hilfeNach(pruefen, 3).text, '17146 + 17923 = 35069, da stand 24069, also falsch');
 });
+
+test('Jede Aufgabe taugt als Beispiel „So geht das“: Hilfe 2 und eine Lösung mit dem Ergebnis', async () => {
+  const { KLASSEN_DA, klasseVon } = await import('../js/schule/klassen.js');
+  const { beispielWeg, beispielHtml } = await import('../js/schule/heftansicht.js');
+  let a = 1 >>> 0;
+  const zufall = () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
+  const ohne = (x) => String(x).replace(/[\s.]/g, '');
+  for (const k of KLASSEN_DA) {
+    const d = klasseVon({ klasse: k });
+    for (const t of d.TYP_IDS) for (let niveau = 1; niveau <= d.maxNiveau(t); niveau += 1) for (let i = 0; i < 3; i += 1) {
+      const auf = d.baueSeite(t, niveau, zufall).aufgaben[0];
+      for (const teil of auf.teile) {
+        const b = beispielWeg(teil), ergebnis = Array.isArray(teil.antwort) ? teil.antwort.at(-1) : teil.antwort;
+        assert.ok(b.weg, `Klasse ${k}, ${t} ★${niveau}: keine Hilfe 2 für „${teil.text}“`);
+        assert.ok(ohne(b.loesung).includes(ohne(ergebnis)), `Klasse ${k}, ${t} ★${niveau}: Lösung „${b.loesung}“ ohne ${ergebnis}`);
+      }
+      const html = beispielHtml(auf);
+      assert.match(html, /So geht das/);
+      assert.doesNotMatch(html, /class="feld"/);
+    }
+  }
+});

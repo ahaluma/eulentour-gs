@@ -2,10 +2,10 @@
 // Note, Bleistift-Frage, „Ruhe bitte“, Pause mit Memory oder Doppelt auf Zeit und das Notenheft. Alles, was
 // gerechnet oder gemerkt wird, steht in den reinen Modulen daneben; hier ist nur das Bild und die Bedienung.
 import { seitenName, klasseVon } from './klassen.js';
-import { vorleseText } from './vorlesen.js';
+import { vorleseText, sprechbar } from './vorlesen.js';
 import { hilfeNach, pruefe, werteVersuche, wegNachRichtig } from './hilfen.js';
 import { notenheftHtml } from './notenheft.js';
-import { esc, aufgabenBild, hilfeHtml, hilfeKnoepfeHtml, teileAnLuecke, zahlwortHtml } from './heftansicht.js';
+import { esc, aufgabenBild, hilfeHtml, hilfeKnoepfeHtml, teileAnLuecke, zahlwortHtml, beispielHtml, beispielWeg } from './heftansicht.js';
 
 export { notenheftHtml };
 import { OFFENE_SEITEN, angefangen as istAngefangen, fuelleSeiten, legeWeg, verbucheSeite, verbucheHeft, verbucheSpiel, typStand, gesamtNote, alsText, sekunden, anzeigeVon, bewertung } from './noten.js';
@@ -594,7 +594,12 @@ export class Schule {
     // Vorlesen (js/schule/vorlesen.js): In Klasse 1 liest Frau Eule jede Aufgabe von selbst vor, in Klasse 2 auf
     // Knopfdruck (klassen.js).
     const vorlesen = klasseVon(this.schule).vorlesen ?? null;
-    const liesVor = (a) => { this.schweige(); this.sprich(LEHRERIN.name, vorleseText(seite.aufgaben[a])); };
+    // Das Beispiel (a = -1) liest sie mit dem Weg vor: Aufgabe, dann die Lösung jedes Teils.
+    const liesVor = (a) => {
+      this.schweige();
+      const b = seite.beispiel;
+      this.sprich(LEHRERIN.name, a < 0 ? `So geht das. ${vorleseText(b)} ${b.teile.map((t) => sprechbar(beispielWeg(t).loesung)).join(' ')}` : vorleseText(seite.aufgaben[a]));
+    };
     let abgaben = seite.abgaben ?? 0; // wie oft schon abgegeben, höchstens VERSUCHE
     const teilHtml = (a, i, t) => {
       const id = `f-${a}-${i}`;
@@ -616,7 +621,8 @@ export class Schule {
       return `<div class="teil satz${wort ? ' wort' : ''}"><span>${wort ? zahlwortHtml(t.text) : esc(t.text)}</span>${feld}</div>`;
     };
     heft.innerHTML = `<div class="blatt"><header><span class="seitenzahl">Seite ${seite.nr}</span><span>${esc(seitenName(seite.typ))}</span><span class="sterne" title="Niveau">${sterne(seite.niveau)}</span><button type="button" id="zurKlasse" class="zurklasse">Klassenzimmer</button></header>
-      <nav class="aufgnav" aria-label="Aufgaben">${seite.aufgaben.map((_, a) => `<button type="button" data-zu="${a}">${a + 1}</button>`).join('')}</nav>
+      <nav class="aufgnav" aria-label="Aufgaben">${seite.beispiel ? '<button type="button" data-zu="-1" class="bsp" aria-label="So geht das">?</button>' : ''}${seite.aufgaben.map((_, a) => `<button type="button" data-zu="${a}">${a + 1}</button>`).join('')}</nav>
+      ${seite.beispiel ? `<section class="aufgabe beispielseite" data-a="-1" hidden><div class="nr">?</div><div class="inhalt">${vorlesen ? '<button type="button" class="vorlesen" data-vorlesen="-1" aria-label="Vorlesen">🔊</button>' : ''}${beispielHtml(seite.beispiel)}<button type="button" class="abgeben" id="jetztIch">Jetzt ich</button></div></section>` : ''}
       ${seite.aufgaben.map((auf, a) => `<section class="aufgabe" data-a="${a}" hidden><div class="nr">${a + 1}</div><div class="inhalt"><p class="titel">${vorlesen ? `<button type="button" class="vorlesen" data-vorlesen="${a}" aria-label="Vorlesen">🔊</button> ` : ''}${esc(auf.titel)}</p>${aufgabenBild(auf.bild)}
         <div class="teile${auf.teile.length > 2 && !auf.untereinander && auf.teile.every((t) => t.text.length < 22 && t.art !== 'wahl') ? ' spalten' : ''}">${auf.teile.map((t, i) => teilHtml(a, i, t)).join('')}</div><div class="hilfen" data-hilfen="${a}"></div></div>
         <div class="punkte" data-punkte="${a}"></div></section>`).join('')}
@@ -638,7 +644,8 @@ export class Schule {
       aktiv = offenIn(a)[0] ?? -1;
       this.alleNeu = '';
       heft.scrollTop = 0;
-      if (vorlesen === 'immer' && offenIn(a).length) liesVor(a);
+      if (a < 0) seite.beispielGesehen = true;
+      if (vorlesen === 'immer' && (a < 0 || offenIn(a).length)) liesVor(a);
     };
     const naechstes = () => {
       const l = offenIn(aufg);
@@ -669,6 +676,7 @@ export class Schule {
       ok.classList.toggle('dazu', ok.textContent === 'Dazu');
       for (const b of heft.querySelectorAll('[data-zu]')) {
         const a = Number(b.dataset.zu);
+        if (a < 0) { b.className = `bsp${a === aufg ? ' jetzt' : ''}`; continue; }
         b.className = `${a === aufg ? 'jetzt ' : ''}${offenIn(a).length ? '' : stand[a].every((st) => st.erledigt) ? 'erledigt' : 'beantwortet'}`; // grün erst nach der Korrektur
       }
       const weiter = heft.querySelector('#naechste');
@@ -862,6 +870,8 @@ export class Schule {
       for (const b of heft.querySelectorAll('[data-vorlesen]')) b.onclick = () => liesVor(Number(b.dataset.vorlesen));
       for (const b of heft.querySelectorAll('[data-zu]')) b.onclick = () => { zeigeAufgabe(Number(b.dataset.zu)); zeichne(); };
       heft.querySelector('#naechste').onclick = () => { zurNaechsten(); zeichne(); };
+      const jetztIch = heft.querySelector('#jetztIch');
+      if (jetztIch) jetztIch.onclick = () => { zeigeAufgabe(0); zeichne(); };
       heft.querySelector('#abgabe').onclick = gibAb;
       // Ins Klassenzimmer: Die Seite bleibt offen, wie sie ist, mit allen Antworten. Unter dem eigenen Platz lassen
       // sich dann alle offenen Seiten wählen.
@@ -874,7 +884,8 @@ export class Schule {
       this.zeigeTasten(taste);
       stelleWiederHer();
       const angefangen = seite.aufgaben.map((_, x) => x).find((x) => offenIn(x).length || stand[x].some((st) => !st.erledigt));
-      zeigeAufgabe(angefangen ?? 0);
+      // Eine neue Seite, die noch niemand angefangen hat, beginnt mit dem Beispiel „So geht das“.
+      zeigeAufgabe(seite.beispiel && !seite.beispielGesehen && !istAngefangen(seite) ? -1 : angefangen ?? 0);
       this.pruefeTeil = (a, i, eingabe) => { const k = felder.findIndex((f) => f.a === a && f.i === i); zeigeAufgabe(a); aktiv = k; eingaben[a][i] = eingabe; taste('ok'); }; // für Tests
       zeichne();
       vielleichtFertig();

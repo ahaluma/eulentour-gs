@@ -45,6 +45,27 @@ export function hilfeKnoepfeHtml(teil, mehrere) {
   return `<p>${kopf}<span class="marke">Richtig.</span> <button type="button" class="hknopf" data-stufe="1">Hilfe 1</button> <button type="button" class="hknopf" data-stufe="2">Hilfe 2</button></p><div class="weg"></div>`;
 }
 
+// Das gelöste Beispiel vor Aufgabe 1 einer neuen Seite („So geht das“, seite.beispiel aus js/schule/noten.js): die
+// Aufgabe mit ihren Zahlen, jede Antwort schon eingetragen, darunter Hilfe 2 und die Lösung aus denselben Vorlagen
+// wie in der Korrektur (HILFEN in js/schule/hilfen.js), mit Bild, wo es eins gibt. Kein Antwortfeld, keine Punkte.
+const antwortText = (t) => (Array.isArray(t.antwort) ? t.antwort.join(', ') : String(t.antwort)) + (t.einheit ? ` ${t.einheit}` : '');
+export function beispielWeg(t) {
+  const h2 = hilfeNach(t, 2), loesung = hilfeNach(t, 3);
+  // Ohne eigene Hilfe für die Rechenart sagt Hilfe 2 nur „Lies die Aufgabe nochmal genau.“; dann reicht die Lösung.
+  const weg = t.hilfe && h2?.text && !/^Lies die Aufgabe/.test(h2.text) ? h2.text : null;
+  return { weg, loesung: loesung?.text ?? `Lösung: ${antwortText(t)}`, bild: loesung?.bild ?? h2?.bild ?? null };
+}
+export function beispielHtml(auf) {
+  const teile = auf.teile.map((t) => {
+    const l = teileAnLuecke(t.text), a = `<b class="antwort gut">${esc(antwortText(t))}</b>`;
+    const zeile = l ? `${esc(l[0])}${a}${esc(l[1])}` : `${esc(t.text)} ${a}`;
+    const { weg, loesung, bild } = beispielWeg(t);
+    return `<div class="nteil"><p class="frage">${zeile}</p>${weg ? `<div class="hilfe stufe2"><p><span class="marke">So rechnest du:</span> ${esc(weg)}</p></div>` : ''}
+      <div class="hilfe stufe3"><p><span class="marke">Lösung</span> ${esc(loesung)}</p>${hilfeBild(bild, 3)}</div></div>`;
+  }).join('');
+  return `<div class="beispiel"><p class="kopf">So geht das</p><p class="titel">${esc(auf.titel)}</p>${aufgabenBild(auf.bild)}${teile}</div>`;
+}
+
 const datum = (d) => `${d.split('-').reverse().slice(0, 2).join('.')}.`;
 const zahlText = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
 
