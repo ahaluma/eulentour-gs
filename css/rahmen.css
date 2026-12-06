@@ -168,13 +168,22 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 #eltern .selbst p{margin:0 0 4px}
 #eltern .selbst .klein{margin:4px 0 0}
 #eltern .titel{font-weight:700;margin:10px 0 2px}
-/* Seite eines Kindes: Kopf mit Figur, drei Reiter. */
+/* Seite eines Kindes: Kopf mit Figur, fünf Reiter. */
 #eltern .kindkopf{display:flex;align-items:center;gap:10px;margin:8px 0 0}
 #eltern .kindkopf h3{margin:0}
 #eltern .reiter{display:flex;gap:4px;margin:12px 0 0;border-bottom:2px solid var(--kartenrand)}
-#eltern .reiter button{appearance:none;flex:1;min-height:44px;border:2px solid transparent;border-bottom:none;border-radius:10px 10px 0 0;background:none;font:700 16px Fredoka,ui-rounded,system-ui,sans-serif;color:#6b5a45;cursor:pointer;margin-bottom:-2px}
+#eltern .reiter button{appearance:none;flex:1 1 auto;min-width:0;padding:0 4px;min-height:44px;border:2px solid transparent;border-bottom:none;border-radius:10px 10px 0 0;background:none;font:700 16px Fredoka,ui-rounded,system-ui,sans-serif;color:#6b5a45;cursor:pointer;margin-bottom:-2px}
 #eltern .reiter button[aria-selected=true]{background:#fff;border-color:var(--kartenrand);color:var(--tinte);border-bottom:2px solid #fff}
 #eltern .teil{padding-top:6px}
+/* Reiter „Tipps“ (js/elternrat.js): je Lage ein Aufklapper, darin drei kurze Listen mit Knöpfen zum passenden Reiter. */
+#eltern .lagen{border-top:1px solid #eee;margin-top:8px}
+#eltern details.lage{border-bottom:1px solid #eee}
+#eltern details.lage summary{cursor:pointer;font-weight:700;padding:10px 2px;min-height:24px}
+#eltern details.lage .innen{padding:0 2px 10px;font-size:14px}
+#eltern details.lage .titel{margin:8px 0 2px;font-size:13px;color:#6b5a45}
+#eltern details.lage ul{padding-left:18px;margin:2px 0}
+#eltern details.lage li{margin:0 0 6px;line-height:1.4}
+#eltern [data-gehe]{display:inline-block;margin:2px 0 0;min-height:0;padding:2px 10px;font-size:13px}
 #eltern .teil>.alltag{margin:8px 0 0;padding:8px 12px;background:#fbf6ec;border-left:4px solid var(--gold);border-radius:8px}
 #eltern .teil>.alltag p{margin:2px 0}
 #eltern .teil>.alltag .titel{margin:0}

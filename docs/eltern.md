@@ -1,6 +1,6 @@
 # Eltern
 
-Was Eltern sehen und einstellen können. Abgeleitet aus `js/rahmen.js`, `js/startseite.js`, `js/eltern.js`, `js/elterndaten.js`, `js/elternsperre.js`, `js/kinder.js` und `js/speicher.js`.
+Was Eltern sehen und einstellen können. Abgeleitet aus `js/rahmen.js`, `js/startseite.js`, `js/eltern.js`, `js/elternprofil.js`, `js/elternrat.js`, `js/elterndaten.js`, `js/elternsperre.js`, `js/kinder.js` und `js/speicher.js`.
 
 ## Grundsätze
 
@@ -52,11 +52,12 @@ Auf einem Gerät können bis zu sechs Schulkinder üben (`KINDER_MAX` in `js/kin
 
 ### Die Seite eines Kindes
 
-Oben Profilbild, Name, Alter und Klasse, darunter vier Reiter. Der gewählte Reiter bleibt, solange es um dasselbe Kind geht.
+Oben Profilbild, Name, Alter und Klasse, darunter fünf Reiter. Der gewählte Reiter bleibt, solange es um dasselbe Kind geht.
 
 - **Notenheft**: Gesamtnote, Note (sieht das Kind Stufen, steht die Stufe neben der Ziffer), Niveau und Seiten je Aufgabentyp, der Weg in die nächste Klasse (sitzen alle Sternthemen und gibt es die Klasse, darüber „In Klasse … wechseln“), darüber ein Hinweis, wenn ein Thema hakt (sechs Seiten hintereinander mit 3 oder schlechter, [Schule](schule.md#was-die-lehrerin-auswählt)), die Rekorde der Pause und die korrigierten Seiten zum Aufklappen ([Schule](schule.md#notenheft-und-eltern-blick)).
 - **Profil**: Name, Alter, Klasse, Start, Profilbild, Schulzeit, „Was das Kind sieht“ (Stufen oder Noten, Umschalten direkt in der Zeile), Geschlecht und Stunden, unter jedem Wert ein Satz, was er bewirkt ([Was das Profil bewirkt](#was-das-profil-bewirkt)), darunter zum Aufklappen „So wählt Frau Eule die Seiten aus“. Mit „Profil bearbeiten“ (dieselben Felder wie beim Anlegen außer dem Start; gespeichert wird erst mit „Speichern“).
 - **Themen**: je Thema der Klasse „jetzt“, „normal“ oder „warten“, darunter die Rechenwege anderer Länder mit ihrem Schalter ([Themen](#themen)).
+- **Tipps**: was Eltern in typischen Lagen einstellen können, etwa wenn das Kind sagt, die Aufgaben seien zu schwer ([Tipps](#tipps)).
 - **Daten**: Sicherung und, solange das Kind nicht gerade übt, „Notenheft zurücksetzen“ und „Kind entfernen“.
 
 ### Was das Profil bewirkt
@@ -87,6 +88,22 @@ Der Reiter „Themen“ (`themenHtml` in `js/elternprofil.js`, gespeichert in `s
 | warten | Kommt nicht, weder neu noch zur Wiederholung. Ist es schon geübt und wackelt, wird es weiter geübt (die Zeile sagt „Wackelt noch“). Themen, die darauf aufbauen, warten mit, solange es nicht sitzt; die Zeile nennt sie. |
 
 Was wackelt, kommt weiter zuerst, und ein Thema kommt erst, wenn seine Grundlagen sitzen. Darunter stehen die Rechenwege anderer Länder mit ihrem Schalter (vorher im Profil) und, wenn er an ist, mit denselben Knöpfen.
+
+### Tipps
+
+Der Reiter „Tipps“ (`ratHtml` in `js/elternrat.js`) hilft beim Einstellen. Er geht von dem aus, was Eltern hören, und sagt je Lage in drei kurzen Listen: was Frau Eule schon von selbst tut, was Sie ändern können, und was sich heute nicht einstellen lässt. Hinter jedem Vorschlag steht ein Knopf zum Reiter, in dem man es einstellt, oder zu „Profil bearbeiten“. Die erste Lage ist offen.
+
+| Lage | Vorschläge |
+| --- | --- |
+| „Die Aufgaben sind zu schwer.“ | Im Notenheft nachsehen, was wackelt (die Zeile nennt bis zu drei Themen); neue Themen auf „warten“; die Grundlage auf „jetzt“; eine Klasse zurück (nicht in Klasse 1); Stufen statt Ziffern (nur, wenn das Kind Ziffern sieht); Rechenwege anderer Länder aus (nur, wenn an); gemeinsam eine korrigierte Seite ansehen. Fehlt: das Niveau eines Themas von Hand senken; den Start nachträglich auf „Leicht“ stellen. |
+| „Das ist zu leicht.“ | Neue Themen auf „jetzt“; eine Klasse vor (nicht in Klasse 4); Rechenwege anderer Länder ein (nur, wenn die Klasse welche hat). Fehlt: Niveau von Hand erhöhen, Start nachträglich „Stark“. |
+| Ein Thema klappt nicht | Was „hakt“ heißt und welches Thema gerade hakt; korrigierte Seite gemeinsam ansehen; das Thema auf „jetzt“, damit die Grundlage zuerst kommt; „warten“ hilft bei einem wackelnden Thema nicht. |
+| In der Schule ist etwas anderes dran | Was dort dran ist, auf „jetzt“, was noch nicht, auf „warten“; bei einer ganzen Klasse die Klasse umstellen. |
+| Das Kind ist wegen der Noten traurig | Stufen statt Ziffern; kürzere Schulzeit. |
+| Zu lange oder zu kurz | Schulzeit pro Tag. Fehlt: Länge von Arbeit und Pause, Zahl der Aufgaben je Seite. |
+| Das Kind liest noch langsam | Was die Klasse vorliest; Ton an, Beispiel „So geht das“. Fehlt ab Klasse 3: ein Vorleseknopf. |
+
+Darunter „Welcher Regler worauf wirkt“: Klasse, Themen „jetzt“ und „warten“, Rechenwege anderer Länder, Schulzeit, Was das Kind sieht, Start und Notenheft zurücksetzen, je mit einem Satz, ob er Stoff, Reihenfolge, Menge oder nur die Anzeige ändert. Was Frau Eule ohne Regler selbst regelt (Niveau, Auswahl, Sternseiten, Hilfen, Notenschlüssel), steht in einem Satz darunter. Die Zahlen kommen aus `js/schule/noten.js` und `js/schule/zeit.js`; `test/elternrat.test.mjs` prüft einige Sätze und dass jeder Knopf ein Ziel hat.
 
 ## Selbst üben
 

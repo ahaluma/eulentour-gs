@@ -1,6 +1,6 @@
 // Der Eltern-Blick (docs/eltern.md): eine Seitenleiste. Oben je Schulkind eine Karte mit Klasse und Gesamtnote,
 // darunter „Schulkind hinzufügen“ und „Selbst üben“, ganz unten ruhig „Hilfe & Infos“ zum Aufklappen. Ein Tipp auf
-// eine Karte öffnet die Seite des Kindes mit vier Reitern: Notenheft, Profil, Themen und Daten.
+// eine Karte öffnet die Seite des Kindes mit fünf Reitern: Notenheft, Profil, Themen, Tipps und Daten.
 import { TIERE } from './basis/besetzung.js';
 import { gross } from './basis/sprache.js';
 import { notenheftHtml } from './schule/notenheft.js';
@@ -11,6 +11,7 @@ import { SCHULZEIT, proTag, schulzeitText } from './schule/zeit.js';
 import { nameVon, alterVon, geschlechtVon, figurVon, KINDER_MAX } from './kinder.js';
 import { GESCHLECHT, NAME_LAENGE, sauberName, tierwahl, wahlKnoepfe, verdrahteWahl, bildVon, esc, zeigeAuswahl, zeigeAnlegen } from './startseite.js';
 import { sicherungHtml, kontoHtml, kindDatenHtml, verdrahteDaten } from './elterndaten.js';
+import { ratHtml } from './elternrat.js';
 import { WIRKUNG, WIRKUNG_ALTER, wirkungKlasse, wirkungStart, wirkungSchulzeit, wirkungAnzeige, auswahlHtml, themenHtml } from './elternprofil.js';
 
 export const zeichen = (pfade, breite = 2.4) => `<svg viewBox="0 0 24 24" fill="none" stroke="#5a3a22" stroke-width="${breite}" stroke-linecap="round" stroke-linejoin="round">${pfade}</svg>`;
@@ -63,7 +64,7 @@ const haengtHtml = (s) => haengendeTypen(s).map(({ typ, seiten }) => `<div class
 
 const NEU_KLEIN = KLASSEN_DA.length === KLASSEN.length ? 'Klasse 1 bis 4' : `Klasse ${KLASSEN_DA.join(', ')} (${KLASSEN.filter((k) => !KLASSEN_DA.includes(k)).join(', ')} bald)`;
 
-export const REITER = { notenheft: 'Notenheft', profil: 'Profil', themen: 'Themen', daten: 'Daten' };
+export const REITER = { notenheft: 'Notenheft', profil: 'Profil', themen: 'Themen', tipps: 'Tipps', daten: 'Daten' };
 
 const unterzeile = (k) => `${alterVon(k) ? `${alterVon(k)} Jahre, ` : ''}Klasse ${k.schule.klasse}`;
 
@@ -97,6 +98,7 @@ export function zeigeEltern(r, kind, bearbeiten = false, reiter = null) {
     profil: `<table class="profiltabelle">${profil}</table><button class="klein" id="bearbeiten">Profil bearbeiten</button>
       <details class="auswahl"><summary>So wählt Frau Eule die Seiten aus</summary><div class="innen">${auswahlHtml(s.klasse)}</div></details>`,
     themen: themenHtml(s),
+    tipps: ratHtml(s),
     daten: `<p class="titel">Sicherung</p>${sicherungHtml(true, r.laeuft)}${kindDatenHtml(kind, r.laeuft && kind === r.profil)}`,
   };
   const jetzt = r.elternReiter;
@@ -104,11 +106,18 @@ export function zeigeEltern(r, kind, bearbeiten = false, reiter = null) {
       <div class="reiter" role="tablist">${Object.entries(REITER).map(([id, titel]) => `<button role="tab" data-reiter="${id}" aria-selected="${id === jetzt}">${titel}</button>`).join('')}</div>
       ${Object.entries(teile).map(([id, html]) => `<section class="teil" data-teil="${id}" role="tabpanel"${id === jetzt ? '' : ' hidden'}>${html}</section>`).join('')}`;
   schliesse(r, e);
-  for (const k of e.querySelectorAll('[data-reiter]')) {
-    k.onclick = () => {
-      r.elternReiter = k.dataset.reiter;
-      for (const x of e.querySelectorAll('[data-reiter]')) x.setAttribute('aria-selected', String(x === k));
-      for (const t of e.querySelectorAll('[data-teil]')) t.hidden = t.dataset.teil !== k.dataset.reiter;
+  const zeigeReiter = (id) => {
+    r.elternReiter = id;
+    for (const x of e.querySelectorAll('[data-reiter]')) x.setAttribute('aria-selected', String(x.dataset.reiter === id));
+    for (const t of e.querySelectorAll('[data-teil]')) t.hidden = t.dataset.teil !== id;
+  };
+  for (const k of e.querySelectorAll('[data-reiter]')) k.onclick = () => zeigeReiter(k.dataset.reiter);
+  // Die Knöpfe im Reiter „Tipps“ führen zum Reiter, in dem man das Genannte einstellt, oder zu „Profil bearbeiten“.
+  for (const b of e.querySelectorAll('[data-gehe]')) {
+    b.onclick = () => {
+      if (b.dataset.gehe === 'bearbeiten') return zeigeEltern(r, kind, true);
+      zeigeReiter(b.dataset.gehe);
+      e.querySelector('.reiter').scrollIntoView?.({ block: 'start' });
     };
   }
   knopf(e, '#alleKinder', () => zeigeEltern(r, null));
