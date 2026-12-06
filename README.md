@@ -23,6 +23,7 @@ Benötigt Node.js ab Version 22, keine weiteren Pakete.
 
 ```sh
 npm test
+npm run bericht   # wie Frau Eule fünf lernende Kinder über 100 Tage begleitet
 ```
 
 Läuft bei jedem Pull Request in GitHub Actions.
@@ -36,6 +37,7 @@ js/           Rahmen, Startseite, Eltern-Blick, Elternsperre, Daten, Kinder, Spe
 js/schule/    die Schule: Aufgabentypen, Hilfen, Noten, Klasse, Zeit, Klassenzimmer, Pause
 js/basis/     Figuren, Stimmen, Sprechen und Bilder, übernommen aus der Vorschule
 test/         node --test
+scripts/      Simulation eines lernenden Kindes und der Bericht dazu
 docs/         Dokumentation
 ```
 

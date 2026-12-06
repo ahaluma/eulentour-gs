@@ -26,6 +26,7 @@ Code, Kommentare, Tests, Commits und Dokumente sind auf Deutsch. Bezeichner sind
 ## Prüfliste für jeden Pull Request
 
 - [ ] `npm test` ist grün (läuft auch in GitHub Actions).
+- [ ] Ändert sich, welche Seiten Frau Eule wählt, wie das Niveau steigt oder wie Noten entstehen: `npm run bericht` vorher und nachher in der Beschreibung ([Technik](docs/technik.md#bericht)).
 - [ ] Im Browser ausprobiert, wenn sich etwas Sichtbares oder Hörbares ändert, auf einem Handy quer und hochkant; bei Bildern ein Bildschirmfoto im Pull Request.
 - [ ] Dokumente und CHANGELOG passen zum Code.
 - [ ] Neue oder entfernte Dateien stehen in `sw.js`, die Nummer in `VORRAT` ist hochgezählt.
