@@ -30,7 +30,7 @@ export const TYPEN = {
   glatt: { name: 'Rechnen mit Zehnern, Hundertern, Tausendern', buch: 14, start: 1, braucht: [], aus: ['plus100'] },
   nachbarn: { name: 'Nachbarn, Runden, Mitte', buch: 20, start: 3, braucht: ['stellen'] },
   strahl: { name: 'Zahlenstrahl', buch: 26, start: 2, braucht: ['stellen'] },
-  kopf: { name: 'Plus und Minus im Kopf', buch: 34, start: 2, braucht: ['stellen', 'glatt'] },
+  kopf: { name: 'Plus und Minus im Kopf', buch: 34, start: 2, braucht: ['stellen', 'glatt'], aus: ['plus100', 'ergaenzen100'] },
   schriftlich: { name: 'Schriftlich addieren', buch: 42, start: 2, braucht: ['kopf'] },
   abziehen: { name: 'Schriftlich subtrahieren', buch: 48, start: 1, braucht: ['kopf', 'schriftlich'] },
   einmaleins: { name: 'Mal und Geteilt', buch: 56, start: 2, braucht: [], aus: ['einmaleins2'] },

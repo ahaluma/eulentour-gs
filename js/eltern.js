@@ -4,9 +4,9 @@
 import { TIERE } from './basis/besetzung.js';
 import { gross } from './basis/sprache.js';
 import { notenheftHtml } from './schule/notenheft.js';
-import { gesamtNote, alsText, sternStand } from './schule/noten.js';
+import { gesamtNote, alsText, sternStand, haengendeTypen } from './schule/noten.js';
 import { SCHULALTER, klassenWahl, KLASSEN_HINWEIS, spieleElternSchule, SCHULZEIT_HINWEIS, START_TEXT } from './schule/einstieg.js';
-import { KLASSEN, KLASSEN_DA } from './schule/klassen.js';
+import { KLASSEN, KLASSEN_DA, seitenName } from './schule/klassen.js';
 import { SCHULZEIT, proTag, schulzeitText } from './schule/zeit.js';
 import { nameVon, alterVon, geschlechtVon, figurVon, KINDER_MAX } from './kinder.js';
 import { GESCHLECHT, NAME_LAENGE, sauberName, tierwahl, wahlKnoepfe, verdrahteWahl, bildVon, esc, zeigeAuswahl, zeigeAnlegen } from './startseite.js';
@@ -56,6 +56,10 @@ const wechselHtml = (s) => {
   return st.wechsel ? `<div class="selbst"><p><b>Bereit für Klasse ${st.naechste}.</b> Alle Sternthemen sitzen mit Note 2 oder besser. Die Noten der Klasse ${s.klasse} bleiben, zurück geht es jederzeit unter „Profil bearbeiten“.</p><div class="knoepfe"><button class="klein" id="wechsel">In Klasse ${st.naechste} wechseln</button></div></div>` : '';
 };
 
+// Hängt ein Thema (lauter Seiten mit 3 oder schlechter), hilft weiteres Üben allein nicht. Frau Eule bringt es seltener
+// und pausiert die Sternseiten; die Eltern sollten es sich mit dem Kind ansehen.
+const haengtHtml = (s) => haengendeTypen(s).map(({ typ, seiten }) => `<div class="selbst"><p><b>${esc(seitenName(typ))} hakt.</b> Die letzten ${seiten} Seiten dazu hatten alle eine 3 oder schlechter. Frau Eule bringt das Thema nur noch jede zweite Seite, Themen, die darauf aufbauen, warten, und Sternseiten pausieren. Schaut euch am besten gemeinsam eine korrigierte Seite dazu an (unten im Notenheft) und rechnet ein paar Aufgaben zusammen.</p></div>`).join('');
+
 const NEU_KLEIN = KLASSEN_DA.length === KLASSEN.length ? 'Klasse 1 bis 4' : `Klasse ${KLASSEN_DA.join(', ')} (${KLASSEN.filter((k) => !KLASSEN_DA.includes(k)).join(', ')} bald)`;
 
 export const REITER = { notenheft: 'Notenheft', profil: 'Profil', daten: 'Daten' };
@@ -78,7 +82,7 @@ export function zeigeEltern(r, kind, bearbeiten = false, reiter = null) {
       <tr><th>Profilbild</th><td>${s.figur ? tiername(s.figur) : 'noch keins, das Kind wählt es beim nächsten Start'}</td></tr><tr><th>Schulzeit</th><td>${schulzeitText(proTag(s))} pro Tag</td></tr>
       <tr><th>Geschlecht</th><td>${GESCHLECHT[geschlechtVon(kind)] ?? 'nicht gewählt'}</td></tr><tr><th>Stunden</th><td>${s.stunden}</td></tr>`;
   const teile = {
-    notenheft: `${wechselHtml(s)}${notenheftHtml(s)}`,
+    notenheft: `${haengtHtml(s)}${wechselHtml(s)}${notenheftHtml(s)}`,
     profil: `<table>${profil}</table><button class="klein" id="bearbeiten">Profil bearbeiten</button>`,
     daten: `<p class="titel">Sicherung</p>${sicherungHtml(true, r.laeuft)}${kindDatenHtml(kind, r.laeuft && kind === r.profil)}`,
   };

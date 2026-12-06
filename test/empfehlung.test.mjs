@@ -1,0 +1,79 @@
+// Was Frau Eule empfiehlt, über viele Tage (docs/schule.md#was-die-lehrerin-auswählt): Ein Kind macht 40 Tage lang je
+// sechs Seiten, abwechselnd von den offenen Plätzen. Wie gut es eine Seite schafft, hängt an seinem Können je Typ.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { neueSchule, fuelleSeiten, legeWeg, verbucheSeite, sternStand, sternTypen, haengendeTypen, planeStern, FOLGE_MAX } from '../js/schule/noten.js';
+import { klasseVon, KLASSEN_DA, naechsteKlasse, klasseDesTyps } from '../js/schule/klassen.js';
+
+const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+
+function simuliere({ klasse, start = 'normal', koennen = 0.95, je = {}, tage = 40, proTag = 6, saat = 1 }) {
+  const z = zufallMit(saat), s = neueSchule('Sim', { klasse, angelegt: '2026-01-01', start });
+  const log = [];
+  for (let tag = 0, i = 0; tag < tage; tag += 1) {
+    const datum = new Date(Date.UTC(2026, 0, 1 + tag)).toISOString().slice(0, 10);
+    for (let n = 0; n < proTag; n += 1, i += 1) {
+      fuelleSeiten(s, z);
+      const seite = s.offen[i % s.offen.length];
+      // Je Stern etwas schwerer, dazu ein wenig Streuung.
+      const anteil = Math.max(0, Math.min(1, (je[seite.typ] ?? koennen) - 0.05 * (seite.niveau - 1) + (z() - 0.5) * 0.1));
+      verbucheSeite(s, { typ: seite.typ, nr: seite.nr, niveau: seite.niveau, punkte: Math.round(anteil * 20), max: 20 }, datum);
+      log.push({ typ: seite.typ, niveau: seite.niveau, platz: seite.platz, stern: Boolean(seite.stern) || seite.niveau >= 4 });
+      legeWeg(s, seite);
+    }
+  }
+  const eigene = log.filter((l) => !l.stern && klasseVon(s).TYPEN[l.typ]).map((l) => l.typ);
+  let lauf = 0, laengsterLauf = 0;
+  eigene.forEach((t, i) => { lauf = t === eigene[i - 1] ? lauf + 1 : 1; laengsterLauf = Math.max(laengsterLauf, lauf); });
+  return { s, log, nie: klasseVon(s).TYP_IDS.filter((t) => !log.some((l) => l.typ === t)), laengsterLauf };
+}
+
+test('Ein starkes Kind in Klasse 1 und 2 bekommt alle Themen seiner Klasse, auch wenn der Sternplatz offen ist', () => {
+  for (const klasse of [1, 2]) for (const start of ['stark', 'normal']) {
+    const r = simuliere({ klasse, start, koennen: 1 });
+    assert.ok(r.log.some((l) => l.stern), `Klasse ${klasse}: keine Sternseite`);
+    assert.deepEqual(r.nie, [], `Klasse ${klasse} ${start}: nie gesehen`);
+  }
+});
+
+test('Ein schwaches Thema blockiert nicht alles: höchstens zweimal hintereinander, hängt es, Hinweis und Pause für Sterne', () => {
+  const r = simuliere({ klasse: 3, je: { kopf: 0.55 } });
+  assert.ok(r.laengsterLauf <= FOLGE_MAX, `${r.laengsterLauf} Seiten desselben Themas hintereinander`);
+  // Was nicht (über Grundlagen) auf Kopfrechnen aufbaut, kommt trotzdem dran.
+  const { TYPEN } = klasseVon(r.s);
+  const baut = (t) => t === 'kopf' || (TYPEN[t].braucht ?? []).some(baut);
+  assert.deepEqual(r.nie.filter((t) => !baut(t)), []);
+  // Kopfrechnen hängt: die Eltern bekommen einen Hinweis, der Sternplatz pausiert, und es kommt nur jede zweite Seite.
+  assert.deepEqual(haengendeTypen(r.s).map((h) => h.typ), ['kopf']);
+  assert.equal(planeStern(r.s), null);
+  const letzte = r.log.slice(-60).filter((l) => !l.stern);
+  assert.ok(letzte.filter((l) => l.typ === 'kopf').length <= Math.ceil(letzte.length / 2));
+  letzte.forEach((l, i) => assert.ok(!(l.typ === 'kopf' && letzte[i - 1]?.typ === 'kopf')));
+  // Sitzt es wieder, ist der Hinweis weg.
+  for (let i = 0; i < 3; i += 1) verbucheSeite(r.s, { typ: 'kopf', nr: 1, niveau: 1, punkte: 10, max: 10 }, '2026-03-01');
+  assert.deepEqual(haengendeTypen(r.s), []);
+});
+
+test('Wer stark ist, wird in Klasse 1, 2 und 3 bereit für die nächste Klasse; Sternseiten bleiben im Stoff der nächsten', () => {
+  for (const klasse of [1, 2, 3]) {
+    const r = simuliere({ klasse, start: 'stark', koennen: 1 });
+    const st = sternStand(r.s);
+    assert.ok(st.bereit, `Klasse ${klasse}: ${st.sitzt} von ${st.von} Sternthemen`);
+    for (const l of r.log.filter((x) => x.stern)) {
+      const k = klasseDesTyps(l.typ).klasse;
+      if (k > klasse) assert.ok(l.niveau <= 3, `Klasse ${klasse}: ${l.typ} auf Niveau ${l.niveau}`);
+    }
+  }
+  // Ein Typ der nächsten Klasse beginnt auf ★, auch wenn er dort auf ★★★ startet.
+  const r = simuliere({ klasse: 2, start: 'stark', koennen: 1 });
+  assert.equal(r.log.find((l) => l.typ === 'stellen').niveau, 1);
+});
+
+test('Jeder Typ auf dem Weg in die nächste Klasse ist erreichbar: Seine Grundlagen kommen selbst auf den Sternplatz', () => {
+  for (const k of KLASSEN_DA) {
+    const n = naechsteKlasse({ klasse: k });
+    if (!n) continue;
+    const { naechste } = sternTypen({ klasse: k, niveau: {}, seiten: [] });
+    for (const t of naechste) for (const b of n.TYPEN[t].braucht ?? []) assert.ok(naechste.includes(b), `Klasse ${k}: ${t} braucht ${b}, das nie Sternseite wird`);
+  }
+});
