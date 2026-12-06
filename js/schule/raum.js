@@ -89,7 +89,7 @@ export function wuerfel(zufall, niveau) {
 // ---------- Symmetrie, Fläche und Umfang
 
 // Eine halbe Figur links der Spiegelachse (Spalte achse) auf einem Gitter. Liefert Felder [[x, y]].
-function halbeFigur(zufall, achse, hoehe, anzahl) {
+export function halbeFigur(zufall, achse, hoehe, anzahl) {
   const felder = new Set([`${achse - 1},${ganz(zufall, 1, hoehe - 2)}`]);
   while (felder.size < anzahl) {
     const [x, y] = aus(zufall, [...felder]).split(',').map(Number), [dx, dy] = aus(zufall, [[-1, 0], [0, 1], [0, -1], [1, 0]]);

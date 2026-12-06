@@ -173,8 +173,8 @@ export const HILFEN_KLASSE4 = {
     loesung: ({ s }, r) => `4 · ${s} = ${r}`,
   },
   vergroessern: {
-    h1: () => 'Doppelt so groß: jede Länge mal 2.',
-    h2: ({ cm }) => `${cm} + ${cm}.`,
+    h1: ({ f = 2 }) => (f === 2 ? 'Doppelt so groß: jede Länge mal 2.' : `${f}-mal so groß: jede Länge mal ${f}.`),
+    h2: ({ cm, f = 2 }) => `${Array(f).fill(cm).join(' + ')}.`,
     loesung: ({ cm, f }, r) => `${cm} · ${f} = ${r}`,
   },
   massstab: {
@@ -240,5 +240,22 @@ export const HILFEN_KLASSE4 = {
     h2: ({ p, s }) => `${s} − ${p} = ${s - p}.`,
     loesung: ({ m, p, s }, r) => `${s - p} : ${m} = ${r}`,
     fehler: ({ m, p, s }, x) => (x === (s - p) * m || x === s / m ? 'Rückwärts: erst minus, dann geteilt.' : null),
+  },
+  flaecheVergroessert: {
+    h1: () => 'Erst die neuen Seiten ausrechnen, dann die Fläche: lang mal breit. Die Fläche wächst in beide Richtungen.',
+    h2: ({ l, b, f }) => `Neue Seiten: ${l} · ${f} = ${l * f} cm und ${b} · ${f} = ${b * f} cm.`,
+    loesung: ({ l, b, f }, r) => `${l * f} · ${b * f} = ${r}`,
+    fehler: ({ l, b, f }, x) => (x === l * b * f ? 'Jede Seite wird größer, nicht nur eine. Die Fläche wächst doppelt.' : x === l * b ? 'Das ist die alte Fläche.' : null),
+  },
+  verkleinern: {
+    h1: ({ wie, f }) => `${wie[0].toUpperCase()}${wie.slice(1)}: jede Länge geteilt durch ${f}.`,
+    h2: ({ cm, f }) => `${cm} : ${f}. Wie oft passt ${f} in ${cm}?`,
+    loesung: ({ cm, f }, r) => `${cm} : ${f} = ${r}`,
+    fehler: ({ cm, f }, x) => (x === cm * f ? 'Kleiner heißt geteilt, nicht mal.' : null),
+  },
+  rechnungPruefen: {
+    h1: ({ op }) => `Rechne selbst nach, von rechts nach links, Stelle für Stelle. ${op === '+' ? 'Wurde der Übertrag mitgezählt?' : 'Wurde immer oben minus unten gerechnet, auch wenn oben die kleinere Ziffer steht?'}`,
+    h2: ({ x, y, op }) => `Prüfe zuerst die Einer: ${x % 10} ${op} ${y % 10}${op === '−' && x % 10 < y % 10 ? ' geht nicht, also tauschen' : ''}. Dann die Zehner.`,
+    loesung: ({ x, y, op, gezeigt }, r) => `${x} ${op} ${y} = ${op === '+' ? x + y : x - y}, da stand ${gezeigt}, also ${r}`,
   },
 };

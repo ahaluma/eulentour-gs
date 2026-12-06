@@ -81,11 +81,11 @@ function muster(zufall, niveau) {
 
 // ---------- Lage und Wege im Plan, ebene Figuren
 
-const RICHTUNG = { rechts: [1, 0], links: [-1, 0], unten: [0, 1], oben: [0, -1] };
+export const RICHTUNG = { rechts: [1, 0], links: [-1, 0], unten: [0, 1], oben: [0, -1] };
 export const planFeld = (breite, x, y) => y * breite + x + 1;
 
 // Ein Weg im Plan mit nummerierten Feldern, der im Plan bleibt.
-function weg(zufall, breite, hoehe, zuege) {
+export function weg(zufall, breite, hoehe, zuege) {
   for (let v = 0; v < 100; v += 1) {
     let x = ganz(zufall, 0, breite - 1), y = ganz(zufall, 0, hoehe - 1);
     const start = planFeld(breite, x, y), l = [];
@@ -126,7 +126,7 @@ function lage(zufall, niveau) {
 // ---------- Zufall: sicher, möglich, unmöglich
 
 export const CHANCE = ['sicher', 'möglich', 'unmöglich'];
-const FARBEN = [['rot', 'rote', '#d64545'], ['blau', 'blaue', '#3b7dd8'], ['gelb', 'gelbe', '#f2c230'], ['grün', 'grüne', '#4caf50']];
+export const FARBEN = [['rot', 'rote', '#d64545'], ['blau', 'blaue', '#3b7dd8'], ['gelb', 'gelbe', '#f2c230'], ['grün', 'grüne', '#4caf50']];
 
 function zufallTyp(zufall, niveau) {
   const a = [];

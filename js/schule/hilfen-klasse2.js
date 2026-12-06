@@ -98,4 +98,25 @@ export const HILFEN_KLASSE2 = {
     h2: ({ x, y, k, d }) => (k ? `Das Ergebnis davor war ${x - d + y}. Jetzt ${d} mehr.` : `Rechne ${x} + ${y}.`),
     loesung: ({ x, y }, a) => `${x} + ${y} = ${a}`,
   },
+  geradeUngerade: {
+    h1: () => 'Gerade Zahlen kann man ohne Rest halbieren. Dafür reicht ein Blick auf die Einer.',
+    h2: ({ n }) => `Die Einerziffer von ${n} ist ${n % 10}. Gerade Einer sind 0, 2, 4, 6 und 8.`,
+    loesung: ({ n }, r) => `${n % 10} Einer, also ${r}`,
+  },
+  schwerer: {
+    h1: () => 'Stell dir vor, du hebst beides hoch. Was zieht mehr an den Armen?',
+    h2: ({ schwer, leicht }) => `Kannst du ${leicht} mit einer Hand tragen? Und ${schwer}?`,
+    loesung: ({ schwer, leicht }, r) => `${schwer} wiegt mehr als ${leicht}, also ${r}`,
+  },
+  waageSeite: {
+    h1: () => 'Alle Würfel wiegen gleich viel. Die Seite mit mehr Würfeln ist schwerer und geht nach unten.',
+    h2: ({ li, re }) => `Links ${li}, rechts ${re}. Wo sind mehr?`,
+    loesung: ({ li, re }, r) => `${li} ${li > re ? '>' : '<'} ${re}, also ${r}`,
+  },
+  waageAusgleich: {
+    h1: () => 'Gleich schwer heißt: auf beiden Seiten gleich viele Würfel. Wie viele fehlen auf der Seite mit weniger?',
+    h2: ({ li, re }) => `Von ${Math.min(li, re)} bis ${Math.max(li, re)}: Zähle weiter.`,
+    loesung: ({ li, re }, r) => `${Math.max(li, re)} − ${Math.min(li, re)} = ${r}`,
+    fehler: ({ li, re }, x) => (x === li || x === re ? 'Das ist nur eine Seite. Gefragt ist, wie viele fehlen.' : null),
+  },
 };

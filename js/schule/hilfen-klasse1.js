@@ -87,4 +87,10 @@ export const HILFEN_KLASSE1 = {
     loesung: ({ r, j }, a) => `${Array(r).fill(j).join(' + ')} = ${a}`,
     bild: ({ r, j }) => ({ art: 'punkte', reihen: r, spalten: j }),
   },
+  lageNachbar: {
+    h1: ({ feld, richtung }) => `Leg den Finger auf die ${feld}. Geh ein Feld ${richtung === 'oben' ? 'nach oben' : richtung === 'unten' ? 'nach unten' : `nach ${richtung}`}.`,
+    h2: ({ richtung, breite }) => (richtung === 'rechts' || richtung === 'links' ? 'Nach rechts wird die Zahl um 1 größer, nach links um 1 kleiner.' : `Nach unten wird die Zahl um ${breite} größer, nach oben um ${breite} kleiner.`),
+    loesung: ({ feld, richtung, breite }, r) => `${feld} ${richtung === 'rechts' || richtung === 'unten' ? '+' : '−'} ${richtung === 'rechts' || richtung === 'links' ? 1 : breite} = ${r}`,
+    fehler: ({ feld, richtung }, x) => ((richtung === 'rechts' && x === feld - 1) || (richtung === 'links' && x === feld + 1) ? 'Andersherum: Schau, welche Seite rechts und welche links ist.' : null),
+  },
 };

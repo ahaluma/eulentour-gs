@@ -8,7 +8,7 @@ export { malSchritte, teilSchritte } from './bausteine.js';
 import { zahlwortGross } from './vorgriff.js';
 import { VERGLEICH } from './einfach.js';
 import { CHANCE } from './weitere.js';
-import { KOERPER } from './raum.js';
+import { KOERPER, halbeFigur } from './raum.js';
 
 export const NIVEAUS = [1, 2, 3];
 export const maxNiveau = () => 3;
@@ -29,6 +29,7 @@ export const TYPEN = {
   sach4: { name: 'Sachaufgaben mit zwei Schritten', buch: 80, start: 1, braucht: ['kopf4'], aus: ['sach'] },
   daten4: { name: 'Daten, Kombinieren und Chancen', buch: 86, start: 1, braucht: [], aus: ['daten', 'alle', 'zufall'] },
   muster4: { name: 'Regeln, Tabellen und Platzhalter', buch: 92, start: 1, braucht: [], aus: ['muster', 'raetsel'] },
+  spiegeln4: { name: 'Spiegeln, Vergrößern, Verkleinern', buch: 98, start: 1, braucht: [], aus: ['formen'] },
 };
 export const TYP_IDS = Object.keys(TYPEN);
 
@@ -131,6 +132,8 @@ function addSub4(zufall, niveau) {
     a.push({ typ: 'addSub4', titel: 'Rechne schriftlich.', bild: { art: 'schriftlich', zahlen }, teile: [zahl(zahlen.join(' + '), zahlen.reduce((s, x) => s + x, 0), null, { art: 'schriftlich', zahlen })] });
   }
   for (let i = 0; i < 2; i += 1) {
+    // ★★ und ★★★: statt der ersten Minusaufgabe einen Rechenfehler finden.
+    if (niveau >= 2 && i === 0) { a.push(fehlerFinden(zufall, lo, max)); continue; }
     const x = niveau >= 3 && i === 1 ? ganz(zufall, 2, 9) * (max + 1) / 10 + ganz(zufall, 1, 9) : ganz(zufall, Math.floor(max / 3), max);
     const y = ganz(zufall, lo / 2, x - lo / 4);
     a.push({ typ: 'addSub4', titel: 'Rechne schriftlich. Immer oben minus unten.', bild: { art: 'schriftlich', zahlen: [x, y], op: '−' }, teile: [zahl(`${x} − ${y}`, x - y, null, { art: 'abziehen', x, y })] });
@@ -139,6 +142,26 @@ function addSub4(zufall, niveau) {
   const x = ganz(zufall, lo, max), y = ganz(zufall, lo / 4, x - 100);
   a.push({ typ: 'addSub4', titel: `Mach die Probe: ${x} − ${y} = ${x - y}. Rechne andersherum.`, teile: [zahl(`${x - y} + ${y}`, x, null, { art: 'probePlus', x, y })] });
   return a;
+}
+
+// Rechenfehler finden und berichtigen: Ein Kind hat schriftlich gerechnet und dabei meist einen typischen Fehler
+// gemacht (Übertrag vergessen, beim Minus die kleinere Ziffer von der größeren abgezogen). Etwa jede vierte Rechnung
+// stimmt, damit „falsch“ nicht immer passt.
+const STELLEN = [1, 10, 100, 1000, 10000, 100000];
+export function typischerFehler(x, y, op) {
+  const ziffer = (z, st) => Math.floor(z / st) % 10;
+  const f = STELLEN.reduce((s, st) => s + (op === '+' ? (ziffer(x, st) + ziffer(y, st)) % 10 : Math.abs(ziffer(x, st) - ziffer(y, st))) * st, 0);
+  const richtig = op === '+' ? x + y : x - y;
+  return f !== richtig ? f : richtig + 10;
+}
+function fehlerFinden(zufall, lo, max) {
+  const op = aus(zufall, ['+', '−']);
+  const x = op === '+' ? ganz(zufall, lo, Math.floor(max / 2)) : ganz(zufall, Math.floor(max / 2), max), y = ganz(zufall, lo / 2, op === '+' ? Math.floor(max / 2) : x - lo / 4);
+  const richtig = op === '+' ? x + y : x - y, stimmt = zufall() < 0.25, gezeigt = stimmt ? richtig : typischerFehler(x, y, op);
+  return { typ: 'addSub4', titel: `${aus(zufall, KINDER)} hat schriftlich gerechnet: ${x} ${op} ${y} = ${gezeigt}.`, bild: { art: 'schriftlich', zahlen: [x, y], ...(op === '−' ? { op } : {}) }, teile: [
+    waehle('Stimmt das?', ['stimmt', 'falsch'], stimmt ? 'stimmt' : 'falsch', { art: 'rechnungPruefen', x, y, op, gezeigt }),
+    zahl('Richtig ist:', richtig, null, op === '+' ? { art: 'schriftlich', zahlen: [x, y] } : { art: 'abziehen', x, y }),
+  ] };
 }
 
 // ---------- Schriftlich multiplizieren
@@ -195,6 +218,13 @@ function kommaGroessen(zufall, niveau) {
   // Sachaufgabe mit Komma: zusammenzählen in der kleinen Einheit.
   const p1 = ganz(zufall, 1, 4) * 100 + ganz(zufall, 1, 19) * 5, p2 = ganz(zufall, 1, 4) * 100 + ganz(zufall, 1, 19) * 5, k = aus(zufall, KINDER);
   a.push({ typ: 'kommaGroessen', titel: `${k} kauft ein Heft für ${mitKomma(Math.floor(p1 / 100), p1 % 100, 2)} € und Stifte für ${mitKomma(Math.floor(p2 / 100), p2 % 100, 2)} €.`, teile: [zahl('Wie viel Cent sind das zusammen?', p1 + p2, 'ct', { art: 'kommaSumme', p1, p2 })] });
+  // Dezimeter: zwischen Meter und Zentimeter, ★★ auch zurück.
+  const dm = ganz(zufall, 2, 9), mm = ganz(zufall, 2, 9), cmDm = ganz(zufall, 2, 9) * 10;
+  a.push({ typ: 'kommaGroessen', titel: '1 m = 10 dm. 1 dm = 10 cm.', teile: [
+    zahl(`${dm} dm = ? cm`, dm * 10, null, { art: 'umrechnenGr', n: dm, gr: 'dm', kl: 'cm', f: 10 }),
+    zahl(`${mm} m = ? dm`, mm * 10, null, { art: 'umrechnenGr', n: mm, gr: 'm', kl: 'dm', f: 10 }),
+    ...(niveau >= 2 ? [zahl(`${cmDm} cm = ? dm`, cmDm / 10, null, { art: 'zurueckGr', n: cmDm, gr: 'dm', kl: 'cm', f: 10 })] : []),
+  ] });
   if (niveau >= 2) {
     const m = ganz(zufall, 1, 9), cm = ganz(zufall, 1, 9) * 10, ab = ganz(zufall, 11, 49);
     a.push({ typ: 'kommaGroessen', titel: `Ein Brett ist ${mitKomma(m, cm, 2)} m lang. ${aus(zufall, KINDER)} sägt ${ab} cm ab.`, teile: [zahl('Wie lang ist es danach in cm?', m * 100 + cm - ab, 'cm', { art: 'kommaMinus', m, cm, ab })] });
@@ -392,7 +422,30 @@ function muster4(zufall, niveau) {
   return a;
 }
 
-const BAUER = { millionen, runden4, kopf4, addSub4, malSchrift, teilSchrift, kommaGroessen, hohlmasse, zeit4, brueche, umfang, koerper4, sach4, daten4, muster4 };
+// ---------- Spiegeln, Vergrößern, Verkleinern
+
+// Eine Figur an der Spiegelachse ergänzen (Kästchen und Spalte des Spiegelbilds), ein Rechteck k-mal so groß zeichnen
+// (★★★ auch die Fläche), eine Linie verkleinern (★★★ auf ein Viertel oder Zehntel).
+const KLEINER = { 2: 'halb so groß', 4: 'ein Viertel so groß', 10: 'ein Zehntel so groß' };
+
+function spiegeln4(zufall, niveau) {
+  const a = [], achse = 6, halb = halbeFigur(zufall, achse, 6, niveau * 2 + 3), links = Math.min(...halb.map(([x]) => x));
+  a.push({ typ: 'spiegeln4', titel: 'Die rote Linie ist die Spiegelachse. Ergänze die Figur im Kopf.', bild: { art: 'gitter', breite: 12, hoehe: 6, felder: halb, achse }, teile: [
+    zahl('Wie viele Kästchen sind dann gefärbt?', 2 * halb.length, null, { art: 'spiegelKaestchen', n: halb.length }),
+    zahl('Das Kästchen ganz links: In welcher Spalte liegt sein Spiegelbild?', 2 * achse - links, null, { art: 'spiegelSpalte', x: links + 1, achse }),
+  ] });
+  const l = ganz(zufall, 3, 6), b = ganz(zufall, 2, l - 1), k = niveau === 1 ? 2 : niveau === 2 ? 3 : aus(zufall, [2, 3, 4]);
+  a.push({ typ: 'spiegeln4', titel: `Ein Rechteck ist ${l} cm lang und ${b} cm breit. Zeichne es ${k === 2 ? 'doppelt' : `${k}-mal`} so groß.`, bild: { art: 'rechteck', l, b }, teile: [
+    zahl('Wie lang wird die lange Seite?', l * k, 'cm', { art: 'vergroessern', cm: l, f: k }),
+    zahl('Wie lang wird die kurze Seite?', b * k, 'cm', { art: 'vergroessern', cm: b, f: k }),
+    ...(niveau >= 3 ? [zahl('Wie viele Zentimeterquadrate hat die Fläche jetzt?', l * k * b * k, 'cm²', { art: 'flaecheVergroessert', l, b, f: k })] : []),
+  ] });
+  const f = niveau === 3 ? aus(zufall, [4, 10]) : 2, q = ganz(zufall, 3, niveau === 1 ? 9 : 15), cm = f * (q === f ? q + 1 : q);
+  a.push({ typ: 'spiegeln4', titel: `Ein Bild wird ${KLEINER[f]} gezeichnet. Eine Linie ist ${cm} cm lang.`, teile: [zahl('Wie lang ist sie danach?', cm / f, 'cm', { art: 'verkleinern', cm, f, wie: KLEINER[f] })] });
+  return a;
+}
+
+const BAUER = { millionen, runden4, kopf4, addSub4, malSchrift, teilSchrift, kommaGroessen, hohlmasse, zeit4, brueche, umfang, koerper4, sach4, daten4, muster4, spiegeln4 };
 
 export function baueSeite(typ, niveau, zufall, nr = TYPEN[typ].buch) {
   if (!BAUER[typ]) throw new Error(`Unbekannter Aufgabentyp: ${typ}`);
