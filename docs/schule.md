@@ -186,7 +186,7 @@ Jede Klasse bringt ihre Aufgabentypen mit; `js/schule/klassen.js` wählt sie nac
 
 ## Klasse 1
 
-`js/schule/klasse1.js`, Hilfen in `js/schule/hilfen-klasse1.js`. Zahlenraum bis 20, Zerlegen, Plus und Minus bis 10 und über die 10, wie es der Bildungsplan für das Ende der Klasse 1 nennt. Weil Kinder noch nicht sicher lesen, liest Frau Eule jede Aufgabe vor ([Vorlesen](#klassen)), die Sätze sind ganz kurz, eine Seite hat höchstens vier Aufgaben, und viele Aufgaben zeigen das Zwanzigerfeld (`zwanzig` in `js/schule/aufgbilder.js`: zwei Reihen zu zehn, blau, was da ist, rot, was dazukommt, durchgestrichen, was weggeht). Alle Antworten bleiben bis 20 (Test). Die Sternseiten kommen aus Klasse 2.
+`js/schule/klasse1.js`, Hilfen in `js/schule/hilfen-klasse1.js`. Zahlenraum bis 20, Zerlegen, Plus und Minus bis 10 und über die 10, Lage und Spiegeln, Daten und Zufall, wie es der Bildungsplan für das Ende der Klasse 1 nennt. Weil Kinder noch nicht sicher lesen, liest Frau Eule jede Aufgabe vor ([Vorlesen](#klassen)), die Sätze sind ganz kurz, eine Seite hat höchstens vier Aufgaben, und viele Aufgaben zeigen das Zwanzigerfeld (`zwanzig` in `js/schule/aufgbilder.js`: zwei Reihen zu zehn, blau, was da ist, rot, was dazukommt, durchgestrichen, was weggeht). Alle Antworten bleiben bis 20 (Test). Die Sternseiten kommen aus Klasse 2.
 
 | Typ | Inhalt | Braucht | Führt in Klasse 2 zu |
 | --- | --- | --- | --- |
@@ -201,6 +201,8 @@ Jede Klasse bringt ihre Aufgabentypen mit; `js/schule/klassen.js` wählt sie nac
 | Geld bis 20 | Cent-Münzen zusammenzählen, wie viele Euro nach dem Einkauf bleiben, ★★ zwei Preise | Plus und Minus bis 10 | Geld: Euro und Cent |
 | Volle Stunden | volle Stunden ablesen, ★★ eine Stunde später, Pause nach ein paar Stunden | – | Die Uhr |
 | Rechengeschichten | dazu und weg mit Bild, ★★ gleich viele je Kind | Plus und Minus bis 10 | Rechengeschichten |
+| Lage und Spiegeln | im Plan mit Zahlen: was steht links, rechts, darüber, darunter (★ nur links und rechts), ★★★ ein Schritt im Plan; eine Figur am Spiegel: wie viele Kästchen mit dem Spiegelbild, ★★ in welcher Spalte es liegt | – | Lage und Spiegeln |
+| Daten und Zufall | Strichliste und Säulen lesen, ★★ alle zusammen und wie viele mehr; Kugeln im Sack mit „sicher“, „möglich“, „unmöglich“ (★ eine Farbe, ★★ zwei), ★★★ welche Farbe eher | – | Strichlisten, Diagramme und Zufall |
 
 ## Klasse 2
 
@@ -211,16 +213,17 @@ Jede Klasse bringt ihre Aufgabentypen mit; `js/schule/klassen.js` wählt sie nac
 | Zahlen bis 100 | Zehner und Einer (★★ andersherum, ★★★ gebündelt: 3Z 14E), Zahlwörter, Vorgänger, Nachfolger, Nachbarzehner, Vergleichen mit Knöpfen | – | Stellenwerte, Zahlen bis 1000 vergleichen |
 | Plus und Minus bis 100 | ★ ohne Übergang, ★★ mit Übergang an einer Einerzahl, ★★★ zwei zweistellige Zahlen; in zwei Schritten über den Zehner | Zahlen bis 100 | Rechnen mit Zehnern, Plus und Minus Schritt für Schritt, Plus und Minus im Kopf |
 | Ergänzen und Platzhalter | bis 100 und bis zum Zehner, ? − 7 = 25, 63 − ? = 48, ? + 12 = 40, Tausch- und Umkehraufgabe | Plus und Minus bis 100 | Plus und Minus Schritt für Schritt, Plus und Minus im Kopf |
-| Verdoppeln und Halbieren | Doppelte und Hälfte, ★★★ auch ungerade Zehner (Hälfte von 70), Fast-Verdoppeln | – | – |
+| Verdoppeln und Halbieren | Doppelte und Hälfte, ★★★ auch ungerade Zehner (Hälfte von 70), Fast-Verdoppeln, gerade oder ungerade (Knöpfe) | – | – |
 | Das Einmaleins | ★ 2, 5, 10, ★★ dazu 3 und 4, ★★★ 6 bis 9; Teilen mit der Malaufgabe, Punktebild, Tauschaufgaben | Verdoppeln | Mal und Geteilt, Einmaleins-Reihen |
 | Zahlenstrahl bis 100 | Pfeile ablesen in Einer-, Zweier- und Fünferschritten, weiterzählen vorwärts und rückwärts | Zahlen bis 100 | – |
 | Geld: Euro und Cent | Münzen zusammenzählen, 1 € = 100 ct, Rückgeld (★★★ von 1 €), zwei Preise | Plus und Minus bis 100 | Geld |
 | Die Uhr | volle und halbe Stunden (★★ Viertel, ★★★ Fünfminuten), Minuten in Stunde, halber und Viertelstunde, Ende nach ganzen Stunden | – | Uhr und Zeit |
-| Zentimeter und Meter | 1 m = 100 cm, ★★ 1 m 40 cm, wie viel länger, cm oder m mit Knöpfen | – | Gewicht und Länge |
+| Längen und Gewichte | 1 m = 100 cm, ★★ 1 m 40 cm, wie viel länger, cm oder m mit Knöpfen; was ist schwerer (Knöpfe), ★★ die Waage mit Würfeln: welche Seite ist schwerer, wie viele fehlen | – | Gewicht und Länge |
 | Formen und Körper | Ecken und Seiten von Dreieck, Quadrat, Rechteck, Sechseck; Form wählen; was rollt; ★★ der Würfel | – | Lage, Wege und Figuren |
-| Strichlisten und Diagramme | Strichliste mit Fünferbündeln, Säulen mit einem Kind je Kästchen, ★★ wie viele mehr, Hosen und T-Shirts kombinieren | – | Zufall |
+| Strichlisten, Diagramme und Zufall | Strichliste mit Fünferbündeln, Säulen mit einem Kind je Kästchen, ★★ wie viele mehr, Hosen und T-Shirts kombinieren; Kugeln im Sack mit „möglich“ und „unmöglich“, ★★★ Spielwürfel mit „sicher“ | – | Zufall |
 | Zahlenmauern und Muster | Zahlenmauer mit drei Steinen unten (★★★ von oben nach unten), Rechendreieck, Päckchen mit Muster | Plus und Minus bis 100 | Muster und Zuordnungen |
 | Rechengeschichten | dazu, weg, je, ★★ gerecht verteilen | Plus und Minus bis 100 | Sachaufgaben mit einem Schritt |
+| Lage und Spiegeln | Wege im Plan (je Stern ein Zug mehr), Nachbarfelder (darüber, darunter, links, rechts), Figur an der Spiegelachse ergänzen: wie viele Kästchen, ★★ Spalte des Spiegelbilds | – | Lage, Wege und Figuren |
 
 ## Klasse 4
 
@@ -231,10 +234,10 @@ Jede Klasse bringt ihre Aufgabentypen mit; `js/schule/klassen.js` wählt sie nac
 | Zahlen bis zur Million | HT, ZT, T, H, Z, E (★ bis 100 000, ★★★ durcheinander), Zahlwörter, Nachbartausender, Vergleichen mit Knöpfen | – | Stellenwerte |
 | Runden und Überschlagen | auf Hunderter bis Hunderttausender, Überschlag auf Tausender, ★★ „Kann das stimmen?“ mit Ja/Nein | Zahlen bis zur Million | Nachbarn, Runden, Mitte |
 | Kopfrechnen mit großen Zahlen | Tausender plus und minus, mal und geteilt mit Nullen (40 · 300, 24 000 : 6), Ergänzen bis 10 000 (★★★ bis 100 000) | Zahlen bis zur Million | Plus und Minus im Kopf, Rechnen mit Zehnern, Hundertern, Tausendern |
-| Schriftlich addieren und subtrahieren | vier- (★) und fünfstellig, ★★★ drei Zahlen und über Nullen, Probe mit Plus | Kopfrechnen mit großen Zahlen | Schriftlich addieren, Schriftlich subtrahieren |
+| Schriftlich addieren und subtrahieren | vier- (★) und fünfstellig, ★★★ drei Zahlen und über Nullen, Probe mit Plus; ★★ Rechenfehler finden und berichtigen: Stimmt die Rechnung eines Kindes (Übertrag vergessen, kleinere von größerer Ziffer abgezogen, etwa jede vierte stimmt), und was ist richtig? | Kopfrechnen mit großen Zahlen | Schriftlich addieren, Schriftlich subtrahieren |
 | Schriftlich multiplizieren | ★ dreistellig mal einstellig, ★★ vierstellig, ★★★ mal zweistellig (Zehner und Einer getrennt); Überschlag | Kopfrechnen mit großen Zahlen | Mal und Geteilt mit großen Zahlen |
 | Schriftlich dividieren | durch einstellige Zahlen, ★★★ mit Rest; Probe mit Mal | Schriftlich multiplizieren | Mal und Geteilt mit großen Zahlen, Mal und Geteilt |
-| Größen mit Komma | €, m, kg, km mit Komma in die kleine Einheit (★★★ mit Null nach dem Komma: 2,05 m), zurück, Einkauf in Cent, Brett absägen | – | Gewicht und Länge, Geld |
+| Größen mit Komma | €, m, kg, km mit Komma in die kleine Einheit (★★★ mit Null nach dem Komma: 2,05 m), zurück, Einkauf in Cent, Brett absägen; Dezimeter: dm in cm, m in dm, ★★ cm in dm | – | Gewicht und Länge, Geld |
 | Liter, Milliliter und Tonnen | l, ml, t, kg; ½ l, ¼ l, ¾ l; Gläser füllen; ★★ Lastwagen | – | Gewicht und Länge |
 | Zeitspannen | h, min, s, Tage, ★★★ Jahre und Monate; Dauer über volle Stunden; Ende eines Films | – | Uhr und Zeit |
 | Brüche im Alltag | Pizza in Stücken (Bild), Hälfte, Viertel, Dreiviertel und Zehntel von 1 h, 1 kg, 1 m, 1 l, 20 €; ★★ Bruchteile vergleichen | – | Mal und Geteilt, Uhr und Zeit |
@@ -243,6 +246,7 @@ Jede Klasse bringt ihre Aufgabentypen mit; `js/schule/klassen.js` wählt sie nac
 | Sachaufgaben mit zwei Schritten | Einkauf mit Rückgeld, Eintritt für mehrere Klassen, Seiten pro Tag; ★★ mit einer Angabe zu viel | Kopfrechnen mit großen Zahlen | Sachaufgaben |
 | Daten, Kombinieren und Chancen | Hosen und Pullis, ★★ zwei Eissorten ohne Reihenfolge, Säulendiagramm mit 10, 50 oder 100 je Kästchen, Glücksrad mit „sicher, möglich, unmöglich“ und „was eher“ | – | Diagramme und Zufall, Alle Möglichkeiten finden, Zufall |
 | Regeln, Tabellen und Platzhalter | 3 · ? + 5 = 26, Weg-Zeit-Tabelle, große Zahlenfolgen | – | Muster und Zuordnungen, Zahlenrätsel |
+| Spiegeln, Vergrößern, Verkleinern | Figur an der Spiegelachse ergänzen (Kästchen, Spalte des Spiegelbilds), Rechteck doppelt (★), dreimal (★★) oder bis viermal so groß zeichnen, ★★★ mit Fläche; Linie halb so groß, ★★★ ein Viertel oder ein Zehntel | – | Symmetrie und Flächen |
 
 Bilder: Pizza und Rechteck auf Zentimeterpapier (`pizza`, `rechteck` in `js/schule/raumbilder.js`). Schriftlich addieren und subtrahieren zeigen bis zu sechs Stellen (ZT, HT).
 

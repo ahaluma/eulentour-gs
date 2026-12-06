@@ -4,6 +4,12 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Was im Bildungsplan noch fehlte
+
+- Klasse 1 hat zwei neue Themen: „Lage und Spiegeln“ (links, rechts, darüber, darunter im Plan, eine Figur am Spiegel) und „Daten und Zufall“ (Strichliste, Säulen, sicher, möglich, unmöglich).
+- Klasse 2 hat das neue Thema „Lage und Spiegeln“. Dazu kommen gerade und ungerade Zahlen (bei Verdoppeln und Halbieren), Gewichte vergleichen mit der Waage („Längen und Gewichte“) und Zufall mit Kugeln und Würfel („Strichlisten, Diagramme und Zufall“).
+- Klasse 4 hat das neue Thema „Spiegeln, Vergrößern, Verkleinern“. Beim schriftlichen Rechnen gilt es ab ★★, Rechenfehler zu finden und zu berichtigen, und bei den Größen kommt der Dezimeter dazu.
+
 ### Frau Eule empfiehlt besser
 
 - Neue Themen kommen auch, wenn der Sternplatz schon offen ist: Auf dem normalen Platz wechseln sich Üben oder Wiederholen und Neues ab. Vorher sahen starke Kinder in Klasse 1 und 2 viele Themen ihrer Klasse nie, etwa Einmaleins, Geld und Uhr.

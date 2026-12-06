@@ -267,3 +267,39 @@ test('Auf keiner Seite steht dieselbe Aufgabe zweimal', () => {
     }
   }
 });
+
+test('Die Themen des Bildungsplans sind da: Lage, Spiegeln, Daten, Zufall, gerade und ungerade, Gewichte, dm, Fehler finden', async () => {
+  const { typischerFehler } = await import('../js/schule/klasse4.js');
+  // Welche Rechenarten auf den Seiten eines Typs vorkommen, über viele Seiten und alle Niveaus.
+  const arten = (klasse, typ, niveaus = [1, 2, 3]) => {
+    const kl = klasseVon({ klasse }), l = new Set();
+    for (let saat = 1; saat <= 30; saat += 1) for (const n of niveaus) for (const a of kl.baueSeite(typ, n, zufallMit(saat)).aufgaben) for (const t of a.teile) l.add(t.hilfe.art);
+    return l;
+  };
+  const hat = (klasse, typ, liste, niveaus) => { const l = arten(klasse, typ, niveaus); for (const art of liste) assert.ok(l.has(art), `Klasse ${klasse}, ${typ}: ${art} fehlt`); };
+  hat(1, 'lage1', ['lageNachbar', 'planWeg', 'spiegelKaestchen', 'spiegelSpalte']);
+  hat(1, 'daten1', ['strichliste', 'ablesen', 'chance', 'eher']);
+  hat(2, 'lage2', ['planWeg', 'planNachbar', 'spiegelKaestchen', 'spiegelSpalte']);
+  hat(2, 'daten2', ['chance', 'wuerfelChance']);
+  hat(2, 'verdoppeln', ['geradeUngerade'], [1]);
+  hat(2, 'laenge2', ['schwerer'], [1]);
+  hat(2, 'laenge2', ['waageSeite', 'waageAusgleich'], [2]);
+  hat(4, 'spiegeln4', ['spiegelKaestchen', 'spiegelSpalte', 'vergroessern', 'verkleinern', 'flaecheVergroessert']);
+  hat(4, 'kommaGroessen', ['umrechnenGr', 'zurueckGr'], [2]);
+  hat(4, 'addSub4', ['rechnungPruefen'], [2]);
+  // Gerade und ungerade, die Waage und das Finden von Fehlern stimmen.
+  const k2 = klasseVon({ klasse: 2 }), k4 = klasseVon({ klasse: 4 });
+  for (let saat = 1; saat <= 30; saat += 1) {
+    for (const a of k2.baueSeite('verdoppeln', 3, zufallMit(saat)).aufgaben) for (const t of a.teile) if (t.hilfe.art === 'geradeUngerade') assert.equal(t.antwort, Number(t.text) % 2 ? 'ungerade' : 'gerade');
+    for (const a of k2.baueSeite('laenge2', 2, zufallMit(saat)).aufgaben) for (const t of a.teile) if (t.hilfe.art === 'waageAusgleich') assert.ok(t.antwort > 0 && t.antwort === Math.abs(t.hilfe.li - t.hilfe.re));
+    for (const a of k4.baueSeite('addSub4', 3, zufallMit(saat)).aufgaben) {
+      const [p, r] = a.teile;
+      if (p.hilfe.art !== 'rechnungPruefen') continue;
+      assert.equal(p.antwort, p.hilfe.gezeigt === r.antwort ? 'stimmt' : 'falsch');
+    }
+  }
+  // Typische Fehler: Übertrag vergessen, beim Minus die kleinere von der größeren Ziffer abgezogen.
+  assert.equal(typischerFehler(17146, 17923, '+'), 24069);
+  assert.equal(typischerFehler(503, 248, '−'), 345);
+  assert.notEqual(typischerFehler(1234, 4321, '+'), 5555);
+});

@@ -1,11 +1,14 @@
 // Klasse 2 (docs/schule.md#klasse-2), am Hamburger Bildungsplan Mathematik Grundschule ausgerichtet: Zahlen bis
 // 100, Plus und Minus mit Übergang, Ergänzen, Verdoppeln und Halbieren, das Einmaleins, Geld, Uhr, Länge, Formen,
-// Tabellen und Strichlisten, Zahlenmauern und Sachaufgaben. Kurze Sätze, weil das Lesen noch neu ist. Dieselbe Form
+// Tabellen und Strichlisten, Zahlenmauern und Sachaufgaben, Lage und Spiegeln, Zufall, gerade und ungerade Zahlen,
+// Gewichte vergleichen. Kurze Sätze, weil das Lesen noch neu ist. Dieselbe Form
 // wie js/schule/aufgaben.js. Rein: der Zufall kommt von außen.
 import { ganz, aus, mische, zahl, waehle, ohneDoppelte } from './bausteine.js';
 import { VERGLEICH } from './einfach.js';
 import { baueMauer, loeseMauer } from './mauern.js';
 import { zahlwort } from './aufgaben.js';
+import { RICHTUNG, planFeld, weg, CHANCE, FARBEN } from './weitere.js';
+import { halbeFigur } from './raum.js';
 
 export const maxNiveau = () => 3;
 
@@ -18,11 +21,12 @@ export const TYPEN = {
   strahl100: { name: 'Zahlenstrahl bis 100', buch: 36, start: 1, braucht: ['zahlen100'], aus: ['strahl20'] },
   geld2: { name: 'Geld: Euro und Cent', buch: 42, start: 1, braucht: ['plus100'], aus: ['geld1'] },
   uhr2: { name: 'Die Uhr', buch: 48, start: 1, braucht: [], aus: ['uhr1'] },
-  laenge2: { name: 'Zentimeter und Meter', buch: 54, start: 1, braucht: [] },
+  laenge2: { name: 'Längen und Gewichte', buch: 54, start: 1, braucht: [] },
   formen2: { name: 'Formen und Körper', buch: 60, start: 1, braucht: [], aus: ['formen1'] },
-  daten2: { name: 'Strichlisten und Diagramme', buch: 66, start: 1, braucht: [] },
+  daten2: { name: 'Strichlisten, Diagramme und Zufall', buch: 66, start: 1, braucht: [], aus: ['daten1'] },
   muster2: { name: 'Zahlenmauern und Muster', buch: 72, start: 1, braucht: ['plus100'], aus: ['muster1'] },
   sach2: { name: 'Rechengeschichten', buch: 78, start: 1, braucht: ['plus100'], aus: ['geschichten1'] },
+  lage2: { name: 'Lage und Spiegeln', buch: 84, start: 1, braucht: [], aus: ['lage1'] },
 };
 export const TYP_IDS = Object.keys(TYPEN);
 
@@ -116,6 +120,8 @@ function ergaenzen100(zufall, niveau) {
 
 // ---------- Verdoppeln und Halbieren
 
+const GERADE = ['gerade', 'ungerade'];
+
 function verdoppeln(zufall, niveau) {
   const d = [0, 1, 2].map((i) => { const n = niveau === 1 ? (i ? ganz(zufall, 1, 5) * 10 : ganz(zufall, 2, 9)) : niveau === 2 ? ganz(zufall, 11, 24) : ganz(zufall, 15, 49); return zahl(`das Doppelte von ${n}`, 2 * n, null, { art: 'verdoppeln', n }); });
   const h = [0, 1, 2].map((i) => { const n = niveau === 1 ? (i ? ganz(zufall, 1, 5) * 20 : ganz(zufall, 1, 9) * 2) : niveau === 2 ? ganz(zufall, 11, 44) * 2 : (i === 2 ? aus(zufall, [30, 50, 70, 90]) : ganz(zufall, 21, 49) * 2); return zahl(`die Hälfte von ${n}`, n / 2, null, { art: 'halbieren', n }); });
@@ -123,6 +129,8 @@ function verdoppeln(zufall, niveau) {
     { typ: 'verdoppeln', titel: 'Verdopple.', teile: d },
     { typ: 'verdoppeln', titel: 'Halbiere.', teile: h },
     { typ: 'verdoppeln', titel: 'Fast verdoppeln: Nutze das Doppelte.', teile: [0, 1].map(() => { const n = ganz(zufall, niveau >= 2 ? 12 : 3, niveau >= 2 ? 40 : 9); return zahl(`${n} + ${n + 1}`, 2 * n + 1, null, { art: 'fastDoppelt', n }); }) },
+    // Gerade Zahlen lassen sich ohne Rest halbieren.
+    { typ: 'verdoppeln', titel: 'Gerade oder ungerade? Tippe.', teile: [0, 1, 2].map(() => { const n = ganz(zufall, niveau === 1 ? 2 : 11, niveau === 1 ? 20 : niveau === 2 ? 60 : 99); return waehle(String(n), GERADE, n % 2 ? 'ungerade' : 'gerade', { art: 'geradeUngerade', n }); }) },
   ];
 }
 
@@ -213,8 +221,21 @@ function laenge2(zufall, niveau) {
   a.push({ typ: 'laenge2', titel: `Ein Stift ist ${s1 + s2} cm lang, ein Radiergummi ${s2} cm.`, teile: [zahl('Wie viel länger ist der Stift?', s1, 'cm', { art: 'mehrAls', a: s1 + s2, b: s2, nameA: 'Stift', nameB: 'Radiergummi' })] });
   const l = mische([['Bleistift', 'cm'], ['Tür', 'm'], ['Daumen', 'cm'], ['Schulhof', 'm']], zufall).slice(0, 3);
   a.push({ typ: 'laenge2', titel: 'Misst man das in cm oder in m?', teile: l.map(([ding, e]) => waehle(ding, ['cm', 'm'], e, { art: 'einheitWahl', ding, e })) });
+  // Gewichte vergleichen: Dinge, die weit auseinanderliegen, ★★ die Waage mit gleich schweren Würfeln.
+  const p = [0, 1].map(() => { const i = ganz(zufall, 0, SCHWER.length - 3), j = ganz(zufall, i + 2, SCHWER.length - 1); return zufall() < 0.5 ? [SCHWER[i], SCHWER[j]] : [SCHWER[j], SCHWER[i]]; });
+  a.push({ typ: 'laenge2', titel: 'Was ist schwerer?', teile: p.map(([x, y]) => { const schwer = SCHWER.indexOf(x) > SCHWER.indexOf(y) ? x : y; return waehle(`${x} oder ${y}`, [x, y], schwer, { art: 'schwerer', schwer, leicht: schwer === x ? y : x }); }) });
+  if (niveau >= 2) {
+    const li = ganz(zufall, 2, 9), re = aus(zufall, [li + ganz(zufall, 1, 6), Math.max(1, li - ganz(zufall, 1, li - 1))]);
+    a.push({ typ: 'laenge2', titel: `Auf der Waage liegen links ${li} Würfel und rechts ${re} Würfel. Jeder Würfel wiegt gleich viel.`, teile: [
+      waehle('Welche Seite ist schwerer?', ['links', 'rechts'], li > re ? 'links' : 'rechts', { art: 'waageSeite', li, re }),
+      zahl('Wie viele Würfel musst du auf die leichtere Seite legen, damit beide gleich schwer sind?', Math.abs(li - re), null, { art: 'waageAusgleich', li, re }),
+    ] });
+  }
   return a;
 }
+
+// Vom Leichten zum Schweren: jedes Ding wiegt deutlich mehr als das davor.
+const SCHWER = ['Feder', 'Bleistift', 'Apfel', 'Buch', 'Katze', 'Fahrrad', 'Kuh', 'Auto', 'Elefant'];
 
 // ---------- Formen und Körper
 
@@ -234,7 +255,7 @@ function formen2(zufall, niveau) {
 
 // ---------- Strichlisten und Diagramme
 
-const strich = (n) => `${'||||| '.repeat(Math.floor(n / 5))}${'|'.repeat(n % 5)}`.trim();
+export const strich = (n) => `${'||||| '.repeat(Math.floor(n / 5))}${'|'.repeat(n % 5)}`.trim();
 
 function daten2(zufall, niveau) {
   const a = [];
@@ -251,6 +272,12 @@ function daten2(zufall, niveau) {
   ] });
   const h = ganz(zufall, 2, 3), p = ganz(zufall, 2, 3);
   a.push({ typ: 'daten2', titel: `${aus(zufall, KINDER)} hat ${h} Hosen und ${p} T-Shirts.`, teile: [zahl('Wie viele Paare aus Hose und T-Shirt gibt es?', h * p, null, { art: 'kombiPaare', h, p })] });
+  // Zufall: Kugeln im Sack, ★★★ welche Farbe eher.
+  const [f1, f2, f3] = mische(FARBEN, zufall), n1 = ganz(zufall, 2, 6), n2 = ganz(zufall, 2, 5);
+  const im = [[f1, n1], [f2, n2]];
+  a.push({ typ: 'daten2', titel: `Im Sack sind ${n1} ${f1[1]} und ${n2} ${f2[1]} Kugeln. Du ziehst eine, ohne hinzusehen.`, bild: { art: 'kugeln', farben: im.map(([f, k]) => [f[2], k]) },
+    teile: mische([f1, f3, ...(niveau >= 2 ? [f2] : [])], zufall).map((f) => { const k = im.find(([g]) => g === f)?.[1] ?? 0; return waehle(`Du ziehst eine ${f[1]} Kugel.`, CHANCE, k ? 'möglich' : 'unmöglich', { art: 'chance', farbe: f[1], anzahl: k, gesamt: n1 + n2 }); }) });
+  if (niveau >= 3) a.push({ typ: 'daten2', titel: 'Ein Spielwürfel hat die Augen 1 bis 6.', teile: mische([['Du würfelst eine 7.', 'unmöglich', 'gibt es nicht'], ['Du würfelst eine Zahl kleiner als 7.', 'sicher', 'sind alle'], [`Du würfelst eine ${ganz(zufall, 1, 6)}.`, 'möglich', 'ist eine von sechs']], zufall).map(([t, r, warum]) => waehle(t, CHANCE, r, { art: 'wuerfelChance', satz: t, warum })) });
   return a;
 }
 
@@ -293,7 +320,26 @@ function sach2(zufall, niveau) {
   return a;
 }
 
-const BAUER = { zahlen100, plus100, ergaenzen100, verdoppeln, einmaleins2, strahl100, geld2, uhr2, laenge2, formen2, daten2, muster2, sach2 };
+// ---------- Lage und Spiegeln
+
+// Wege im Plan (je Stern ein Zug mehr), Nachbarfelder, eine Figur an der Spiegelachse: wie viele Kästchen mit dem
+// Spiegelbild, ★★ in welcher Spalte es liegt.
+function lage2(zufall, niveau) {
+  const a = [], breite = 5, hoehe = 4;
+  const w = [0, 1].map(() => weg(zufall, breite, hoehe, niveau));
+  a.push({ typ: 'lage2', titel: 'Im Plan hat jedes Feld eine Zahl. Geh den Weg. Wo landest du?', bild: { art: 'plan', breite, hoehe }, untereinander: true, teile: w.map((x) => zahl(`Start auf ${x.start}: ${x.zuege.map(([n, r]) => `${n} nach ${r}`).join(', dann ')}.`, x.ziel, null, { art: 'planWeg', breite, ...x })) });
+  const x0 = ganz(zufall, 1, breite - 2), y0 = ganz(zufall, 1, hoehe - 2), f = planFeld(breite, x0, y0);
+  const wo = { rechts: 'rechts', links: 'links', oben: 'darüber', unten: 'darunter' };
+  a.push({ typ: 'lage2', titel: `Welches Feld liegt direkt neben Feld ${f}?`, bild: { art: 'plan', breite, hoehe, start: f }, teile: mische(Object.keys(wo), zufall).slice(0, niveau === 1 ? 2 : 3).map((r) => zahl(wo[r], planFeld(breite, x0 + RICHTUNG[r][0], y0 + RICHTUNG[r][1]), null, { art: 'planNachbar', breite, feld: f, richtung: r })) });
+  const achse = 4, halb = halbeFigur(zufall, achse, 4, niveau + 2), links = Math.min(...halb.map(([x]) => x));
+  a.push({ typ: 'lage2', titel: 'Die rote Linie ist die Spiegelachse. Ergänze die Figur im Kopf.', bild: { art: 'gitter', breite: 8, hoehe: 4, felder: halb, achse }, teile: [
+    zahl('Wie viele Kästchen sind dann gefärbt?', 2 * halb.length, null, { art: 'spiegelKaestchen', n: halb.length }),
+    ...(niveau >= 2 ? [zahl('Das Kästchen ganz links: In welcher Spalte liegt sein Spiegelbild?', 2 * achse - links, null, { art: 'spiegelSpalte', x: links + 1, achse })] : []),
+  ] });
+  return a;
+}
+
+const BAUER = { zahlen100, plus100, ergaenzen100, verdoppeln, einmaleins2, strahl100, geld2, uhr2, laenge2, formen2, daten2, muster2, sach2, lage2 };
 
 export function baueSeite(typ, niveau, zufall, nr = TYPEN[typ].buch) {
   if (!BAUER[typ]) throw new Error(`Unbekannter Aufgabentyp: ${typ}`);

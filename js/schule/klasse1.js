@@ -1,10 +1,13 @@
 // Klasse 1 (docs/schule.md#klasse-1), am Hamburger Bildungsplan Mathematik Grundschule ausgerichtet: Zählen und
-// Zahlen bis 20, Zerlegen, Plus und Minus bis 10 und bis 20, Zahlenstrahl, Formen, Muster, Geld, volle Stunden und
-// Rechengeschichten. Kinder in Klasse 1 lesen noch nicht sicher: Frau Eule liest jede Aufgabe vor
+// Zahlen bis 20, Zerlegen, Plus und Minus bis 10 und bis 20, Zahlenstrahl, Formen, Muster, Geld, volle Stunden,
+// Rechengeschichten, Lage und Spiegeln, Daten und Zufall. Kinder in Klasse 1 lesen noch nicht sicher: Frau Eule liest jede Aufgabe vor
 // (js/schule/vorlesen.js), die Sätze sind kurz, viele Aufgaben haben ein Bild (Zwanzigerfeld), eine Seite hat
 // höchstens vier Aufgaben. Dieselbe Form wie js/schule/aufgaben.js. Rein: der Zufall kommt von außen.
 import { ganz, aus, mische, zahl, waehle, ohneDoppelte } from './bausteine.js';
 import { VERGLEICH } from './einfach.js';
+import { RICHTUNG, planFeld, weg, CHANCE, FARBEN } from './weitere.js';
+import { halbeFigur } from './raum.js';
+import { strich } from './klasse2.js';
 
 export const maxNiveau = () => 3;
 
@@ -20,6 +23,8 @@ export const TYPEN = {
   geld1: { name: 'Geld bis 20', buch: 36, start: 1, braucht: ['plus10'] },
   uhr1: { name: 'Volle Stunden', buch: 40, start: 1, braucht: [] },
   geschichten1: { name: 'Rechengeschichten', buch: 44, start: 1, braucht: ['plus10'] },
+  lage1: { name: 'Lage und Spiegeln', buch: 48, start: 1, braucht: [] },
+  daten1: { name: 'Daten und Zufall', buch: 52, start: 1, braucht: [] },
 };
 export const TYP_IDS = Object.keys(TYPEN);
 
@@ -235,7 +240,59 @@ function geschichten1(zufall, niveau) {
   return a;
 }
 
-const BAUER = { zaehlen20, vergleichen1, zerlegen, plus10, plus20, strahl20, formen1, muster1, geld1, uhr1, geschichten1 };
+// ---------- Lage und Spiegeln
+
+// Links, rechts, oben, unten im Plan mit Zahlen (die Zahl des Feldes ist die Antwort), ★★★ ein Weg mit einem Zug,
+// dazu eine Figur am Spiegel: Wie viele Kästchen sind es mit dem Spiegelbild, ★★ in welcher Spalte liegt es?
+const WO = { rechts: 'rechts daneben', links: 'links daneben', oben: 'darüber', unten: 'darunter' };
+
+function lage1(zufall, niveau) {
+  const a = [], breite = 4, hoehe = 4;
+  const x0 = ganz(zufall, 1, 2), y0 = ganz(zufall, 1, 2), f = planFeld(breite, x0, y0);
+  const richtungen = niveau === 1 ? mische(['rechts', 'links'], zufall) : mische(Object.keys(WO), zufall).slice(0, 3);
+  a.push({ typ: 'lage1', titel: `Jedes Feld hat eine Zahl. Was steht neben der ${f}?`, bild: { art: 'plan', breite, hoehe, start: f }, teile: richtungen.map((r) => zahl(WO[r], planFeld(breite, x0 + RICHTUNG[r][0], y0 + RICHTUNG[r][1]), null, { art: 'lageNachbar', breite, feld: f, richtung: r })) });
+  if (niveau >= 3) {
+    const w = weg(zufall, breite, hoehe, 1), [[n, r]] = w.zuege;
+    a.push({ typ: 'lage1', titel: `Du stehst auf der ${w.start}.`, bild: { art: 'plan', breite, hoehe, start: w.start }, teile: [zahl(`Geh ${n} nach ${r}. Wo bist du?`, w.ziel, null, { art: 'planWeg', breite, ...w })] });
+  }
+  const achse = 3, halb = halbeFigur(zufall, achse, 3, niveau + 1), links = Math.min(...halb.map(([x]) => x));
+  a.push({ typ: 'lage1', titel: 'Die rote Linie ist ein Spiegel. Denk dir das Spiegelbild dazu.', bild: { art: 'gitter', breite: 6, hoehe: 3, felder: halb, achse }, teile: [
+    zahl('Wie viele Kästchen sind es dann?', 2 * halb.length, null, { art: 'spiegelKaestchen', n: halb.length }),
+    ...(niveau >= 2 ? [zahl('Das Kästchen ganz links: In welcher Spalte ist sein Spiegelbild?', 2 * achse - links, null, { art: 'spiegelSpalte', x: links + 1, achse })] : []),
+  ] });
+  return a;
+}
+
+// ---------- Daten und Zufall
+
+// Strichliste und Säulen lesen, ★★ zusammen und wie viele mehr; Kugeln im Sack: sicher, möglich, unmöglich (★ nur eine
+// Farbe im Sack, ★★ zwei), ★★★ welche Farbe eher.
+function daten1(zufall, niveau) {
+  const a = [];
+  const obst = mische(['Äpfel', 'Bananen', 'Birnen', 'Kirschen'], zufall).slice(0, 3), n = obst.map(() => ganz(zufall, 1, niveau === 1 ? 5 : 6));
+  a.push({ typ: 'daten1', titel: 'Welches Obst mögen die Kinder? Ein Strich ist ein Kind.', bild: { art: 'tabelle', kopf: ['Obst', 'Striche'], zeilen: obst.map((o, i) => [o, strich(n[i])]) }, teile: [
+    zahl(`Wie viele mögen ${obst[0]}?`, n[0], null, { art: 'strichliste', n: n[0], tier: obst[0] }),
+    ...(niveau >= 2 ? [zahl('Wie viele Kinder sind es zusammen?', n.reduce((x, y) => x + y, 0), null, { art: 'summeDaten', werte: n, namen: obst })] : []),
+  ] });
+  const farben = ['Rot', 'Blau', 'Gelb'], w = farben.map(() => ganz(zufall, 1, 8));
+  const [i1, i2] = [0, 1, 2].sort((p, q) => w[q] - w[p]);
+  a.push({ typ: 'daten1', titel: 'So viele Kinder mögen diese Farbe am liebsten.', bild: { art: 'saeulen', daten: farben.map((f, i) => [f, w[i]]), skala: 1 }, teile: [
+    zahl(`Wie viele mögen ${farben[1]}?`, w[1], null, { art: 'ablesen', name: farben[1], wert: w[1], skala: 1 }),
+    ...(niveau >= 2 && w[i1] !== w[i2] ? [zahl(`Wie viele mehr mögen ${farben[i1]} als ${farben[i2]}?`, w[i1] - w[i2], null, { art: 'mehrAls', a: w[i1], b: w[i2], nameA: farben[i1], nameB: farben[i2] })] : []),
+  ] });
+  const [f1, f2, f3] = mische(FARBEN, zufall), n1 = ganz(zufall, 2, 5), n2 = niveau === 1 ? 0 : ganz(zufall, 2, 4);
+  const im = [[f1, n1], ...(n2 ? [[f2, n2]] : [])];
+  const chance = (f) => { const k = im.find(([g]) => g === f)?.[1] ?? 0; return k === 0 ? 'unmöglich' : k === n1 + n2 ? 'sicher' : 'möglich'; };
+  a.push({ typ: 'daten1', titel: `Im Sack sind ${im.map(([f, k]) => `${k} ${f[1]}`).join(' und ')} Kugeln. Du ziehst eine, ohne hinzusehen.`, bild: { art: 'kugeln', farben: im.map(([f, k]) => [f[2], k]) },
+    teile: mische([f1, f3, ...(n2 ? [f2] : [])], zufall).map((f) => waehle(`Du ziehst eine ${f[1]} Kugel.`, CHANCE, chance(f), { art: 'chance', farbe: f[1], anzahl: im.find(([g]) => g === f)?.[1] ?? 0, gesamt: n1 + n2 })) });
+  if (niveau >= 3) {
+    const r = ganz(zufall, 2, 6), b = aus(zufall, [r, ganz(zufall, 2, 6)]);
+    a.push({ typ: 'daten1', titel: `Im Sack sind ${r} rote und ${b} blaue Kugeln.`, bild: { art: 'kugeln', farben: [['#d64545', r], ['#3b7dd8', b]] }, teile: [waehle('Welche Farbe ziehst du eher?', ['rot', 'blau', 'gleich'], r > b ? 'rot' : b > r ? 'blau' : 'gleich', { art: 'eher', rot: r, blau: b })] });
+  }
+  return a;
+}
+
+const BAUER = { zaehlen20, vergleichen1, zerlegen, plus10, plus20, strahl20, formen1, muster1, geld1, uhr1, geschichten1, lage1, daten1 };
 
 // Höchstens vier Aufgaben je Seite: Das Vorlesen braucht Zeit.
 export function baueSeite(typ, niveau, zufall, nr = TYPEN[typ].buch) {

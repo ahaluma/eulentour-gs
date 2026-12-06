@@ -52,7 +52,7 @@ export const TYPEN = {
   sachEinfach: { name: 'Sachaufgaben mit einem Schritt', buch: 142, start: 1, braucht: [], einfach: true, aus: ['sach2'] },
   geld: { name: 'Geld: Euro und Cent', buch: 148, start: 1, braucht: ['stellen'], aus: ['geld2'] },
   muster: { name: 'Muster und Zuordnungen', buch: 154, start: 1, braucht: [], aus: ['muster2'] },
-  lage: { name: 'Lage, Wege und Figuren', buch: 160, start: 1, braucht: [], aus: ['formen2'] },
+  lage: { name: 'Lage, Wege und Figuren', buch: 160, start: 1, braucht: [], aus: ['formen2', 'lage2'] },
   zufall: { name: 'Zufall: sicher, möglich, unmöglich', buch: 166, start: 1, braucht: [], aus: ['daten2'] },
 };
 export const TYP_IDS = Object.keys(TYPEN);

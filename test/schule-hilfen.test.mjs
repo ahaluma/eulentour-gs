@@ -268,3 +268,15 @@ test('Vorgriff auf Klasse 4: Sternseiten sind lösbar, haben Hilfen, und es gibt
   for (const t of sterne) s.niveau[t] = 4;
   for (let i = 0; i < 5; i++) assert.ok(planeSeiten(s).filter((x) => s.niveau[x.typ] >= 4).length <= 1);
 });
+
+test('Die neuen Rechenarten aus dem Bildungsplan erkennen ihre typischen Fehler', () => {
+  const teil = (art, w, antwort) => ({ text: '', antwort, art: 'zahl', hilfe: { art, ...w } });
+  const fehler = (t, x) => hilfeNach(t, 1, x).fehler ?? '';
+  assert.match(fehler(teil('lageNachbar', { breite: 4, feld: 7, richtung: 'rechts' }, 8), 6), /Andersherum/);
+  assert.match(fehler(teil('waageAusgleich', { li: 4, re: 7 }, 3), 7), /nur eine Seite/);
+  assert.match(fehler(teil('flaecheVergroessert', { l: 4, b: 2, f: 3 }, 72), 24), /Jede Seite/);
+  assert.match(fehler(teil('verkleinern', { cm: 18, f: 2, wie: 'halb so groß' }, 9), 36), /geteilt/);
+  assert.match(hilfeNach(teil('vergroessern', { cm: 4, f: 3 }, 12), 2).text, /4 \+ 4 \+ 4/);
+  const pruefen = { text: 'Stimmt das?', antwort: 'falsch', art: 'wahl', hilfe: { art: 'rechnungPruefen', x: 17146, y: 17923, op: '+', gezeigt: 24069 } };
+  assert.equal(hilfeNach(pruefen, 3).text, '17146 + 17923 = 35069, da stand 24069, also falsch');
+});
