@@ -4,6 +4,10 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Memory zählt die Tipps
+
+- Nach dem Memory steht, wie viele Tipps es waren und wie viele davon mehr als nötig (nötig sind zwei je Paar, also 16), dazu der beste Wert bisher. Die Zahl wird mit jedem Spiel gespeichert und steht im Notenheft hinter den letzten Zeiten.
+
 ### Frau Eule hilft bei hängenden Themen und stuft gerechter ein
 
 - Hakt ein Thema schon auf einem Stern, übt das Kind abwechselnd die Grundlage dazu aus der Klasse davor, etwa „Plus und Minus bis 100“ für Kopfrechnen. An der Tafel steht dann „Grundlage“.

@@ -404,12 +404,13 @@ export function verbucheHeft(schule, seite, w, note_, datum) {
   if (schule.hefte.length > HEFTE_MAX) schule.hefte.splice(0, schule.hefte.length - HEFTE_MAX);
 }
 
-// Ein Pausenspiel. ms: Zeit bis zum Ende, fehler: Fehlversuche (Memory: Züge ohne Paar).
-export function verbucheSpiel(schule, spiel, { ms, fehler, zuege }, datum) {
+// Ein Pausenspiel. ms: Zeit bis zum Ende, fehler: Fehlversuche (Memory: Züge ohne Paar). Memory bringt dazu
+// tipps (alle Tipps auf Karten) und mehrTipps (wie viele über dem Minimum von zwei je Paar).
+export function verbucheSpiel(schule, spiel, { ms, fehler, zuege, tipps, mehrTipps }, datum) {
   const s = (schule.spiele[spiel] ??= { zeiten: [] });
   const vorher = s.best ?? null, rekord = vorher == null || ms < vorher.ms;
   if (rekord) s.best = { ms, fehler, datum };
-  s.zeiten.push({ ms, fehler, ...(zuege != null ? { zuege } : {}), datum });
+  s.zeiten.push({ ms, fehler, ...(zuege != null ? { zuege } : {}), ...(tipps != null ? { tipps, mehrTipps } : {}), datum });
   if (s.zeiten.length > ZEITEN_MAX) s.zeiten.splice(0, s.zeiten.length - ZEITEN_MAX);
   s.gespielt = (s.gespielt ?? 0) + 1;
   return { rekord, vorher };

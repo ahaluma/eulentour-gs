@@ -15,7 +15,7 @@ export function notenheftHtml(schule) {
   const typen = TYP_IDS.map((t) => ({ t, ...typStand(schule, t) }));
   const spiel = (s, name) => {
     const x = schule.spiele[s] ?? { zeiten: [] };
-    return `<tr><td>${name}</td><td>${x.best ? sekunden(x.best.ms) : '–'}</td><td>${x.gespielt ?? 0}</td><td>${x.zeiten.slice(-5).reverse().map((z) => sekunden(z.ms)).join(' · ') || '–'}</td></tr>`;
+    return `<tr><td>${name}</td><td>${x.best ? sekunden(x.best.ms) : '–'}</td><td>${x.gespielt ?? 0}</td><td>${x.zeiten.slice(-5).reverse().map((z) => sekunden(z.ms) + (z.mehrTipps != null ? ` (+${z.mehrTipps} Tipps)` : '')).join(' · ') || '–'}</td></tr>`;
   };
   const st = sternStand(schule), n = st.naechste;
   const weg = !n ? '' : st.bereit ? `Bereit für Klasse ${n}: Alle ${st.von} Sternthemen sitzen.` : `Auf dem Weg zu Klasse ${n}: ${st.sitzt} von ${st.von} Sternthemen sitzen. Ein Thema bekommt den vierten Stern (Stoff aus Klasse ${n}), wenn es mit Note 2 oder besser sitzt.`;
@@ -26,7 +26,7 @@ export function notenheftHtml(schule) {
     ${seiten.slice(-10).reverse().map((s) => `<tr><td>${s.datum.split('-').reverse().slice(0, 2).join('.')}.</td><td>${s.nr}</td><td>${esc(seitenName(s.typ))}</td><td>${String(s.punkte).replace('.', ',')} / ${s.max}</td><td class="note">${s.note}</td></tr>`).join('')}</table>` : '<p>Noch keine Seite.</p>'}
     ${schule.hefte?.length ? `<h3>Korrigierte Seiten zum Nachschauen</h3>${heftSeitenHtml(schule)}` : ''}
     <h3>Pause</h3><table><tr><th>Spiel</th><th>Rekord</th><th>Gespielt</th><th>Zuletzt</th></tr>${spiel('memory', 'Memory')}${spiel('doppelt', 'Doppelt')}</table>
-    <p class="leise">Note je Thema: Durchschnitt der letzten fünf Seiten. Gesamtnote: Durchschnitt der Themen. 1. Versuch: Anteil der Antworten, die gleich beim ersten Mal stimmten (letzte fünf Seiten). Notenschlüssel: ab 95 % eine 1, ab 80 % eine 2, ab 65 % eine 3, ab 50 % eine 4, ab 25 % eine 5.</p></div>`;
+    <p class="leise">Note je Thema: Durchschnitt der letzten fünf Seiten. Gesamtnote: Durchschnitt der Themen. 1. Versuch: Anteil der Antworten, die gleich beim ersten Mal stimmten (letzte fünf Seiten). Memory: in Klammern, wie viele Tipps mehr als nötig waren (nötig sind zwei je Paar). Notenschlüssel: ab 95 % eine 1, ab 80 % eine 2, ab 65 % eine 3, ab 50 % eine 4, ab 25 % eine 5.</p></div>`;
 }
 
 // Die korrigierten Seiten, neueste zuerst: im Notenheft und auf dem eigenen Knopf „Meine Seiten“ des Kindes.

@@ -13,7 +13,7 @@ import { MITSCHUELER, LEHRERIN, neuerLaerm, sagtWas, darfReden, naechsterSpreche
 import { zaehle, istPause, bisPause, pauseNoch, zeitUm, uhrText, tagVon } from './zeit.js';
 import { SPIELER } from '../basis/besetzung.js';
 import { klassenzimmer, kopf, PLAETZE, MEIN_PLATZ, LEHRERIN_PULT, LEHRERIN_TAFEL, NACHBAR } from './bilder.js';
-import { memoryKarten, doppeltKarten, gemeinsam, doppeltZeit, DOPPELT } from './spiele.js';
+import { memoryKarten, doppeltKarten, gemeinsam, doppeltZeit, DOPPELT, memoryMinTipps, mehrTipps } from './spiele.js';
 import { BILD } from '../basis/hausdinge.js';
 import { bildProzent } from '../basis/bildkarte.js';
 
@@ -475,6 +475,7 @@ export class Schule {
     this.ergebnisOffen = true;
     karte.innerHTML = `<div class="pausenwahl"><h2>${rekord ? 'Neuer Rekord!' : 'Geschafft'}</h2>
       <p class="gross">${sekunden(ergebnis.ms)}</p><p>${spiel === 'memory' ? `${ergebnis.zuege} Züge, ${ergebnis.fehler} ohne Paar` : `${ergebnis.fehler} Fehler (je 2 s dazu)`}</p>
+      ${spiel === 'memory' ? this.tippZeile(ergebnis) : ''}
       <p>${rekord && vorher ? `Alter Rekord: ${sekunden(vorher.ms)}` : !rekord ? `Rekord: ${sekunden(this.schule.spiele[spiel].best.ms)}` : ''}</p>
       <p class="leise">Zuletzt: ${zeiten.map((z) => sekunden(z.ms)).join(' · ')}</p>
       <div class="reihe mitte">${noch ? '<button type="button" id="nochEins">Noch ein Spiel</button>' : ''}<button type="button" class="abgeben" id="zurueck">${noch ? 'Ins Klassenzimmer' : 'Pause vorbei: zurück an die Arbeit'}</button></div></div>`;
@@ -917,13 +918,14 @@ export class Schule {
     karte.innerHTML = `<div class="spielfeld"><div class="anzeige"><span>Memory</span><span id="zeit">0,0 s</span><span id="zuege">0 Züge</span></div>
       <div class="memory">${karten.map((b, i) => `<button type="button" class="mkarte" data-i="${i}"><span class="vorn">${bildchen(b)}</span></button>`).join('')}</div></div>`;
     return new Promise((fertig) => {
-      let start = null, offen = [], paare = 0, zuege = 0, fehler = 0, sperre = false;
+      let start = null, offen = [], paare = 0, zuege = 0, fehler = 0, tipps = 0, sperre = false;
       const anzeige = setInterval(() => { if (start) karte.querySelector('#zeit').textContent = sekunden(this.jetzt() - start); }, 100);
       this.spielEnde = () => { clearInterval(anzeige); fertig(null); }; // abgebrochen, wenn die Schulzeit um ist
       for (const k of karte.querySelectorAll('.mkarte')) {
         k.onclick = () => {
           if (sperre || k.classList.contains('auf')) return;
           start ??= this.jetzt();
+          tipps += 1;
           k.classList.add('auf');
           offen.push(k);
           if (offen.length < 2) return;
@@ -937,7 +939,7 @@ export class Schule {
             paare += 1;
             if (paare === karten.length / 2) {
               clearInterval(anzeige);
-              setTimeout(() => fertig({ ms: this.jetzt() - start, fehler, zuege }), 500 * this.tempo);
+              setTimeout(() => fertig({ ms: this.jetzt() - start, fehler, zuege, tipps, mehrTipps: mehrTipps(tipps, karten.length / 2) }), 500 * this.tempo);
             }
           } else {
             fehler += 1;
@@ -947,6 +949,13 @@ export class Schule {
         };
       }
     });
+  }
+
+  // Nach dem Memory: wie viele Tipps es waren und wie viele davon mehr als nötig, dazu der beste Wert bisher.
+  tippZeile({ tipps, mehrTipps: mehr }) {
+    const bisher = this.schule.spiele.memory.zeiten.filter((z) => z.mehrTipps != null).map((z) => z.mehrTipps);
+    const bester = bisher.length > 1 ? Math.min(...bisher) : null;
+    return `<p>${tipps} Tipps, ${mehr ? `${mehr} mehr als nötig` : 'kein einziger zu viel'} (mindestens ${memoryMinTipps()})${bester != null ? ` · Bester Wert: ${bester === 0 ? 'keiner zu viel' : `${bester} mehr`}` : ''}</p>`;
   }
 
   // Doppelt: Zwei Karten, genau ein Bild ist auf beiden. Tippen auf das Bild, dann kommt die nächste Karte.

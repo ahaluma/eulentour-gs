@@ -26,7 +26,7 @@ Für die Grundschule, Klasse für Klasse; Klasse 1 bis 4 sind da. Die Aufgaben r
 
    **Auf dem Smartphone steht das Heft immer hochkant** (`#quer.hochkant` in `css/schule.css`): oben das Blatt über die ganze Breite, darunter Flüstern und Ziffernblock, gut mit dem Daumen zu erreichen; das Klassenzimmer ist so lange weg. Hält das Kind das Telefon quer (Höhe bis 520 Pixel), dreht sich das Heft um 90 Grad zurück, sodass es zum Rechnen das Telefon hochkant nimmt. Das Klassenzimmer bleibt quer, Tablets bleiben, wie sie sind. Lange Zahlwörter wie „einhundertneunundsiebzigtausenddreiundvierzig“ trennen an tausend, hundert und „und“ (`zahlwortHtml` in `js/schule/heftansicht.js`), statt unter das Antwortfeld zu laufen. Eine Lücke ist nur ein „?“ für sich; ein Fragezeichen am Satzende bleibt Satzzeichen.
 7. **Wertung.** Punkte je Aufgabe am Rand, unten Punkte, Note und ein kurzer Satz der Lehrerin.
-8. **Pause.** Siehe [Zeit und Pausen](#zeit-und-pausen). In der Pause spielt das Kind, wenn es will, ein Spiel allein auf Zeit: Memory (8 Paare) oder Doppelt (10 Runden, genau ein Bild auf beiden Karten, jeder falsche Tipp kostet 2 Sekunden; die Karten sind so groß wie möglich, und die Bilder liegen wie bei „Gleiches Bild finden“, `js/quer/bildkarte.js`). Bestzeit, die letzten 20 Zeiten und Fehler werden gespeichert.
+8. **Pause.** Siehe [Zeit und Pausen](#zeit-und-pausen). In der Pause spielt das Kind, wenn es will, ein Spiel allein auf Zeit: Memory (8 Paare) oder Doppelt (10 Runden, genau ein Bild auf beiden Karten, jeder falsche Tipp kostet 2 Sekunden; die Karten sind so groß wie möglich, und die Bilder liegen wie bei „Gleiches Bild finden“, `js/quer/bildkarte.js`). Bestzeit, die letzten 20 Zeiten und Fehler werden gespeichert. Beim Memory zählt das Spiel außerdem jeden Tipp auf eine Karte und vergleicht mit dem Minimum von zwei Tipps je Paar (16 bei 8 Paaren, `mehrTipps` in `js/schule/spiele.js`): Nach dem Spiel steht etwa „40 Tipps, 24 mehr als nötig (mindestens 16)“ und der beste Wert bisher, im Notenheft steht die Zahl in Klammern hinter den letzten Zeiten.
 9. **Schluss.** Die Lehrerin verabschiedet sich, die Noten der Stunde stehen auf einer Karte, dazu „Notenheft“ und „Noch eine Stunde“. Ist die Schulzeit für heute um, steht dort „Schulzeit für heute um“ und nur „Notenheft“.
 
 ## Zeit und Pausen
@@ -174,7 +174,7 @@ daten.profile[i].schule = { version: 1, name, klasse: 3, start: 'normal', angele
   stunden, leihen: { Fiete: { ja, nein, zuletzt } },
   figur,                                           // Profilbild, eins der neun Tiere
   proTag, zeit: { tag, ms },                       // Schulzeit pro Tag in Minuten, heute schon in der Schule
-  spiele: { memory: { zeiten: [{ ms, fehler, zuege, datum }], best, gespielt }, doppelt: { … } } }
+  spiele: { memory: { zeiten: [{ ms, fehler, zuege, tipps, mehrTipps, datum }], best, gespielt }, doppelt: { … } } }
 ```
 
 Eltern, die selbst üben, haben denselben Stand unter `daten.elternSchule`; für sie gilt keine Schulzeit pro Tag. Wie die Gerätedaten darum herum aussehen, steht in [Technik](technik.md#speicher).

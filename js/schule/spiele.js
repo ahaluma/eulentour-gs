@@ -13,6 +13,11 @@ export function memoryKarten(zufall, paare = MEMORY_PAARE) {
   return mische([...bilder, ...bilder], zufall);
 }
 
+// Wie weit ein Memory vom besten möglichen Spiel weg ist: Wer bei jedem Zug ein Paar findet, braucht zwei Tipps je
+// Paar. Alles darüber sind Tipps, die das Kind mit mehr Glück oder besserem Merken gespart hätte.
+export const memoryMinTipps = (paare = MEMORY_PAARE) => paare * 2;
+export const mehrTipps = (tipps, paare = MEMORY_PAARE) => Math.max(0, tipps - memoryMinTipps(paare));
+
 // Doppelt: runden + 1 Karten mit je n Bildern. Zwei Karten nacheinander haben genau ein Bild gemeinsam, und
 // das gemeinsame Bild wechselt von Runde zu Runde.
 export function doppeltKarten(zufall, runden = DOPPELT.runden, n = DOPPELT.jeKarte) {
