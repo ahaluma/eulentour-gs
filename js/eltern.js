@@ -5,7 +5,7 @@ import { TIERE } from './basis/besetzung.js';
 import { gross } from './basis/sprache.js';
 import { notenheftHtml } from './schule/notenheft.js';
 import { gesamtNote, alsText, sternStand } from './schule/noten.js';
-import { SCHULALTER, klassenWahl, KLASSEN_HINWEIS, spieleElternSchule, SCHULZEIT_HINWEIS } from './schule/einstieg.js';
+import { SCHULALTER, klassenWahl, KLASSEN_HINWEIS, spieleElternSchule, SCHULZEIT_HINWEIS, START_TEXT } from './schule/einstieg.js';
 import { KLASSEN, KLASSEN_DA } from './schule/klassen.js';
 import { SCHULZEIT, proTag, schulzeitText } from './schule/zeit.js';
 import { nameVon, alterVon, geschlechtVon, figurVon, KINDER_MAX } from './kinder.js';
@@ -74,7 +74,7 @@ export function zeigeEltern(r, kind, bearbeiten = false, reiter = null) {
   if (bearbeiten) return zeigeProfilForm(r, e, kopf, kind);
   const s = kind.schule, name = esc(nameVon(kind));
   const zurueck = r.daten.profile.length > 1 || !r.laeuft ? '<button class="klein" id="alleKinder">Alle Kinder</button>' : '';
-  const profil = `<tr><th>Name</th><td>${name}</td></tr>${s.alter ? `<tr><th>Alter</th><td>${s.alter} Jahre</td></tr>` : ''}<tr><th>Klasse</th><td>${s.klasse}</td></tr>
+  const profil = `<tr><th>Name</th><td>${name}</td></tr>${s.alter ? `<tr><th>Alter</th><td>${s.alter} Jahre</td></tr>` : ''}<tr><th>Klasse</th><td>${s.klasse}</td></tr>${s.start ? `<tr><th>Start</th><td>${START_TEXT[s.start]}</td></tr>` : ''}
       <tr><th>Profilbild</th><td>${s.figur ? tiername(s.figur) : 'noch keins, das Kind wählt es beim nächsten Start'}</td></tr><tr><th>Schulzeit</th><td>${schulzeitText(proTag(s))} pro Tag</td></tr>
       <tr><th>Geschlecht</th><td>${GESCHLECHT[geschlechtVon(kind)] ?? 'nicht gewählt'}</td></tr><tr><th>Stunden</th><td>${s.stunden}</td></tr>`;
   const teile = {

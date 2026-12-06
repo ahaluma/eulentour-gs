@@ -184,7 +184,7 @@ export class Rahmen {
   setzeZurueck(kind, heute = new Date()) {
     if (!this.daten.profile.includes(kind)) return null;
     const alt = kind.schule;
-    const neu = legeSchuleAn(this, alt.name, heute, alt.alter ?? null, alt.geschlecht ?? null, kind, { figur: alt.figur, proTag: alt.proTag, klasse: alt.klasse });
+    const neu = legeSchuleAn(this, alt.name, heute, alt.alter ?? null, alt.geschlecht ?? null, kind, { figur: alt.figur, proTag: alt.proTag, klasse: alt.klasse, start: alt.start ?? 'stark' });
     nachAenderung(this);
     return neu;
   }

@@ -37,7 +37,8 @@ test('Hilfe 1 verrät nie das Ergebnis, die Lösung endet mit ihm, und nichts is
       for (const x of t.antwort) assert.match(l, alsZahl(x), `${t.hilfe.art}: ${l}`);
       continue;
     }
-    if (!alsZahl(t.antwort).test(t.text)) assert.doesNotMatch(h1, alsZahl(t.antwort), `${t.hilfe.art} verrät: ${h1} (${t.text})`);
+    // Bei Knöpfen zum Wählen darf Hilfe 1 die Knöpfe erklären („sicher“, „möglich“, „unmöglich“).
+    if (t.art !== 'wahl' && !alsZahl(t.antwort).test(t.text)) assert.doesNotMatch(h1, alsZahl(t.antwort), `${t.hilfe.art} verrät: ${h1} (${t.text})`);
     assert.match(l, new RegExp(`(^|[^0-9])${t.antwort}( Cent| cm| min| g| m)?$`), `${t.hilfe.art}: ${l} soll mit ${t.antwort} enden`);
   }
 });

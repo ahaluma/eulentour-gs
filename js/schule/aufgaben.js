@@ -15,6 +15,8 @@ import { mauern, daten } from './mauern.js';
 import { formen, wuerfel } from './raum.js';
 import { VORGRIFF_BAUER, hatVorgriff } from './vorgriff.js';
 import { glattSeite } from './glatt.js';
+import { EINFACH_BAUER } from './einfach.js';
+import { WEITERE_BAUER } from './weitere.js';
 
 export const NIVEAUS = [1, 2, 3];
 // Niveau 4 ist der Vorgriff auf Klasse 4 (js/schule/vorgriff.js); es gibt ihn nur bei einigen Typen.
@@ -42,6 +44,16 @@ export const TYPEN = {
   daten: { name: 'Diagramme und Zufall', buch: 106, start: 1, braucht: ['kopf'] },
   formen: { name: 'Symmetrie und Flächen', buch: 112, start: 1, braucht: ['einmaleins'] },
   koerper: { name: 'Würfel und Körper', buch: 118, start: 1, braucht: ['kopf'] },
+  // Die einfachen Teile (js/schule/einfach.js, einfach: Grundlagen, mit denen ein Kind mit Start „leicht“ beginnt) und
+  // weitere Themen des Bildungsplans (js/schule/weitere.js).
+  ordnen: { name: 'Zahlen bis 1000 vergleichen und zählen', buch: 124, start: 1, braucht: [], einfach: true },
+  schritte: { name: 'Plus und Minus Schritt für Schritt', buch: 130, start: 1, braucht: [], einfach: true },
+  reihen: { name: 'Einmaleins-Reihen', buch: 136, start: 1, braucht: [], einfach: true },
+  sachEinfach: { name: 'Sachaufgaben mit einem Schritt', buch: 142, start: 1, braucht: [], einfach: true },
+  geld: { name: 'Geld: Euro und Cent', buch: 148, start: 1, braucht: ['stellen'] },
+  muster: { name: 'Muster und Zuordnungen', buch: 154, start: 1, braucht: [] },
+  lage: { name: 'Lage, Wege und Figuren', buch: 160, start: 1, braucht: [] },
+  zufall: { name: 'Zufall: sicher, möglich, unmöglich', buch: 166, start: 1, braucht: [] },
 };
 export const TYP_IDS = Object.keys(TYPEN);
 // Der Name über einer Seite (nur Klasse 3; für alle Klassen js/schule/klassen.js).
@@ -406,7 +418,7 @@ function sach(zufall, niveau) {
   return a;
 }
 
-const BAUER = { stellen, glatt: glattSeite, nachbarn, strahl, kopf, schriftlich, abziehen, einmaleins, halbschriftlich, raetsel, alle, sach, zeit, groessen, mauern, daten, formen, koerper: wuerfel };
+const BAUER = { stellen, glatt: glattSeite, nachbarn, strahl, kopf, schriftlich, abziehen, einmaleins, halbschriftlich, raetsel, alle, sach, zeit, groessen, mauern, daten, formen, koerper: wuerfel, ...EINFACH_BAUER, ...WEITERE_BAUER };
 
 // Eine Übungsseite: die Aufgaben eines Typs auf einem Niveau. Jede Seite hat höchstens fünf Aufgaben.
 export function baueSeite(typ, niveau, zufall, nr = TYPEN[typ].buch) {

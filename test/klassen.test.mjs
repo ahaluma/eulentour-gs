@@ -90,3 +90,42 @@ test('Antworten zum Wählen: ein Knopf ist die Antwort, ein Punkt', () => {
   const w = werteVersuche({ aufgaben: [{ teile: [t] }] }, [[{ fehlversuche: 1, richtig: true }]]);
   assert.equal(w.punkte, 0.5);
 });
+
+test('Start leicht, normal, stark: Niveau zu Beginn und was zuerst drankommt', async () => {
+  const { planeSeiten, startNiveau } = await import('../js/schule/noten.js');
+  const { TYPEN } = await import('../js/schule/aufgaben.js');
+  assert.deepEqual(['leicht', 'normal', 'stark'].map((s) => startNiveau(s, 3)), [1, 2, 3]);
+  const leicht = neueSchule('Mia', { klasse: 3, angelegt: '2026-12-01', start: 'leicht' });
+  assert.ok(Object.values(leicht.niveau).every((n) => n === 1));
+  const [erste, zweite] = planeSeiten(leicht);
+  assert.ok(TYPEN[erste.typ].einfach && TYPEN[zweite.typ].einfach, `${erste.typ}, ${zweite.typ}`);
+  const stark = neueSchule('Mia', { klasse: 3, angelegt: '2026-12-01', start: 'stark' });
+  assert.equal(stark.niveau.stellen, 3);
+  assert.ok(!TYPEN[planeSeiten(stark)[0].typ].einfach);
+  // Ein alter Stand ohne Start bekommt die Grundlagen zuletzt, wie ein starkes Kind.
+  const alt = neueSchule('Mia', { klasse: 3, angelegt: '2026-12-01' });
+  delete alt.start;
+  assert.ok(!TYPEN[planeSeiten(alt)[1].typ].einfach);
+});
+
+test('Typische Fehler der neuen Typen bekommen einen gezielten Satz', async () => {
+  const { hilfeNach } = await import('../js/schule/hilfen.js');
+  const teil = (art, w, antwort) => ({ text: '', antwort, art: 'zahl', hilfe: { art, ...w } });
+  const fehler = (t, x) => hilfeNach(t, 1, x).fehler ?? '';
+  assert.match(fehler(teil('tausenderbuch', { n: 347, wort: 'unter', d: 10 }, 357), 348), /10 mehr/);
+  assert.match(fehler(teil('euroCent', { e: 3, c: 45 }, 345), 75), /100 Cent/);
+  assert.match(fehler(teil('sach1', { op: '−', a: 80, b: 25, wort: 'weg' }, 55), 105), /minus/);
+  assert.match(fehler(teil('tausch', { x: 7, y: 3 }, 7), 21), /fehlt/);
+  assert.match(fehler(teil('figurFolge', { a: 3, d: 2, n: 6 }, 13), 15), /Schritte/);
+});
+
+test('Wege im Plan bleiben im Plan und landen auf dem richtigen Feld', async () => {
+  const { baueSeite } = await import('../js/schule/aufgaben.js');
+  for (let saat = 1; saat <= 30; saat += 1) for (const n of [1, 2, 3]) {
+    for (const a of baueSeite('lage', n, zufallMit(saat)).aufgaben) for (const t of a.teile) {
+      if (t.hilfe.art !== 'planWeg') continue;
+      assert.ok(t.antwort >= 1 && t.antwort <= 20);
+      assert.equal(t.hilfe.zuege.length, n);
+    }
+  }
+});

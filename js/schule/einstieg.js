@@ -1,6 +1,9 @@
 // Der Weg in die Schule aus dem Rahmen (js/rahmen.js): Anlegen eines Schulkinds, Start und Notenheft. Ein
 // Schulkind ist ein Eintrag { schule } in daten.profile (js/kinder.js).
-import { neueSchule, wechsleKlasse } from './noten.js';
+import { neueSchule, wechsleKlasse, STARTS } from './noten.js';
+export { STARTS };
+export const START_TEXT = { leicht: 'Leicht', normal: 'Normal', stark: 'Stark' };
+export const START_HINWEIS = 'Wo das Kind anfängt. Leicht: alle Themen mit einem Stern, zuerst die Grundlagen. Stark: schwere Seiten von Anfang an. Danach richtet sich jedes Thema nach den Noten.';
 import { KLASSEN, KLASSEN_DA, klasseDa, klasseZumAlter, STANDARD_KLASSE } from './klassen.js';
 import { Schule, notenheftHtml } from './schule.js';
 import { heftSeitenHtml } from './notenheft.js';
@@ -31,8 +34,9 @@ export const SCHULZEIT_HINWEIS = 'So lange darf das Kind am Tag in die Schule, h
 // Ein neues Schulkind kommt zu den anderen Kindern dazu. Mit kind beginnt dieses Schulkind neu.
 // figur ist das Profilbild (eins der Tiere, SCHUL_FIGUREN), proTag die Schulzeit des Tages in Minuten.
 // klasse: die Klasse, die Eltern gewählt haben; ohne Wahl schlägt das Alter sie vor.
-export function legeSchuleAn(r, name, jetzt = new Date(), alter = null, geschlecht = null, kind = null, { figur = null, proTag: tag = null, klasse = null } = {}) {
-  const schule = neueSchule(name, { klasse: klasseDa(klasse) ? klasse : klasseZumAlter(alter), angelegt: heute(jetzt), alter, geschlecht });
+// start: leicht, normal oder stark (STARTS in js/schule/noten.js).
+export function legeSchuleAn(r, name, jetzt = new Date(), alter = null, geschlecht = null, kind = null, { figur = null, proTag: tag = null, klasse = null, start = 'normal' } = {}) {
+  const schule = neueSchule(name, { klasse: klasseDa(klasse) ? klasse : klasseZumAlter(alter), angelegt: heute(jetzt), alter, geschlecht, start });
   if (SCHUL_FIGUREN.includes(figur)) schule.figur = figur;
   if (SCHULZEIT.includes(tag)) schule.proTag = tag;
   if (kind) kind.schule = schule;

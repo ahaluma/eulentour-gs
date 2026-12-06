@@ -4,6 +4,12 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Klasse 3: die einfachen und fehlenden Teile
+
+- Acht neue Themen in Klasse 3: Zahlen bis 1000 vergleichen und zählen (mit <, > und = zum Tippen), Plus und Minus Schritt für Schritt, Einmaleins-Reihen, Sachaufgaben mit einem Schritt, Geld in Euro und Cent, Muster und Zuordnungen, Lage, Wege und Figuren im Plan, Zufall mit „sicher, möglich, unmöglich“. Alle mit Hilfe 1, Hilfe 2 und Lösung.
+- Beim Anlegen wählen Eltern den Start: Leicht (alles mit einem Stern, zuerst die Grundlagen), Normal oder Stark. Schulkinder von früher bleiben bei Stark.
+- Knöpfe zum Wählen stehen genau in der Lücke der Aufgabe.
+
 ### Klassen
 
 - Die Schule kennt jetzt Klassen mit eigenen Aufgabentypen. Eltern wählen die Klasse beim Anlegen, das Alter (jetzt 6 bis 10) schlägt sie vor; unter „Profil bearbeiten“ lässt sie sich wechseln. Noten und offene Seiten der alten Klasse bleiben dabei. Das Kind wechselt die Klasse nicht selbst; Eltern, die selbst üben, wählen sie auf ihrem Start.

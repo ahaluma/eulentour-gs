@@ -15,6 +15,17 @@ export function gitter({ breite, hoehe, felder, achse = null }) {
   return svg(breite * k + 20, hoehe * k + y0 + 10, s, 'Kästchengitter');
 }
 
+// Ein Plan mit nummerierten Feldern, Reihe für Reihe von links oben. start: ein Feld, das markiert ist.
+export function plan({ breite, hoehe, start = null }) {
+  const k = 52;
+  let s = '';
+  for (let y = 0; y < hoehe; y++) for (let x = 0; x < breite; x++) {
+    const n = y * breite + x + 1, an = n === start;
+    s += `<rect x="${10 + x * k}" y="${10 + y * k}" width="${k}" height="${k}" fill="${an ? '#ffe28a' : '#fff'}" stroke="#7a8a9a" stroke-width="2"/>${text(10 + x * k + k / 2, 10 + y * k + k / 2 + 8, n, { g: 22, w: an ? 800 : 600, f: an ? ROT : D })}`;
+  }
+  return svg(breite * k + 20, hoehe * k + 20, s, 'Plan mit Feldern');
+}
+
 const FORM = {
   Quadrat: ['M60 60H200V200H60Z', ['M130 40V220', 'M40 130H220', 'M50 50L210 210', 'M210 50L50 210']],
   Rechteck: ['M30 80H230V180H30Z', ['M130 60V200', 'M10 130H250']],

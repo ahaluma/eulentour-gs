@@ -12,6 +12,7 @@ Für die Grundschule, Klasse für Klasse; bisher ist Klasse 3 da, gebaut für st
 - Der Start zeigt das Klassenzimmer mit dem Profilbild, die Klasse, wie viel Schulzeit heute noch bleibt, „Los geht’s“, „Notenheft“, „Meine Seiten“, „Anderes Bild“ und „Zur Startseite“ (`zeigeSchulStart` in `js/schule/einstieg.js`). Ist die Schulzeit für heute um, ist „Los geht’s“ grau. Die Klasse wechselt das Kind nicht selbst; das machen die Eltern ([Klassen](#klassen)). Nur Eltern, die selbst üben, wählen sie hier, sobald es mehr als eine Klasse gibt.
 - **Profilbild:** Jedes Schulkind hat eins, eins der neun Tiere (`SCHUL_FIGUREN` in `js/schule/einstieg.js`; die zehn Smileys sind schon die Mitschüler). Eltern wählen es beim Anlegen und unter „Profil bearbeiten“. Wer noch keins hat, wählt es vor dem ersten Start selbst (`zeigeBildWahl`); ohne Bild geht es nicht in die Schule. Es steht in `schule.figur`.
 - **Eltern** können selbst üben: im Eltern-Blick „Selbst üben“, mit eigenem Notenheft (`daten.elternSchule`), das für kein Kind zählt ([Eltern](eltern.md#selbst-üben)).
+- **Start:** Eltern wählen beim Anlegen, wo das Kind anfängt (`schule.start`, `STARTS` in `js/schule/noten.js`): „Leicht“ beginnt jeden Typ auf ★ und bringt die Grundlagen zuerst (Vergleichen und Zählen, Schritt für Schritt, Einmaleins-Reihen, Sachaufgaben mit einem Schritt). „Normal“ beginnt höchstens auf ★★. „Stark“ beginnt mit dem Startniveau jedes Typs, die Grundlagen kommen dann zuletzt als Wiederholung. Ein Schulkind von früher, ohne `start`, gilt als stark. Danach richtet sich jeder Typ nach den Noten.
 - **Zum Ausprobieren:** `?probe` spielt eine Stunde, ohne Schulkind mit einem Probestand, der nicht gespeichert wird.
 
 ## Eine Stunde
@@ -59,6 +60,16 @@ Für die Grundschule, Klasse für Klasse; bisher ist Klasse 3 da, gebaut für st
 | Symmetrie und Flächen | Figur an der Spiegelachse ergänzen (Kästchen zählen, Spalte des Spiegelbilds), Spiegelachsen von Formen, Fläche und Rand in Kästchen (★★★ L-Form) | ★ | Einmaleins |
 | Würfel und Körper | Bauplan und Würfelgebäude (★★ wie viele fehlen zum Quader, ★★★ nur das Bild), Würfelnetz falten (gegenüber), Ecken, Kanten und Flächen von Würfel, Quader, Pyramide und Prisma, Augen eines Spielwürfels | ★ | Kopfrechnen |
 | Gewicht und Länge | g und kg, mm, cm, m und km umrechnen, auch gemischt (2 kg 450 g); Äpfel im Korb, Runden auf dem Sportplatz | ★ | Stellenwerte, Einmaleins |
+| Zahlen bis 1000 vergleichen und zählen | <, > und = mit Knöpfen (★★ vertauschte Ziffern wie 472 und 427, ★★★ links eine Rechnung), in Schritten weiterzählen, Nachbarn im Tausenderbuch (darüber, darunter, links, rechts), kleinste und größte Zahl | ★ | – |
+| Plus und Minus Schritt für Schritt | halbschriftlich: erst die Hunderter, dann „dann + 30“, „dann + 4“, zuletzt das Ergebnis; ★ ohne Übergang, ★★ Übergang bei den Einern, ★★★ auch bei den Zehnern; Ergänzen bis zum vollen Hunderter | ★ | – |
+| Einmaleins-Reihen | Kernaufgaben (2, 5, 10 mal), Tauschaufgaben (7 · 3 = 3 · ?), Umkehraufgaben, ★★ Nachbaraufgaben (von 5 · 7 zu 6 · 7), ★★★ Verdoppeln | ★ | – |
+| Sachaufgaben mit einem Schritt | kurz, eine Rechnung, keine Angabe zu viel: dazu, weg, je Reihe, gerecht verteilt; ★★★ mit Zehnern | ★ | – |
+| Geld: Euro und Cent | Euro und Cent umrechnen, ★★ Kommaschreibweise (3,45 €), Einkaufen und Rückgeld in Euro und Cent (zwei Felder), Münzen wechseln | ★ | Stellenwerte |
+| Muster und Zuordnungen | Zahlenfolgen (★ gleiche Schritte, ★★ wachsende Schritte, ★★★ zwei Regeln im Wechsel, Verdoppeln), Preistabelle (★★★ erst den Preis für eins finden), wachsende Plättchenfiguren | ★ | – |
+| Lage, Wege und Figuren | Wege im Plan mit nummerierten Feldern (je Stern ein Zug mehr), Nachbarfelder, Ecken, Seiten und ★★ rechte Winkel von Dreieck, Quadrat, Rechteck, Sechseck und Raute | ★ | – |
+| Zufall: sicher, möglich, unmöglich | Kugeln im Sack und Spielwürfel mit Knöpfen „sicher“, „möglich“, „unmöglich“, ★★ welche Farbe eher, ★★★ wie viele herausnehmen, damit es sicher wird | ★ | – |
+
+Die letzten acht Typen sind dazugekommen, weil Klasse 3 zuerst für ein starkes Kind gebaut war. Die ersten vier sind die Grundlagen (`einfach: true`, `js/schule/einfach.js`), die anderen vier Themen des Bildungsplans, die noch fehlten (`js/schule/weitere.js`). Die Hilfen stehen in `hilfen-einfach.js` und `hilfen-weitere.js`, das Bild des Plans in `raumbilder.js` (`plan`).
 
 ## Noten
 
@@ -95,7 +106,7 @@ Die Seiten werden zur Laufzeit erzeugt, nicht fest vorgegeben: Die Lehrerin wäh
 - **Zweite Seite:** Neues in der Reihenfolge des Buchs, aber nur, wenn alle Grundlagen sitzen (`TYPEN[t].braucht`, Spalte „Braucht“ in [Aufgabentypen](#aufgabentypen), Note besser als 2,5). So kommt etwa Plus und Minus im Kopf erst, wenn Stellenwerte und das Rechnen mit Zehnern, Hundertern, Tausendern sitzen, und schriftlich subtrahieren erst nach Kopfrechnen und schriftlich addieren. Gibt es nichts Neues, kommt der nächste am längsten nicht geübte Typ.
 - An der Tafel steht hinter der Seite „neu“ oder „üben“, und Frau Eule sagt es dazu („Zuerst übt ihr Seite 34. Auf Seite 48 kommt dann etwas Neues.“). Die Wahl ist fest, ohne Zufall.
 
-Ein neues Schulkind beginnt mit Stellenwerten (★★★) auf dem normalen Platz und dem Rechnen mit Zehnern auf ★ auf dem Sternplatz, der dann noch eine normale Seite trägt; so fängt das Rechnen klein an, nicht gleich mit großen Zahlen. Nach einer Seite mit mindestens 90 % steigt das Niveau des Typs, unter 60 % sinkt es. Die Seitenzahl kommt aus dem Kapitel des Typs und dem Niveau, wie in einem Schulbuch.
+Ein neues Schulkind mit Start „Stark“ beginnt mit Stellenwerten (★★★) auf dem normalen Platz und dem Rechnen mit Zehnern auf ★ auf dem Sternplatz, der dann noch eine normale Seite trägt; so fängt das Rechnen klein an, nicht gleich mit großen Zahlen. Nach einer Seite mit mindestens 90 % steigt das Niveau des Typs, unter 60 % sinkt es. Die Seitenzahl kommt aus dem Kapitel des Typs und dem Niveau, wie in einem Schulbuch.
 
 ## Übergang in die nächste Klasse
 
@@ -139,7 +150,7 @@ Auf dem Fehlerplatz liegen genau die Aufgaben, die zuletzt auch nach der dritten
 ## Daten
 
 ```js
-daten.profile[i].schule = { version: 1, name, klasse: 3, angelegt, alter, geschlecht,
+daten.profile[i].schule = { version: 1, name, klasse: 3, start: 'normal', angelegt, alter, geschlecht,  // start: leicht, normal, stark
   niveau: { stellen: 3, … },                       // je Typ 1 bis 3, Typen mit Vorgriff bis 4; Typen aller Klassen
   seiten: [{ typ, klasse, nr, niveau, punkte, max, note, datum, erste }],   // höchstens 300; erste: Anteil im 1. Versuch;
                                                    // klasse: in welcher Klasse geübt (fehlt bei alten Seiten: 3)
@@ -175,6 +186,10 @@ Jede Klasse bringt ihre Aufgabentypen mit; `js/schule/klassen.js` wählt sie nac
 | --- | --- |
 | `js/schule/klassen.js` | Die Klassen und ihre Typen, Klasse zum Alter, Namen der Seiten (rein) |
 | `js/schule/aufgaben.js` | Aufgabentypen der Klasse 3, Seiten bauen, werten (rein) |
+| `js/schule/einfach.js` | Die Grundlagen der Klasse 3: Vergleichen und Zählen, Schritt für Schritt, Einmaleins-Reihen, Sachaufgaben mit einem Schritt (rein) |
+| `js/schule/hilfen-einfach.js` | Hilfen dazu (rein) |
+| `js/schule/weitere.js` | Geld, Muster und Zuordnungen, Lage und Wege, Zufall (rein) |
+| `js/schule/hilfen-weitere.js` | Hilfen dazu (rein) |
 | `js/schule/rechnen.js` | Schriftlich subtrahieren und halbschriftlich mal und geteilt (rein) |
 | `js/schule/bausteine.js` | Zufall, Teile, Stellen beim Subtrahieren, Zerlegen zum Teilen (rein) |
 | `js/schule/hilfen-rechnen.js` | Hilfen zu den Typen aus `rechnen.js` (rein) |

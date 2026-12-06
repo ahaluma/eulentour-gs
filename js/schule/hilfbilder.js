@@ -6,7 +6,7 @@
 import { zahlenstrahl, stellentafel } from './bilder.js';
 import { stellenDifferenzen } from './bausteine.js';
 import { mauer, dreieck, saeulen, tabelle, kugeln } from './aufgbilder.js';
-import { gitter, form, bauplan, gebaeude, netz, koerper } from './raumbilder.js';
+import { gitter, form, bauplan, gebaeude, netz, koerper, plan } from './raumbilder.js';
 
 const D = '#2b1a10', ROT = '#c0392b', GRUEN = '#2e7d32', BLAU = '#1f5fa8';
 const svg = (b, h, inhalt, name) => `<svg class="hbild" viewBox="0 0 ${b} ${h}" role="img" aria-label="${name}">${inhalt}</svg>`;
@@ -227,6 +227,7 @@ export function hilfeBild(spec, stufe = 3) {
     case 'tabelle': return tabelle(spec);
     case 'kugeln': return kugeln(spec);
     case 'gitter': return gitter(spec);
+    case 'plan': return plan(spec);
     case 'form': return form(spec);
     case 'bauplan': return bauplan(spec);
     case 'gebaeude': return gebaeude(spec);

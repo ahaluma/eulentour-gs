@@ -5,7 +5,7 @@ import { TIERE } from './basis/besetzung.js';
 import { FIG } from './basis/figuren.js';
 import { gross } from './basis/sprache.js';
 import { nameVon, figurVon, KINDER_MAX } from './kinder.js';
-import { SCHULALTER, legeSchuleAn, klassenWahl, KLASSEN_HINWEIS, SCHUL_FIGUREN, SCHULZEIT_HINWEIS, klasseZumAlter } from './schule/einstieg.js';
+import { SCHULALTER, legeSchuleAn, klassenWahl, KLASSEN_HINWEIS, SCHUL_FIGUREN, SCHULZEIT_HINWEIS, klasseZumAlter, STARTS, START_TEXT, START_HINWEIS } from './schule/einstieg.js';
 import { SCHULZEIT, SCHULZEIT_START, schulzeitText } from './schule/zeit.js';
 
 export const NAME_LAENGE = 20;
@@ -35,7 +35,7 @@ export function verdrahteWahl(wurzel, wahl, danach = () => {}) {
   for (const k of wurzel.querySelectorAll('.wahl button:not([disabled])')) {
     k.onclick = () => {
       const art = k.parentElement.dataset.art;
-      wahl[art] = art === 'tier' || art === 'geschlecht' ? k.dataset.wert : Number(k.dataset.wert);
+      wahl[art] = /^\d+$/.test(k.dataset.wert) ? Number(k.dataset.wert) : k.dataset.wert;
       for (const g of k.parentElement.children) g.setAttribute('aria-pressed', String(g === k));
       danach(art);
     };
@@ -77,7 +77,7 @@ export function zeigeAnlegen(r) {
   start.hidden = false;
   r.$('#eltern').hidden = true;
   if (r.daten.profile.length >= KINDER_MAX) return zeigeAuswahl(r);
-  const wahl = { alter: 8, tier: null, geschlecht: null, proTag: SCHULZEIT_START, klasse: klasseZumAlter(8) };
+  const wahl = { alter: 8, tier: null, geschlecht: null, proTag: SCHULZEIT_START, klasse: klasseZumAlter(8), start: 'normal' };
   const knoepfe = (a, werte, text) => wahlKnoepfe(wahl, a, werte, text);
   start.innerHTML = `<form class="tafel anlegen" autocomplete="off"><h1>Schulkind hinzufügen</h1>
       <p>Für Kinder der Grundschule: Mathe im Klassenzimmer, mit Noten.</p>
@@ -86,6 +86,7 @@ export function zeigeAnlegen(r) {
       <span class="frage">Alter</span>${knoepfe('alter', SCHULALTER, (w) => w)}
       <span class="frage">Schulzeit pro Tag</span>${knoepfe('proTag', SCHULZEIT, schulzeitText)}<p class="leise">${SCHULZEIT_HINWEIS}</p>
       <span class="frage">Klasse</span>${klassenWahl(wahl.klasse)}<p class="leise">${KLASSEN_HINWEIS}</p>
+      <span class="frage">Start</span>${knoepfe('start', STARTS, (w) => START_TEXT[w])}<p class="leise">${START_HINWEIS}</p>
       <span class="frage">Profilbild des Kindes</span>${tierwahl(wahl.tier)}<p class="leise">Damit sitzt das Kind im Klassenzimmer an seinem Platz. Die zehn Smileys sind schon die Mitschüler.</p>
       <div class="knoepfe"><button class="klein" type="button" id="abbrechen">Abbrechen</button><button class="gross" id="los" disabled>Hinzufügen</button></div></form>`;
   const feld = start.querySelector('#name'), los = start.querySelector('#los');
@@ -99,7 +100,7 @@ export function zeigeAnlegen(r) {
     e.preventDefault();
     const name = sauberName(feld.value);
     if (!name || !wahl.tier) return;
-    legeSchuleAn(r, name, new Date(), wahl.alter, wahl.geschlecht, null, { figur: wahl.tier, proTag: wahl.proTag, klasse: wahl.klasse });
+    legeSchuleAn(r, name, new Date(), wahl.alter, wahl.geschlecht, null, { figur: wahl.tier, proTag: wahl.proTag, klasse: wahl.klasse, start: wahl.start });
     zeigeAuswahl(r);
     r.hinweis(`${name} ist da. Ein Tipp auf die Karte, und es geht ins Klassenzimmer.`);
   };

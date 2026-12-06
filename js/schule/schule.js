@@ -594,7 +594,11 @@ export class Schule {
       const id = `f-${a}-${i}`;
       felder.push({ a, i, id, art: t.art, teil: t });
       // Zum Wählen: Knöpfe statt Ziffern, etwa <, >, = oder „sicher“, „möglich“, „unmöglich“.
-      if (t.art === 'wahl') return `<div class="teil satz wahlteil"><span>${esc(t.text)}</span><span class="feld wahlen" id="${id}" role="group">${t.wahl.map((w) => `<button type="button" class="wknopf" data-w="${esc(w)}" aria-pressed="false">${esc(w)}</button>`).join('')}</span></div>`;
+      // Steht im Text eine Lücke („347 ? 374“), kommen die Knöpfe genau dorthin.
+      if (t.art === 'wahl') {
+        const knoepfe = `<span class="feld wahlen" id="${id}" role="group">${t.wahl.map((w) => `<button type="button" class="wknopf" data-w="${esc(w)}" aria-pressed="false">${esc(w)}</button>`).join('')}</span>`, l = teileAnLuecke(t.text);
+        return l ? `<div class="teil wahlteil"><span>${esc(l[0])}</span>${knoepfe}<span>${esc(l[1])}</span></div>` : `<div class="teil satz wahlteil"><span>${esc(t.text)}</span>${knoepfe}</div>`;
+      }
       if (t.art === 'alle') return `<div class="teil alle"><span>${esc(t.text)}:</span><span class="chips" data-chips="${id}"></span><button class="feld" id="${id}" type="button" aria-label="Zahl eingeben"></button><button class="haken" type="button" data-pruefe="${id}" aria-label="Fertig mit der Liste">✓</button></div>`;
       const luecke = teileAnLuecke(t.text);
       // Steht die Einheit schon hinter der Lücke („4 kg = ? g“), kommt sie nicht noch einmal ans Feld.
@@ -608,7 +612,7 @@ export class Schule {
     heft.innerHTML = `<div class="blatt"><header><span class="seitenzahl">Seite ${seite.nr}</span><span>${esc(seitenName(seite.typ))}</span><span class="sterne" title="Niveau">${sterne(seite.niveau)}</span><button type="button" id="zurKlasse" class="zurklasse">Klassenzimmer</button></header>
       <nav class="aufgnav" aria-label="Aufgaben">${seite.aufgaben.map((_, a) => `<button type="button" data-zu="${a}">${a + 1}</button>`).join('')}</nav>
       ${seite.aufgaben.map((auf, a) => `<section class="aufgabe" data-a="${a}" hidden><div class="nr">${a + 1}</div><div class="inhalt"><p class="titel">${esc(auf.titel)}</p>${aufgabenBild(auf.bild)}
-        <div class="teile${auf.teile.length > 2 && !auf.untereinander && auf.teile.every((t) => t.text.length < 22) ? ' spalten' : ''}">${auf.teile.map((t, i) => teilHtml(a, i, t)).join('')}</div><div class="hilfen" data-hilfen="${a}"></div></div>
+        <div class="teile${auf.teile.length > 2 && !auf.untereinander && auf.teile.every((t) => t.text.length < 22 && t.art !== 'wahl') ? ' spalten' : ''}">${auf.teile.map((t, i) => teilHtml(a, i, t)).join('')}</div><div class="hilfen" data-hilfen="${a}"></div></div>
         <div class="punkte" data-punkte="${a}"></div></section>`).join('')}
       <footer><span id="offen"></span><button type="button" id="naechste" class="abgeben" hidden>Nächste Aufgabe</button><button type="button" id="abgabe" class="abgeben" hidden>Abgeben</button></footer></div>`;
     heft.scrollTop = 0;

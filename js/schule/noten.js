@@ -29,11 +29,16 @@ export const NOTENWORT = { 1: 'sehr gut', 2: 'gut', 3: 'befriedigend', 4: 'ausre
 export const schnitt = (noten) => (noten.length ? Math.round((noten.reduce((s, n) => s + n, 0) / noten.length) * 10) / 10 : null);
 export const alsText = (n) => (n == null ? '–' : String(n).replace('.', ','));
 
-export function neueSchule(name, { klasse = 3, angelegt, alter = null, geschlecht = null } = {}) {
-  const k = klasseVon({ klasse });
+// Wo ein Schulkind anfängt (Eltern wählen es beim Anlegen): leicht mit ★ überall und den Grundlagen zuerst, normal mit
+// höchstens ★★, stark mit dem Startniveau jedes Typs. Danach passt sich jeder Typ nach den Noten an.
+export const STARTS = ['leicht', 'normal', 'stark'];
+export const startNiveau = (start, niveau) => (start === 'leicht' ? 1 : start === 'normal' ? Math.min(niveau, 2) : niveau);
+
+export function neueSchule(name, { klasse = 3, angelegt, alter = null, geschlecht = null, start = 'normal' } = {}) {
+  const k = klasseVon({ klasse }), s = STARTS.includes(start) ? start : 'normal';
   return {
-    version: VERSION_SCHULE, name, klasse: k.klasse, angelegt, ...(alter ? { alter } : {}), ...(geschlecht ? { geschlecht } : {}),
-    niveau: Object.fromEntries(k.TYP_IDS.map((t) => [t, k.TYPEN[t].start])),
+    version: VERSION_SCHULE, name, klasse: k.klasse, angelegt, start: s, ...(alter ? { alter } : {}), ...(geschlecht ? { geschlecht } : {}),
+    niveau: Object.fromEntries(k.TYP_IDS.map((t) => [t, startNiveau(s, k.TYPEN[t].start)])),
     seiten: [], stunden: 0,
     spiele: { memory: { zeiten: [] }, doppelt: { zeiten: [] } },
     leihen: {}, // wer sich etwas leihen wollte und was er bekam: { Fiete: { ja: 1, nein: 0, zuletzt: "ja" } }
@@ -47,7 +52,7 @@ export function typStand(schule, typ) {
   const seiten = schule.seiten.filter((s) => s.typ === typ);
   const letzte = seiten.slice(-NOTE_AUS);
   const mitErste = letzte.filter((s) => s.erste != null);
-  return { seiten: seiten.length, note: schnitt(letzte.map((s) => s.note)), erste: mitErste.length ? mitErste.reduce((a, s) => a + s.erste, 0) / mitErste.length : null, niveau: schule.niveau[typ] ?? ALLE_TYPEN[typ]?.start ?? 1, zuletzt: seiten.at(-1)?.datum ?? null };
+  return { seiten: seiten.length, note: schnitt(letzte.map((s) => s.note)), erste: mitErste.length ? mitErste.reduce((a, s) => a + s.erste, 0) / mitErste.length : null, niveau: schule.niveau[typ] ?? startNiveau(schule.start, ALLE_TYPEN[typ]?.start ?? 1), zuletzt: seiten.at(-1)?.datum ?? null };
 }
 
 // Die Gesamtnote: der Durchschnitt der Noten aller geübten Typen. So zählt jeder Typ gleich viel, egal wie oft
@@ -80,7 +85,10 @@ export function planeSeiten(schule) {
     return g && tiefe < 5 ? grundlage(g, tiefe + 1) : s;
   };
   const schwach = alle.filter(wackelt).sort((a, b) => b.note - a.note || a.i - b.i)[0];
-  const neu = alle.filter((s) => s.seiten === 0 && bereit(s));
+  // Neues kommt in der Reihenfolge des Buchs. Wer „leicht“ startet, bekommt die Grundlagen (einfach) zuerst; wer
+  // „stark“ startet oder einen Stand von früher hat, bekommt sie zuletzt, als Wiederholung.
+  const rang = (s) => (TYPEN[s.t].einfach ? (schule.start === 'leicht' ? 0 : schule.start === 'normal' ? 1 : 2) : 1);
+  const neu = alle.filter((s) => s.seiten === 0 && bereit(s)).sort((a, b) => rang(a) - rang(b) || a.i - b.i);
   let erste;
   if (schwach) erste = { typ: grundlage(schwach).t, warum: 'ueben' };
   else if (!geuebt.length) erste = { typ: (neu[0] ?? alle[0]).t, warum: 'neu' };
@@ -265,7 +273,7 @@ export function wechsleKlasse(schule, klasse) {
   delete geparkt[klasse];
   schule.klasse = klasse;
   const k = klasseVon(schule);
-  for (const t of k.TYP_IDS) schule.niveau[t] ??= k.TYPEN[t].start;
+  for (const t of k.TYP_IDS) schule.niveau[t] ??= startNiveau(schule.start, k.TYPEN[t].start);
   return true;
 }
 

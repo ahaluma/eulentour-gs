@@ -40,7 +40,8 @@ test('Jede Seite jedes Typs auf jedem Niveau ist lösbar und hat ganze Zahlen al
         assert.ok(a.titel && a.teile.length, `${typ} ${niveau}: leere Aufgabe`);
         for (const t of a.teile) {
           const werte = t.art === 'alle' ? t.antwort : [t.antwort];
-          for (const w of werte) assert.ok(Number.isInteger(w) && w >= 0, `${typ} ${niveau}: ${t.text} → ${w}`);
+          if (t.art === 'wahl') assert.ok(t.wahl.includes(t.antwort) && t.wahl.length >= 2, `${typ} ${niveau}: ${t.text} → ${t.antwort}`);
+          else for (const w of werte) assert.ok(Number.isInteger(w) && w >= 0, `${typ} ${niveau}: ${t.text} → ${w}`);
           assert.ok(!/undefined|NaN|null/.test(t.text + a.titel), `${typ} ${niveau}: ${a.titel} ${t.text}`);
         }
       }
@@ -129,10 +130,10 @@ test('Die Lehrerin wählt zwei verschiedene Seiten, zuerst die schwächste', () 
 
 test('Nach einigen Stunden kommt jeder Typ dran', () => {
   const s = neueSchule('Test', { angelegt: '2026-12-01' }), zufall = zufallMit(9), gesehen = new Set();
-  for (let tag = 1; tag <= 22; tag += 1) {
+  for (let tag = 1; tag <= 30; tag += 1) {
     for (const typ of waehleSeiten(s, zufall)) {
       gesehen.add(typ);
-      verbucheSeite(s, { typ, nr: 1, niveau: 2, punkte: 9, max: 10 }, `2026-12-${String(tag).padStart(2, '0')}`);
+      verbucheSeite(s, { typ, nr: 1, niveau: 2, punkte: 9, max: 10 }, `2026-${tag > 28 ? '12' : '11'}-${String(tag > 28 ? tag - 28 : tag).padStart(2, '0')}`);
     }
   }
   assert.equal(gesehen.size, TYP_IDS.length);
@@ -343,7 +344,7 @@ test('Heft: Lücke nur bei einem „?“ für sich, lange Zahlwörter trennen, A
   for (let r = 0; r < 40; r += 1) for (const typ of TYP_IDS) for (const niveau of [...NIVEAUS, 4]) {
     if (niveau === 4 && !['stellen', 'kopf', 'schriftlich', 'abziehen'].includes(typ)) continue;
     for (const auf of baueSeite(typ, niveau, zufall).aufgaben) for (const t of auf.teile) {
-      for (const x of [].concat(t.antwort)) assert.ok(String(x).length <= (t.art === 'alle' ? 4 : 7), `${typ} ${t.text}: ${x}`);
+      if (t.art !== 'wahl') for (const x of [].concat(t.antwort)) assert.ok(String(x).length <= (t.art === 'alle' ? 4 : 7), `${typ} ${t.text}: ${x}`);
       assert.ok(maxPunkte(t) >= 1);
     }
   }
