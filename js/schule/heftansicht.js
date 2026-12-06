@@ -3,6 +3,7 @@
 import { zahlenstrahl, stellentafel } from './bilder.js';
 import { hilfeBild } from './hilfbilder.js';
 import { hilfeNach, wegNachRichtig } from './hilfen.js';
+import { bewertung } from './noten.js';
 
 export const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -77,9 +78,10 @@ if (typeof document !== 'undefined') {
     if (h) { d.insertAdjacentHTML('beforeend', heftSeiteInhalt(h)); d.dataset.voll = '1'; }
   }, true);
 }
-export function heftSeiteHtml(h, name, { voll = false } = {}) {
+// anzeige: 'stufen' zeigt statt „Note 3“ die Stufe (anzeigeVon in js/schule/noten.js).
+export function heftSeiteHtml(h, name, { voll = false, anzeige = 'noten' } = {}) {
   const key = `h${(zaehler += 1)}`;
   OFFEN.set(key, h);
   if (OFFEN.size > 3000) OFFEN.delete(OFFEN.keys().next().value);
-  return `<details class="heftseite" data-heft="${key}"${voll ? ' data-voll="1"' : ''}><summary>${datum(h.datum)} · Seite ${h.nr} · ${esc(name)} · ${zahlText(h.punkte)} / ${h.max} · Note ${h.note}</summary>${voll ? heftSeiteInhalt(h) : ''}</details>`;
+  return `<details class="heftseite" data-heft="${key}"${voll ? ' data-voll="1"' : ''}><summary>${datum(h.datum)} · Seite ${h.nr} · ${esc(name)} · ${zahlText(h.punkte)} / ${h.max} · ${anzeige === 'stufen' ? bewertung(h.note, anzeige).text : `Note ${h.note}`}</summary>${voll ? heftSeiteInhalt(h) : ''}</details>`;
 }

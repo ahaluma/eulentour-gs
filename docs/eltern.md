@@ -54,8 +54,8 @@ Auf einem Gerät können bis zu sechs Schulkinder üben (`KINDER_MAX` in `js/kin
 
 Oben Profilbild, Name, Alter und Klasse, darunter drei Reiter. Der gewählte Reiter bleibt, solange es um dasselbe Kind geht.
 
-- **Notenheft**: Gesamtnote, Note, Niveau und Seiten je Aufgabentyp, der Weg in die nächste Klasse (sitzen alle Sternthemen und gibt es die Klasse, darüber „In Klasse … wechseln“), darüber ein Hinweis, wenn ein Thema hakt (sechs Seiten hintereinander mit 3 oder schlechter, [Schule](schule.md#was-die-lehrerin-auswählt)), die Rekorde der Pause und die korrigierten Seiten zum Aufklappen ([Schule](schule.md#notenheft-und-eltern-blick)).
-- **Profil**: Name, Alter, Klasse, Start, Profilbild, Schulzeit, der Schalter „Rechenwege anderer Länder“ (Ein- und Ausschalten direkt in der Zeile), Geschlecht und Stunden, unter jedem Wert ein Satz, was er bewirkt ([Was das Profil bewirkt](#was-das-profil-bewirkt)), darunter zum Aufklappen „So wählt Frau Eule die Seiten aus“. Mit „Profil bearbeiten“ (dieselben Felder wie beim Anlegen außer dem Start; gespeichert wird erst mit „Speichern“).
+- **Notenheft**: Gesamtnote, Note (sieht das Kind Stufen, steht die Stufe neben der Ziffer), Niveau und Seiten je Aufgabentyp, der Weg in die nächste Klasse (sitzen alle Sternthemen und gibt es die Klasse, darüber „In Klasse … wechseln“), darüber ein Hinweis, wenn ein Thema hakt (sechs Seiten hintereinander mit 3 oder schlechter, [Schule](schule.md#was-die-lehrerin-auswählt)), die Rekorde der Pause und die korrigierten Seiten zum Aufklappen ([Schule](schule.md#notenheft-und-eltern-blick)).
+- **Profil**: Name, Alter, Klasse, Start, Profilbild, Schulzeit, „Was das Kind sieht“ (Stufen oder Noten, Umschalten direkt in der Zeile), der Schalter „Rechenwege anderer Länder“ (Ein- und Ausschalten direkt in der Zeile), Geschlecht und Stunden, unter jedem Wert ein Satz, was er bewirkt ([Was das Profil bewirkt](#was-das-profil-bewirkt)), darunter zum Aufklappen „So wählt Frau Eule die Seiten aus“. Mit „Profil bearbeiten“ (dieselben Felder wie beim Anlegen außer dem Start; gespeichert wird erst mit „Speichern“).
 - **Daten**: Sicherung und, solange das Kind nicht gerade übt, „Notenheft zurücksetzen“ und „Kind entfernen“.
 
 ### Was das Profil bewirkt
@@ -70,6 +70,7 @@ Die Sätze stehen in `js/elternprofil.js` und nehmen ihre Zahlen aus den Konstan
 | Start | Leicht: alle Themen auf ★, Grundlagen zuerst. Normal: höchstens ★★, Reihenfolge des Buchs. Stark: Startniveau des Buchs, Grundlagen zuletzt. Gilt auch für eine neue Klasse und nach dem Zurücksetzen; nicht änderbar. |
 | Profilbild | Platz im Klassenzimmer; ohne Geschlecht auch die Stimme des Kindes. Das Kind kann es selbst ändern. |
 | Schulzeit | Höchstgrenze am Tag; Pausen zählen mit, Schlaf des Geräts nicht; 10 Minuten Arbeit, 5 Minuten Pause; neu am nächsten Tag nach der Uhr des Geräts. |
+| Was das Kind sieht | Stufen (★★★ Super bis ↻ Noch einmal üben) oder Noten 1 bis 6, in der Korrektur, am Ende der Stunde und im Notenheft des Kindes. Ohne Wahl in Klasse 1 und 2 Stufen, ab Klasse 3 Noten. Gerechnet wird immer mit Noten; Sie sehen beide. |
 | Rechenwege anderer Länder | Aus, bis Sie sie einschalten, auch für Kinder von früher. Eingeschaltet kommt jedes dieser Themen erst, wenn der Weg von hier auf ★★★ steht; der Satz nennt die Themen der Klasse. Nie in der Gesamtnote. Eine Seite, die schon an der Tafel liegt, bleibt. |
 | Geschlecht | Nur die Stimme des Kindes (passende Gerätestimme oder Tonhöhe). |
 | Stunden | Zählt Stunden mit drei fertigen Seiten. |

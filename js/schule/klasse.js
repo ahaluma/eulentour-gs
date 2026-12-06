@@ -54,6 +54,8 @@ export const LEHRERIN_SAGT = {
     'Ruhe bitte. Ich bin eine Eule. Ich höre sogar eine Maus flüstern.', 'Ich kann meinen Kopf ganz herumdrehen. Ich sehe alles. Ruhe bitte.'],
   // Wer fragen will, während es still sein soll.
   jetztNicht: ['Jetzt nicht. Ich habe um Ruhe gebeten, und Eulen vergessen so etwas nie.', 'Erst rechnen, dann reden. So ist das bei Frau Eule.', 'Fragen gern. Aber nach der Ruhe. Ich zähle mit.'],
+  // Bei Stufen (Klasse 1 und 2, anzeigeVon) nennt Frau Eule keine Notenwörter wie „befriedigend“.
+  korrekturStufen: { 1: ['Super.', 'Stark.'], 2: ['Gut gemacht.', 'Sicher.'], 3: ['Fast. Lies die Aufgaben genau.', 'Fast geschafft. Lies genau, was gefragt ist.'], 4: ['Schau dir die Fehler an. Dann klappt es.', 'Da üben wir noch.'], 5: ['Das üben wir noch einmal.', 'Schau dir die Fehler in Ruhe an.'], 6: ['Das üben wir noch einmal.', 'Schau dir die Fehler in Ruhe an.'] },
   korrektur: { 1: ['Sehr gut.', 'Stark.'], 2: ['Gut gemacht.', 'Gut.'], 3: ['Befriedigend. Lies die Aufgaben genau.', 'Geht noch besser. Lies genau, was gefragt ist.'], 4: ['Ausreichend. Schau dir die Fehler an.', 'Da üben wir noch.'], 5: ['Das üben wir noch einmal.', 'Schau dir die Fehler in Ruhe an.'], 6: ['Das üben wir noch einmal.', 'Schau dir die Fehler in Ruhe an.'] },
   pause: ['Pause. Raus mit euch.', 'Es hat geklingelt. Pause.', 'Es hat geklingelt. Raus mit euch, bevor ich es mir anders überlege.'],
   pauseEnde: ['Die Pause ist vorbei. Zurück an die Plätze.', 'Es hat geklingelt. Weiter geht es mit Mathe.', 'Pause vorbei. Karten weg, Hefte raus.'],
@@ -273,5 +275,5 @@ export function nachlegenSatz(zufall, fertig, neu, k = 4) {
   return lehrerinSagt(zufall, art, { a: fertig.nr, b: n.nr, k });
 }
 
-export const korrektur = (zufall, n) => aus(zufall, LEHRERIN_SAGT.korrektur[n]);
+export const korrektur = (zufall, n, anzeige = 'noten') => aus(zufall, LEHRERIN_SAGT[anzeige === 'stufen' ? 'korrekturStufen' : 'korrektur'][n]);
 export const zurueckGeben = (zufall) => aus(zufall, LEIHEN.zurueck);
