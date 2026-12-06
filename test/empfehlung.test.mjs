@@ -2,19 +2,21 @@
 // sechs Seiten, abwechselnd von den offenen Plätzen. Wie gut es eine Seite schafft, hängt an seinem Können je Typ.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { neueSchule, fuelleSeiten, legeWeg, verbucheSeite, sternStand, sternTypen, haengendeTypen, planeStern, FOLGE_MAX } from '../js/schule/noten.js';
+import { neueSchule, fuelleSeiten, legeWeg, verbucheSeite, sternStand, sternTypen, haengendeTypen, planeStern, FOLGE_MAX, LIEGT_MAX } from '../js/schule/noten.js';
 import { klasseVon, KLASSEN_DA, naechsteKlasse, klasseDesTyps } from '../js/schule/klassen.js';
 
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
-function simuliere({ klasse, start = 'normal', koennen = 0.95, je = {}, tage = 40, proTag = 6, saat = 1 }) {
+// wahl: 'rund' nimmt die offenen Seiten reihum, 'erste' immer die erste (wie ein Tipp aufs Heft), 'stern' immer die
+// Sternseite, wenn eine da ist.
+function simuliere({ klasse, start = 'normal', koennen = 0.95, je = {}, tage = 40, proTag = 6, saat = 1, wahl = 'rund' }) {
   const z = zufallMit(saat), s = neueSchule('Sim', { klasse, angelegt: '2026-01-01', start });
   const log = [];
   for (let tag = 0, i = 0; tag < tage; tag += 1) {
     const datum = new Date(Date.UTC(2026, 0, 1 + tag)).toISOString().slice(0, 10);
     for (let n = 0; n < proTag; n += 1, i += 1) {
       fuelleSeiten(s, z);
-      const seite = s.offen[i % s.offen.length];
+      const seite = wahl === 'erste' ? s.offen[0] : wahl === 'stern' ? s.offen.find((o) => o.stern || o.niveau >= 4) ?? s.offen[0] : s.offen[i % s.offen.length];
       // Je Stern etwas schwerer, dazu ein wenig Streuung.
       const anteil = Math.max(0, Math.min(1, (je[seite.typ] ?? koennen) - 0.05 * (seite.niveau - 1) + (z() - 0.5) * 0.1));
       verbucheSeite(s, { typ: seite.typ, nr: seite.nr, niveau: seite.niveau, punkte: Math.round(anteil * 20), max: 20 }, datum);
@@ -25,7 +27,8 @@ function simuliere({ klasse, start = 'normal', koennen = 0.95, je = {}, tage = 4
   const eigene = log.filter((l) => !l.stern && klasseVon(s).TYPEN[l.typ]).map((l) => l.typ);
   let lauf = 0, laengsterLauf = 0;
   eigene.forEach((t, i) => { lauf = t === eigene[i - 1] ? lauf + 1 : 1; laengsterLauf = Math.max(laengsterLauf, lauf); });
-  return { s, log, nie: klasseVon(s).TYP_IDS.filter((t) => !log.some((l) => l.typ === t)), laengsterLauf };
+  const anzahl = Object.fromEntries(klasseVon(s).TYP_IDS.map((t) => [t, eigene.filter((x) => x === t).length]));
+  return { s, log, nie: klasseVon(s).TYP_IDS.filter((t) => !log.some((l) => l.typ === t)), laengsterLauf, anzahl, eigene };
 }
 
 test('Ein starkes Kind in Klasse 1 und 2 bekommt alle Themen seiner Klasse, auch wenn der Sternplatz offen ist', () => {
@@ -76,4 +79,43 @@ test('Jeder Typ auf dem Weg in die nächste Klasse ist erreichbar: Seine Grundla
     const { naechste } = sternTypen({ klasse: k, niveau: {}, seiten: [] });
     for (const t of naechste) for (const b of n.TYPEN[t].braucht ?? []) assert.ok(naechste.includes(b), `Klasse ${k}: ${t} braucht ${b}, das nie Sternseite wird`);
   }
+});
+
+test('Wiederholungen verteilen sich gleichmäßig, auch wenn an einem Tag viele Seiten fertig werden', () => {
+  // Ein Kind, bei dem nichts wackelt: Jede Seite ist Neues oder Wiederholung. Gezählt wird die zweite Hälfte, wenn alle
+  // Themen eingeführt sind. Klasse 3 nicht: Dort wandern Typen auf Niveau 4 auf den Sternplatz.
+  for (const klasse of [1, 2, 4]) {
+    const r = simuliere({ klasse, koennen: 1 }), spaeter = r.eigene.slice(r.eigene.length / 2);
+    const n = klasseVon(r.s).TYP_IDS.map((t) => spaeter.filter((x) => x === t).length);
+    assert.ok(Math.max(...n) - Math.min(...n) <= 2, `Klasse ${klasse}: ${n.join(', ')}`);
+  }
+});
+
+test('Liegengelassene Seiten blockieren nichts: Wer immer die erste Seite nimmt, bekommt alle Themen; wer immer die Sternseite nimmt, auch seine Klasse', () => {
+  const erste = simuliere({ klasse: 2, start: 'stark', koennen: 1, wahl: 'erste' });
+  assert.deepEqual(erste.nie, []);
+  assert.ok(Math.max(...Object.values(erste.anzahl)) <= 30, JSON.stringify(erste.anzahl));
+  const stern = simuliere({ klasse: 2, start: 'stark', koennen: 1, wahl: 'stern' });
+  assert.deepEqual(stern.nie, []);
+  assert.ok(stern.eigene.length >= 0.4 * stern.log.length, `nur ${stern.eigene.length} eigene Seiten`);
+  assert.ok(sternStand(stern.s).bereit);
+});
+
+test('Eine unberührte Seite wird nach LIEGT_MAX anderen ausgetauscht, eine angefangene bleibt', () => {
+  const s = neueSchule('Mia', { klasse: 3, angelegt: '2026-12-01' }), z = zufallMit(3);
+  fuelleSeiten(s, z);
+  const [vorn, liegt] = s.offen;
+  const fertig = (seite) => { verbucheSeite(s, { typ: seite.typ, nr: seite.nr, niveau: seite.niveau, punkte: 10, max: 10 }, '2026-12-02'); legeWeg(s, seite); fuelleSeiten(s, z); };
+  for (let i = 0; i < LIEGT_MAX - 1; i += 1) fertig(s.offen[0]);
+  assert.ok(s.offen.includes(liegt), 'zu früh ausgetauscht');
+  fertig(s.offen[0]);
+  assert.ok(!s.offen.includes(liegt), 'nicht ausgetauscht');
+  const neu = s.offen.find((o) => o.platz === liegt.platz);
+  assert.notEqual(neu.typ, liegt.typ);
+  assert.notEqual(vorn, s.offen[0]);
+  // Eine angefangene Seite bleibt liegen, so lange es dauert.
+  neu.eingaben = neu.aufgaben.map((a) => a.teile.map(() => ''));
+  neu.eingaben[0][0] = '7';
+  for (let i = 0; i < 2 * LIEGT_MAX; i += 1) fertig(s.offen.find((o) => o !== neu));
+  assert.ok(s.offen.includes(neu));
 });

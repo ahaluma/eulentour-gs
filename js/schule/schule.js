@@ -8,7 +8,7 @@ import { notenheftHtml } from './notenheft.js';
 import { esc, aufgabenBild, hilfeHtml, hilfeKnoepfeHtml, teileAnLuecke, zahlwortHtml } from './heftansicht.js';
 
 export { notenheftHtml };
-import { OFFENE_SEITEN, fuelleSeiten, legeWeg, verbucheSeite, verbucheHeft, verbucheSpiel, typStand, gesamtNote, alsText, NOTENWORT, sekunden } from './noten.js';
+import { OFFENE_SEITEN, angefangen as istAngefangen, fuelleSeiten, legeWeg, verbucheSeite, verbucheHeft, verbucheSpiel, typStand, gesamtNote, alsText, NOTENWORT, sekunden } from './noten.js';
 import { MITSCHUELER, LEHRERIN, neuerLaerm, sagtWas, darfReden, naechsterSprecher, plauderei, bitte, antworte, lehrerinSagt, tafelSatz, nachlegenSatz, korrektur, zurueckGeben, FRAGEN, gespraech, LAERM, DU, KIND_SAGT, kartenAntwort } from './klasse.js';
 import { zaehle, istPause, bisPause, pauseNoch, zeitUm, uhrText, tagVon } from './zeit.js';
 import { SPIELER } from '../basis/besetzung.js';
@@ -550,7 +550,7 @@ export class Schule {
   // Unter dem eigenen Platz steht je offene Seite ein Knopf; eine angefangene sagt das dazu. Liefert den Index der
   // gewählten Seite. Ein Tipp auf das Heft nimmt die angefangene, sonst die erste.
   zumHeft(seiten = [{}]) {
-    const p = this.$('#meinPlatz'), angefangen = (s) => Boolean(s.stand?.some((a) => a.some((st) => st.erledigt || st.fehlversuche)) || s.eingaben?.some((a) => a.some((e) => e.length)));
+    const p = this.$('#meinPlatz'), angefangen = istAngefangen;
     p.classList.add('lockt');
     const wahl = document.createElement('div');
     wahl.className = 'blase hinweis seitenwahl';
