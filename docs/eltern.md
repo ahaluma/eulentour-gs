@@ -54,7 +54,7 @@ Auf einem Gerät können bis zu sechs Schulkinder üben (`KINDER_MAX` in `js/kin
 
 Oben Profilbild, Name, Alter und Klasse, darunter drei Reiter. Der gewählte Reiter bleibt, solange es um dasselbe Kind geht.
 
-- **Notenheft**: Gesamtnote, Note, Niveau und Seiten je Aufgabentyp, der Weg in die nächste Klasse (sitzen alle Sternthemen und gibt es die Klasse, darüber „In Klasse … wechseln“), die Rekorde der Pause und die korrigierten Seiten zum Aufklappen ([Schule](schule.md#notenheft-und-eltern-blick)).
+- **Notenheft**: Gesamtnote, Note, Niveau und Seiten je Aufgabentyp, der Weg in die nächste Klasse (sitzen alle Sternthemen und gibt es die Klasse, darüber „In Klasse … wechseln“), darüber ein Hinweis, wenn ein Thema hakt (sechs Seiten hintereinander mit 3 oder schlechter, [Schule](schule.md#was-die-lehrerin-auswählt)), die Rekorde der Pause und die korrigierten Seiten zum Aufklappen ([Schule](schule.md#notenheft-und-eltern-blick)).
 - **Profil**: Name, Alter, Klasse, Profilbild, Schulzeit, Geschlecht und Stunden, mit „Profil bearbeiten“ (dieselben Felder wie beim Anlegen; gespeichert wird erst mit „Speichern“).
 - **Daten**: Sicherung und, solange das Kind nicht gerade übt, „Notenheft zurücksetzen“ und „Kind entfernen“.
 

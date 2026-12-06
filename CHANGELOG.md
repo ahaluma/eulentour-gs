@@ -4,6 +4,13 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Frau Eule empfiehlt besser
+
+- Neue Themen kommen auch, wenn der Sternplatz schon offen ist: Auf dem normalen Platz wechseln sich Üben oder Wiederholen und Neues ab. Vorher sahen starke Kinder in Klasse 1 und 2 viele Themen ihrer Klasse nie, etwa Einmaleins, Geld und Uhr.
+- Ein schwaches Thema kommt höchstens zweimal hintereinander, dann ist etwas anderes dran. Hakt ein Thema richtig (sechs Seiten hintereinander mit 3 oder schlechter), kommt es nur noch jede zweite Seite, die Sternseiten pausieren, und im Eltern-Blick steht ein Hinweis.
+- „Bereit für Klasse 3“ ist jetzt erreichbar: Plus und Minus im Kopf aus Klasse 3 kommt auch als Sternseite, und damit Uhr und Zeit.
+- Themen der nächsten Klasse beginnen auf dem Sternplatz auf ★ und gehen nur bis ★★★. Vorher begann ein Kind in Klasse 2 Stellenwerte auf ★★★ und stieg bis zu Zahlen bis zur Million.
+
 ### Neues Logo
 
 - Das Logo zeigt jetzt Frau Eule im Klassenzimmer: Sie steht vor der Tafel und schreibt mit Kreide 1+2=3. Es gilt für das Symbol im Browser, auf dem Startbildschirm und beim Teilen der Seite.
