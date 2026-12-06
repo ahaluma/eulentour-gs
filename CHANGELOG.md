@@ -4,6 +4,10 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Neues Logo
+
+- Das Logo zeigt jetzt Frau Eule im Klassenzimmer: Sie steht vor der Tafel und schreibt mit Kreide 1+2=3. Es gilt für das Symbol im Browser, auf dem Startbildschirm und beim Teilen der Seite.
+
 ### Klasse 1 und Vorlesen
 
 - Klasse 1 ist da, mit 11 Themen bis 20: Zählen, Vergleichen, Zerlegen, Plus und Minus bis 10 und bis 20, Zahlenstrahl, Formen, Muster, Geld, volle Stunden und Rechengeschichten. Viele Aufgaben zeigen ein Zwanzigerfeld mit Plättchen.
