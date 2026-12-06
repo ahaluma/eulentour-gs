@@ -1,7 +1,7 @@
 // Die Schule im Browser (docs/schule.md): Klassenzimmer, Tafel, Übungsseiten mit Ziffernblock, Korrektur mit
 // Note, Bleistift-Frage, „Ruhe bitte“, Pause mit Memory oder Doppelt auf Zeit und das Notenheft. Alles, was
 // gerechnet oder gemerkt wird, steht in den reinen Modulen daneben; hier ist nur das Bild und die Bedienung.
-import { seitenName } from './aufgaben.js';
+import { seitenName, klasseVon } from './klassen.js';
 import { hilfeNach, pruefe, werteVersuche, wegNachRichtig } from './hilfen.js';
 import { notenheftHtml } from './notenheft.js';
 import { esc, aufgabenBild, hilfeHtml, hilfeKnoepfeHtml, teileAnLuecke, zahlwortHtml } from './heftansicht.js';
@@ -206,7 +206,7 @@ export class Schule {
   // Die Lehrerin geht zur Tafel, schreibt die offenen Seiten an (mit „neu“, „üben“, „★ Klasse 4“ oder „noch
   // einmal“), sagt sie und setzt sich an den Computer. satz: was sie dazu sagt, wenn es nicht der Anfang der Stunde ist.
   async tafel(seiten, satz = null) {
-    const wort = { neu: '  neu', ueben: '  üben', fehler: '  noch einmal' }, zusatz = (x) => (x.niveau >= 4 ? '  ★ Klasse 4' : wort[x.warum] ?? '');
+    const wort = { neu: '  neu', ueben: '  üben', fehler: '  noch einmal' }, k = klasseVon(this.schule).stern, zusatz = (x) => (x.stern || x.niveau >= 4 ? `  ★ Klasse ${k}` : wort[x.warum] ?? '');
     const l = this.$('#lehrerin'), t = this.$('#tafeltext');
     const geh = ([x, y, s]) => { l.style.transform = `translate(${x}px,${y}px) scale(${s})`; };
     geh(LEHRERIN_TAFEL);
@@ -229,7 +229,7 @@ export class Schule {
         await this.warte(70);
       }
     }
-    this.blase(LEHRERIN.name, satz ?? tafelSatz(this.zufall, seiten), { ms: 5000 });
+    this.blase(LEHRERIN.name, satz ?? tafelSatz(this.zufall, seiten, k), { ms: 5000 });
     await this.warte(2600);
     geh(LEHRERIN_PULT);
     this.lehrerinAnTafel = false;
@@ -239,7 +239,7 @@ export class Schule {
   // Eine Seite ist ganz fertig: Frau Eule legt auf ihren Platz eine neue (die Fehlerseite nur, wenn es etwas
   // nachzuholen gibt) und schreibt die offenen Seiten an die Tafel.
   legeNach(fertig, neu) {
-    return this.tafel(this.schule.offen, nachlegenSatz(this.zufall, fertig, neu));
+    return this.tafel(this.schule.offen, nachlegenSatz(this.zufall, fertig, neu, klasseVon(this.schule).stern));
   }
 
   // Ab und zu sagt jemand etwas, oder zwei reden miteinander, immer über Karten, Bleistift oder Radiergummi. Wird
@@ -585,7 +585,7 @@ export class Schule {
     this.$('#blasen').innerHTML = '';
     this.$('#fluester').innerHTML = ''; // beim Lösen ist Ruhe
     this.schweige();
-    // eingaben[a][t]: Text bei 'zahl', Liste bei 'alle'. stand[a][t]: Fehlversuche, richtig, erledigt.
+    // eingaben[a][t]: Text bei 'zahl', Liste bei 'alle', der gewählte Knopf bei 'wahl'. stand[a][t]: Fehlversuche, richtig, erledigt.
     const eingaben = (seite.eingaben ??= seite.aufgaben.map((a) => a.teile.map((t) => (t.art === 'alle' ? [] : ''))));
     const stand = (seite.stand ??= seite.aufgaben.map((a) => a.teile.map(() => ({ fehlversuche: 0, richtig: false, erledigt: false }))));
     const felder = [];
@@ -593,6 +593,8 @@ export class Schule {
     const teilHtml = (a, i, t) => {
       const id = `f-${a}-${i}`;
       felder.push({ a, i, id, art: t.art, teil: t });
+      // Zum Wählen: Knöpfe statt Ziffern, etwa <, >, = oder „sicher“, „möglich“, „unmöglich“.
+      if (t.art === 'wahl') return `<div class="teil satz wahlteil"><span>${esc(t.text)}</span><span class="feld wahlen" id="${id}" role="group">${t.wahl.map((w) => `<button type="button" class="wknopf" data-w="${esc(w)}" aria-pressed="false">${esc(w)}</button>`).join('')}</span></div>`;
       if (t.art === 'alle') return `<div class="teil alle"><span>${esc(t.text)}:</span><span class="chips" data-chips="${id}"></span><button class="feld" id="${id}" type="button" aria-label="Zahl eingeben"></button><button class="haken" type="button" data-pruefe="${id}" aria-label="Fertig mit der Liste">✓</button></div>`;
       const luecke = teileAnLuecke(t.text);
       // Steht die Einheit schon hinter der Lücke („4 kg = ? g“), kommt sie nicht noch einmal ans Feld.
@@ -645,6 +647,8 @@ export class Schule {
           if (st.erledigt && st.fehlversuche >= 3) heft.querySelector(`[data-chips="${f.id}"]`).classList.add('loesung');
           heft.querySelector(`[data-chips="${f.id}"]`).innerHTML = w.map((z, j) => `<button type="button" class="chip${st.falsch?.includes(z) ? ' falsch' : ''}${st.erledigt ? (f.teil.antwort.includes(z) ? ' gut' : ' falsch') : ''}" data-j="${j}"${st.erledigt ? ' disabled' : ''}>${z}</button>`).join('');
           for (const c of heft.querySelectorAll(`[data-chips="${f.id}"] .chip:not([disabled])`)) c.onclick = () => { w.splice(Number(c.dataset.j), 1); zeichne(); vielleichtFertig(); };
+        } else if (f.art === 'wahl') {
+          if (!st.erledigt) for (const b of el.querySelectorAll('.wknopf')) b.setAttribute('aria-pressed', String(b.dataset.w === (w || st.alt)));
         } else if (!st.erledigt) el.textContent = w || (st.alt ?? '');
       }
       const f = felder[aktiv], rest = offen().length;
@@ -810,6 +814,7 @@ export class Schule {
           } else if (t === 'weg') this.alleNeu = (this.alleNeu ?? '').slice(0, -1);
           else if ((this.alleNeu ?? '').length < 4) this.alleNeu = (this.alleNeu ?? '') + t;
         } else if (t === 'ok') naechstes();
+        else if (f.art === 'wahl') return; // Ziffern zählen hier nicht
         else {
           if (st.alt != null) { feldEl(f).classList.remove('falsch', 'wackelt'); delete st.alt; }
           if (t === 'weg') eingaben[f.a][f.i] = eingaben[f.a][f.i].slice(0, -1);
@@ -820,6 +825,21 @@ export class Schule {
       };
       // Beim Lösen lässt sich jede Antwort bis zum Abgeben ändern, in der Korrektur nur, was noch offen ist.
       for (const [k, f] of felder.entries()) feldEl(f).onclick = () => { if (stand[f.a][f.i].erledigt) return; this.alleNeu = ''; aktiv = k; zeichne(); };
+      // Ein Knopf zum Wählen ist die Antwort; danach geht es zum nächsten Feld wie nach dem Häkchen.
+      for (const [k, f] of felder.entries()) {
+        if (f.art !== 'wahl') continue;
+        for (const b of feldEl(f).querySelectorAll('.wknopf')) b.onclick = (e) => {
+          e.stopPropagation();
+          const st = stand[f.a][f.i];
+          if (st.erledigt) return;
+          if (st.alt != null) { feldEl(f).classList.remove('falsch', 'wackelt'); delete st.alt; }
+          eingaben[f.a][f.i] = b.dataset.w;
+          aktiv = k;
+          naechstes();
+          zeichne();
+          vielleichtFertig();
+        };
+      }
       for (const b of heft.querySelectorAll('[data-pruefe]')) b.onclick = () => {
         const k = felder.findIndex((f) => f.id === b.dataset.pruefe);
         aktiv = k;

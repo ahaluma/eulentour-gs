@@ -4,12 +4,12 @@ Der Übungsplatz: Mathe üben im Klassenzimmer, mit Frau Eule als Lehrerin, zehn
 
 ## Für wen
 
-Für starke Rechner der dritten Klasse. Die Aufgaben richten sich am [Hamburger Bildungsplan Mathematik Grundschule (2022)](https://epub.sub.uni-hamburg.de/epub/volltexte/2023/144943/pdf/mathematik_gs_2022.pdf) aus, Zahlenraum bis 1000 und etwas darüber. Schwerpunkte sind, was bei starken Kindern oft noch hakt: Aufgaben genau lesen, Zahlenstrahl mit ungewohnter Skala, systematisch alle Möglichkeiten finden.
+Für die Grundschule, Klasse für Klasse; bisher ist Klasse 3 da, gebaut für starke Rechner der dritten Klasse. Die Aufgaben richten sich am [Hamburger Bildungsplan Mathematik Grundschule (2022)](https://epub.sub.uni-hamburg.de/epub/volltexte/2023/144943/pdf/mathematik_gs_2022.pdf) aus, Zahlenraum bis 1000 und etwas darüber. Schwerpunkte sind, was bei starken Kindern oft noch hakt: Aufgaben genau lesen, Zahlenstrahl mit ungewohnter Skala, systematisch alle Möglichkeiten finden.
 
 ## Start
 
 - Eltern legen ein Schulkind im Eltern-Blick mit „Schulkind hinzufügen“ an ([Eltern](eltern.md#anlegen)). Ein Tipp auf seine Karte auf der Startseite führt ins Klassenzimmer.
-- Der Start zeigt das Klassenzimmer mit dem Profilbild, wie viel Schulzeit heute noch bleibt, die Klassenwahl (nur Klasse 3 ist da), „Los geht’s“, „Notenheft“, „Meine Seiten“, „Anderes Bild“ und „Zur Startseite“ (`zeigeSchulStart` in `js/schule/einstieg.js`). Ist die Schulzeit für heute um, ist „Los geht’s“ grau.
+- Der Start zeigt das Klassenzimmer mit dem Profilbild, die Klasse, wie viel Schulzeit heute noch bleibt, „Los geht’s“, „Notenheft“, „Meine Seiten“, „Anderes Bild“ und „Zur Startseite“ (`zeigeSchulStart` in `js/schule/einstieg.js`). Ist die Schulzeit für heute um, ist „Los geht’s“ grau. Die Klasse wechselt das Kind nicht selbst; das machen die Eltern ([Klassen](#klassen)). Nur Eltern, die selbst üben, wählen sie hier, sobald es mehr als eine Klasse gibt.
 - **Profilbild:** Jedes Schulkind hat eins, eins der neun Tiere (`SCHUL_FIGUREN` in `js/schule/einstieg.js`; die zehn Smileys sind schon die Mitschüler). Eltern wählen es beim Anlegen und unter „Profil bearbeiten“. Wer noch keins hat, wählt es vor dem ersten Start selbst (`zeigeBildWahl`); ohne Bild geht es nicht in die Schule. Es steht in `schule.figur`.
 - **Eltern** können selbst üben: im Eltern-Blick „Selbst üben“, mit eigenem Notenheft (`daten.elternSchule`), das für kein Kind zählt ([Eltern](eltern.md#selbst-üben)).
 - **Zum Ausprobieren:** `?probe` spielt eine Stunde, ohne Schulkind mit einem Probestand, der nicht gespeichert wird.
@@ -37,7 +37,7 @@ Für starke Rechner der dritten Klasse. Die Aufgaben richten sich am [Hamburger 
 
 ## Aufgabentypen
 
-`js/schule/aufgaben.js` baut jede Seite neu aus dem Zufall. Eine Seite hat einen Typ und ein Niveau (ein bis drei Sterne, bei vier Typen ein viertes, siehe [Übergang zu Klasse 4](#übergang-zu-klasse-4)) und bis zu fünf Aufgaben mit mehreren Teilen. „Start“ ist das Niveau eines neuen Schulkinds, „Braucht“ die Grundlagen, die sitzen müssen, bevor der Typ neu dazukommt (`TYPEN[t].start` und `TYPEN[t].braucht`).
+`js/schule/aufgaben.js` baut jede Seite neu aus dem Zufall. Eine Seite hat einen Typ und ein Niveau (ein bis drei Sterne, bei vier Typen ein viertes, siehe [Übergang zu Klasse 4](#übergang-in-die-nächste-klasse)) und bis zu fünf Aufgaben mit mehreren Teilen. „Start“ ist das Niveau eines neuen Schulkinds, „Braucht“ die Grundlagen, die sitzen müssen, bevor der Typ neu dazukommt (`TYPEN[t].start` und `TYPEN[t].braucht`).
 
 | Typ | Inhalt | Start | Braucht |
 | --- | --- | --- | --- |
@@ -97,15 +97,24 @@ Die Seiten werden zur Laufzeit erzeugt, nicht fest vorgegeben: Die Lehrerin wäh
 
 Ein neues Schulkind beginnt mit Stellenwerten (★★★) auf dem normalen Platz und dem Rechnen mit Zehnern auf ★ auf dem Sternplatz, der dann noch eine normale Seite trägt; so fängt das Rechnen klein an, nicht gleich mit großen Zahlen. Nach einer Seite mit mindestens 90 % steigt das Niveau des Typs, unter 60 % sinkt es. Die Seitenzahl kommt aus dem Kapitel des Typs und dem Niveau, wie in einem Schulbuch.
 
-## Übergang zu Klasse 4
+## Übergang in die nächste Klasse
 
-Klasse 3 wächst langsam in Klasse 4 hinein; eine eigene Klasse 4 gibt es noch nicht (siehe [Weitere Klassen](#weitere-klassen)):
+Starke Kinder bekommen Aufgaben der nächsten Klasse, Thema für Thema, auf dem Sternplatz. Dafür gibt es zwei Wege, beide in `planeStern` und `sternTypen` (`js/schule/noten.js`):
+
+- **Typen der nächsten Klasse:** Jeder Typ einer Klasse kann in `TYPEN[t].aus` seine Vorläufer in der Klasse davor nennen. Stehen alle Vorläufer auf ★★★ und sitzen mit Note 2 oder besser (`UEBERGANG_NOTE`), und sitzen seine Grundlagen in der eigenen Klasse (`braucht`), liegt er als Sternseite bereit (`stern: true` an der Seite, gebaut mit dem Bauer seiner Klasse). Was einmal als Sternseite geübt wurde, bleibt frei. Niveau und Noten gehören dem Typ: Wechselt das Kind später in die Klasse, macht es dort weiter, wo es auf dem Sternplatz stand.
+- **Niveau 4:** Einige Typen haben ein viertes Niveau mit Stoff der nächsten Klasse (bisher Klasse 3, siehe unten).
+
+Auf dem Sternplatz kommt zuerst, was wackelt, dann ein neuer Typ der nächsten Klasse in der Reihenfolge ihres Buchs, sonst der am längsten nicht geübte. An der Tafel steht „★ Klasse 4“ (die nächste Klasse), Frau Eule sagt es dazu. Sitzen alle Sternthemen (Niveau 4 erreicht oder Typ der nächsten Klasse geübt, jeweils mit Note 2 oder besser), steht im Notenheft „Bereit für Klasse 4“ (`sternStand`), und gibt es die Klasse schon, schlägt der Eltern-Blick „In Klasse 4 wechseln“ vor. Klasse 4 hat keine nächste Klasse und damit keinen Sternplatz; dort liegt eine zweite normale Seite.
+
+### Niveau 4 in Klasse 3
+
+Klasse 3 wächst so in Klasse 4 hinein:
 
 - **Niveau 4 (Sternseiten):** Stellenwerte, Plus und Minus im Kopf, schriftlich addieren und schriftlich subtrahieren haben ein viertes Niveau mit Stoff aus Klasse 4 (`js/schule/vorgriff.js`): Zahlen bis 1 000 000 mit HT, ZT und T, Zahlwörter bis 999 999, Runden auf Tausender, Kopfrechnen mit Tausendern, Ergänzen bis 10 000, schriftlich mit vierstelligen Zahlen. Die Hilfen dazu stehen in `js/schule/hilfen-vorgriff.js`.
 - **Nur wenn es sitzt:** Von Niveau 3 auf 4 geht es nur, wenn die Seite mindestens 90 % hat und der Typ insgesamt mit Note 2 oder besser sitzt.
 - **Ein Sternplatz:** Von den offenen Seiten liegt eine Sternseite auf dem Sternplatz, nie eine zweite. Die normale Seite ist immer eine Übung aus Klasse 3. Ist noch kein Typ auf Niveau 4, liegt auf dem Sternplatz eine zweite normale Seite. An der Tafel steht „★ Klasse 4“, Frau Eule sagt es dazu.
 - **Seitenzahlen:** Sternseiten stehen hinten im Buch, ab Seite 200.
-- **Notenheft:** „Auf dem Weg zu Klasse 4: 2 von 4 Sternthemen sitzen.“ Sitzen alle, steht dort „Bereit für Klasse 4“ (`klasse4Stand` in `js/schule/noten.js`). Der Wechsel in eine Klasse 4 kommt erst, wenn es sie gibt.
+- **Notenheft:** „Auf dem Weg zu Klasse 4: 2 von 4 Sternthemen sitzen.“ Sitzen alle, steht dort „Bereit für Klasse 4“ (`sternStand` in `js/schule/noten.js`).
 
 ## Notenheft und Eltern-Blick
 
@@ -131,12 +140,15 @@ Auf dem Fehlerplatz liegen genau die Aufgaben, die zuletzt auch nach der dritten
 
 ```js
 daten.profile[i].schule = { version: 1, name, klasse: 3, angelegt, alter, geschlecht,
-  niveau: { stellen: 3, … },                       // je Typ 1 bis 3, Typen mit Vorgriff bis 4
-  seiten: [{ typ, nr, niveau, punkte, max, note, datum, erste }],   // höchstens 300; erste: Anteil im 1. Versuch
-  hefte: [{ typ, nr, niveau, datum, note, punkte, max, aufgaben, eingaben, versuche,
+  niveau: { stellen: 3, … },                       // je Typ 1 bis 3, Typen mit Vorgriff bis 4; Typen aller Klassen
+  seiten: [{ typ, klasse, nr, niveau, punkte, max, note, datum, erste }],   // höchstens 300; erste: Anteil im 1. Versuch;
+                                                   // klasse: in welcher Klasse geübt (fehlt bei alten Seiten: 3)
+  hefte: [{ typ, klasse, nr, niveau, datum, note, punkte, max, aufgaben, eingaben, versuche,
     nachgeholt }],                                 // korrigierte Seiten; nachgeholt: Aufgaben, die schon auf einer Fehlerseite standen
-  offen: [{ platz, typ, nr, niveau, warum, aufgaben, // bis zu drei offene Seiten mit ihren Aufgaben;
-                                                   // platz: normal, stern oder fehler; typ der Fehlerseite: 'fehler'
+  offen: [{ platz, typ, klasse, nr, niveau, warum, stern, aufgaben, // bis zu drei offene Seiten mit ihren Aufgaben;
+                                                   // platz: normal, stern oder fehler; typ der Fehlerseite: 'fehler';
+                                                   // stern: true bei einem Typ der nächsten Klasse
+  geparkt: { 3: [ … ] },                           // offene Seiten einer Klasse, aus der das Kind gewechselt ist
     eingaben, stand, abgaben }],                   // was schon darin steht (erst, wenn sie geöffnet wurde)
   stunden, leihen: { Fiete: { ja, nein, zuletzt } },
   figur,                                           // Profilbild, eins der neun Tiere
@@ -148,22 +160,21 @@ Eltern, die selbst üben, haben denselben Stand unter `daten.elternSchule`; für
 
 ## Klassen
 
-Bisher gibt es nur die dritte Klasse. Klasse 1, 2 und 4 stehen als Platzhalter da: beim Anlegen eines Schulkinds, unter „Profil bearbeiten“ und auf dem Start der Schule als graue Knöpfe mit „bald“ (`KLASSEN`, `klassenWahl` in `js/schule/einstieg.js`), dazu ein Hinweis darunter.
+Jede Klasse bringt ihre Aufgabentypen mit; `js/schule/klassen.js` wählt sie nach `schule.klasse` (`klasseVon`). Bisher gibt es Klasse 3 (`js/schule/aufgaben.js`); Klasse 1, 2 und 4 stehen als graue Knöpfe mit „bald“ da (`klassenWahl` in `js/schule/einstieg.js`).
 
-Vorschlag, wie sie dazukommen:
-
-- **Eine Datei je Klasse** mit den Aufgabentypen: `js/schule/klasse1.js`, `klasse2.js`, `klasse4.js` neben dem heutigen `aufgaben.js` (Klasse 3). Jede liefert `TYPEN` und `baueSeite` in derselben Form; jeder Teil trägt wie heute `teil.hilfe = { art, … }`. Ein kleines Verzeichnis `js/schule/klassen.js` wählt nach `schule.klasse`.
-- **Alles andere bleibt geteilt:** Klassenzimmer, Lehrerin, Pause, Noten, Notenheft, Hilfen (`hilfen.js`) und ihre Bilder. Neue Rechenarten bekommen dort ihre Vorlagen; viele gibt es schon (Plus, Minus, Ergänzen, Nachbarn, Einmaleins, Zahlenstrahl, Sachaufgaben).
-- **Stand je Klasse:** `schule.klasse` bestimmt die Typen; `niveau` und `seiten` bekommen die Klasse dazu (`seiten[].klasse`), damit das Notenheft beim Wechsel nicht mischt. Eltern wechseln die Klasse unter „Profil bearbeiten“; das Alter schlägt sie nur vor.
-- **Klasse 1 und 2:** Zahlenraum bis 20 und bis 100, Zehnerübergang, Verdoppeln und Halbieren, kleines Einmaleins (Klasse 2), Uhr und Geld. Wer noch kaum liest, braucht Vorlesen: Die Lehrerin spricht Titel und Aufgabe (wie die Eule), und Bilder ersetzen lange Sätze. Kürzere Seiten (3 statt 5 Aufgaben).
-- **Klasse 4:** Zahlenraum bis zur Million, schriftliches Subtrahieren, Multiplizieren und Dividieren, Größen mit Komma (Euro, Meter), Sachaufgaben mit zwei Schritten, Brüche als Vorstufe.
-- **Reihenfolge:** zuerst Klasse 4 (dasselbe Lesen wie Klasse 3, nur neue Typen), dann Klasse 2, zuletzt Klasse 1 (braucht das Vorlesen).
+- **Eine Datei je Klasse** mit `TYPEN`, `TYP_IDS`, `baueSeite` und `maxNiveau` in derselben Form wie `aufgaben.js`; jeder Teil trägt `teil.hilfe = { art, … }`. Sie wird in `DA` in `klassen.js` eingetragen. Die Namen der Typen sind über alle Klassen eindeutig, damit `niveau` und `seiten` flach bleiben und nichts gemischt wird (Test in `test/klassen.test.mjs`).
+- **Alles andere ist geteilt:** Klassenzimmer, Lehrerin, Pause, Noten, Notenheft, Hilfen und ihre Bilder.
+- **Klasse wählen:** Eltern wählen sie beim Anlegen; das Alter schlägt sie vor (6 → 1, 7 → 2, 8 → 3, 9 und 10 → 4, `klasseZumAlter`), solange es die Klasse gibt, sonst Klasse 3. Ein Kind wechselt sie nicht selbst.
+- **Klasse wechseln:** Eltern unter „Profil bearbeiten“ oder mit „In Klasse … wechseln“, wenn alle Sternthemen sitzen ([Übergang](#übergang-in-die-nächste-klasse)). `wechsleKlasse` behält Noten, Niveaus und korrigierte Seiten; die offenen Seiten der alten Klasse warten in `schule.geparkt` und liegen beim Zurückwechseln wieder da. Das Notenheft zeigt die Typen und Seiten der jetzigen Klasse; die Fehlerseite nimmt nur Aufgaben aus ihr.
+- **Antworten zum Wählen** (`art: 'wahl'`, `waehle` in `js/schule/bausteine.js`): Statt Ziffern stehen Knöpfe da, etwa <, > und = oder „sicher“, „möglich“, „unmöglich“. `antwort` ist der richtige Knopf als Text, gewertet wie eine Zahl: ein Punkt, drei Abgaben, Hilfen wie sonst.
+- **Plan:** Zuerst die einfachen und fehlenden Teile von Klasse 3, dann Klasse 4 (dasselbe Lesen wie Klasse 3), dann Klasse 2, zuletzt Klasse 1 (braucht Vorlesen: Die Lehrerin spricht Titel und Aufgabe, Bilder ersetzen lange Sätze, kürzere Seiten).
 
 ## Code
 
 | Datei | Inhalt |
 | --- | --- |
-| `js/schule/aufgaben.js` | Aufgabentypen, Seiten bauen, werten (rein) |
+| `js/schule/klassen.js` | Die Klassen und ihre Typen, Klasse zum Alter, Namen der Seiten (rein) |
+| `js/schule/aufgaben.js` | Aufgabentypen der Klasse 3, Seiten bauen, werten (rein) |
 | `js/schule/rechnen.js` | Schriftlich subtrahieren und halbschriftlich mal und geteilt (rein) |
 | `js/schule/bausteine.js` | Zufall, Teile, Stellen beim Subtrahieren, Zerlegen zum Teilen (rein) |
 | `js/schule/hilfen-rechnen.js` | Hilfen zu den Typen aus `rechnen.js` (rein) |
@@ -191,4 +202,4 @@ Vorschlag, wie sie dazukommen:
 | `js/schule/notenheft.js` | Notenheft als HTML-Text |
 | `js/schule/einstieg.js` | Anlegen, Start, Bildwahl, Notenheft und Eltern im Rahmen (`js/rahmen.js`) |
 | `css/schule.css` | Aussehen; der Raum ist immer 16 zu 9, Größen in `cqh` |
-| `test/schule.test.mjs`, `test/schule-hilfen.test.mjs` | Tests der reinen Teile und der Hilfen |
+| `test/schule.test.mjs`, `test/schule-hilfen.test.mjs`, `test/klassen.test.mjs` | Tests der reinen Teile, der Hilfen und der Klassen |

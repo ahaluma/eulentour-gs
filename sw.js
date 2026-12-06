@@ -4,7 +4,7 @@
 // Vorschule und Schule liegen auf derselben Domain (ahaluma.github.io) und teilen sich darum den Speicher der
 // Vorräte. Jede räumt nur Vorräte mit ihrem eigenen Vorsatz weg.
 const VORSATZ = 'eulentour-gs-';
-const VORRAT = `${VORSATZ}1`;
+const VORRAT = `${VORSATZ}2`;
 const GEDULD = 3000; // so lange wartet die Seite auf das Netz
 const DATEIEN = [
   './',
@@ -47,6 +47,7 @@ const DATEIEN = [
   'js/schule/hilfen-vorgriff.js',
   'js/schule/hilfen.js',
   'js/schule/klasse.js',
+  'js/schule/klassen.js',
   'js/schule/mauern.js',
   'js/schule/noten.js',
   'js/schule/notenheft.js',

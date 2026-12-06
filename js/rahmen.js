@@ -6,6 +6,7 @@ import { Wachhalter } from './basis/wachbleiben.js';
 import { schalter, takt, zufallMit } from './basis/werkzeug.js';
 import { lade, speichere, loescheAlles, leer } from './speicher.js';
 import { klassenzimmer } from './schule/bilder.js';
+import { wechsleKlasse } from './schule/noten.js';
 import { zeigeSchulStart, legeSchuleAn, probiereSchule, verlasseSchule, SCHULALTER, SCHUL_FIGUREN } from './schule/einstieg.js';
 import { SCHULZEIT } from './schule/zeit.js';
 import { GESCHLECHT, sauberName, zeigeAuswahl, zeigeAnlegen } from './startseite.js';
@@ -164,7 +165,7 @@ export class Rahmen {
   }
 
   // Das Profil eines Schulkinds ändern (Eltern-Blick, „Profil bearbeiten“). Nur was sich ändert, wird angefasst.
-  aendereProfil(kind, { name, alter, geschlecht, tier, proTag } = {}) {
+  aendereProfil(kind, { name, alter, geschlecht, tier, proTag, klasse } = {}) {
     if (!this.daten.profile.includes(kind)) return null;
     const s = kind.schule, sauber = sauberName(name ?? '');
     if (sauber) s.name = sauber;
@@ -172,6 +173,8 @@ export class Rahmen {
     if (SCHULZEIT.includes(proTag)) s.proTag = proTag;
     if (SCHUL_FIGUREN.includes(tier)) s.figur = tier;
     if (GESCHLECHT[geschlecht]) s.geschlecht = geschlecht;
+    // Ein Klassenwechsel behält Noten und Seiten; offene Seiten der alten Klasse warten (js/schule/noten.js).
+    if (klasse != null) wechsleKlasse(s, klasse);
     this.sichere();
     nachAenderung(this);
     return kind;
@@ -181,7 +184,7 @@ export class Rahmen {
   setzeZurueck(kind, heute = new Date()) {
     if (!this.daten.profile.includes(kind)) return null;
     const alt = kind.schule;
-    const neu = legeSchuleAn(this, alt.name, heute, alt.alter ?? null, alt.geschlecht ?? null, kind, { figur: alt.figur, proTag: alt.proTag });
+    const neu = legeSchuleAn(this, alt.name, heute, alt.alter ?? null, alt.geschlecht ?? null, kind, { figur: alt.figur, proTag: alt.proTag, klasse: alt.klasse });
     nachAenderung(this);
     return neu;
   }

@@ -4,8 +4,9 @@
 import { TIERE } from './basis/besetzung.js';
 import { gross } from './basis/sprache.js';
 import { notenheftHtml } from './schule/notenheft.js';
-import { gesamtNote, alsText } from './schule/noten.js';
+import { gesamtNote, alsText, sternStand } from './schule/noten.js';
 import { SCHULALTER, klassenWahl, KLASSEN_HINWEIS, spieleElternSchule, SCHULZEIT_HINWEIS } from './schule/einstieg.js';
+import { KLASSEN, KLASSEN_DA } from './schule/klassen.js';
 import { SCHULZEIT, proTag, schulzeitText } from './schule/zeit.js';
 import { nameVon, alterVon, geschlechtVon, figurVon, KINDER_MAX } from './kinder.js';
 import { GESCHLECHT, NAME_LAENGE, sauberName, tierwahl, wahlKnoepfe, verdrahteWahl, bildVon, esc, zeigeAuswahl, zeigeAnlegen } from './startseite.js';
@@ -49,6 +50,14 @@ const schliesse = (r, e) => {
 };
 const knopf = (e, id, tun) => { const k = e.querySelector(id); if (k) k.onclick = tun; };
 
+// Sitzen alle Sternthemen und gibt es die nächste Klasse, schlägt der Eltern-Blick den Wechsel vor.
+const wechselHtml = (s) => {
+  const st = sternStand(s);
+  return st.wechsel ? `<div class="selbst"><p><b>Bereit für Klasse ${st.naechste}.</b> Alle Sternthemen sitzen mit Note 2 oder besser. Die Noten der Klasse ${s.klasse} bleiben, zurück geht es jederzeit unter „Profil bearbeiten“.</p><div class="knoepfe"><button class="klein" id="wechsel">In Klasse ${st.naechste} wechseln</button></div></div>` : '';
+};
+
+const NEU_KLEIN = KLASSEN_DA.length === KLASSEN.length ? 'Klasse 1 bis 4' : `Klasse ${KLASSEN_DA.join(', ')} (${KLASSEN.filter((k) => !KLASSEN_DA.includes(k)).join(', ')} bald)`;
+
 export const REITER = { notenheft: 'Notenheft', profil: 'Profil', daten: 'Daten' };
 
 const unterzeile = (k) => `${alterVon(k) ? `${alterVon(k)} Jahre, ` : ''}Klasse ${k.schule.klasse}`;
@@ -69,7 +78,7 @@ export function zeigeEltern(r, kind, bearbeiten = false, reiter = null) {
       <tr><th>Profilbild</th><td>${s.figur ? tiername(s.figur) : 'noch keins, das Kind wählt es beim nächsten Start'}</td></tr><tr><th>Schulzeit</th><td>${schulzeitText(proTag(s))} pro Tag</td></tr>
       <tr><th>Geschlecht</th><td>${GESCHLECHT[geschlechtVon(kind)] ?? 'nicht gewählt'}</td></tr><tr><th>Stunden</th><td>${s.stunden}</td></tr>`;
   const teile = {
-    notenheft: notenheftHtml(s),
+    notenheft: `${wechselHtml(s)}${notenheftHtml(s)}`,
     profil: `<table>${profil}</table><button class="klein" id="bearbeiten">Profil bearbeiten</button>`,
     daten: `<p class="titel">Sicherung</p>${sicherungHtml(true, r.laeuft)}${kindDatenHtml(kind, r.laeuft && kind === r.profil)}`,
   };
@@ -87,6 +96,7 @@ export function zeigeEltern(r, kind, bearbeiten = false, reiter = null) {
   }
   knopf(e, '#alleKinder', () => zeigeEltern(r, null));
   knopf(e, '#bearbeiten', () => zeigeEltern(r, kind, true));
+  knopf(e, '#wechsel', () => { r.aendereProfil(kind, { klasse: sternStand(s).naechste }); zeigeEltern(r, kind); r.hinweis(`${nameVon(kind)} ist jetzt in Klasse ${s.klasse}.`); });
   verdrahteDaten(r, e, kopf, kind);
 }
 
@@ -128,7 +138,7 @@ function hilfeHtml(daten, datenOffen = false) {
 function zeigeUebersicht(r, e, kopf) {
   const kinder = r.daten.profile;
   const neu = r.laeuft ? '' : kinder.length >= KINDER_MAX ? `<p class="leise">Mehr als ${KINDER_MAX} Kinder passen nicht auf ein Gerät.</p>`
-    : '<div class="neu"><button class="gross" id="neuesKind">Schulkind hinzufügen<small>7 bis 9 Jahre, Klasse 3 (1, 2 und 4 bald)</small></button></div>';
+    : `<div class="neu"><button class="gross" id="neuesKind">Schulkind hinzufügen<small>${NEU_KLEIN}</small></button></div>`;
   const selbst = r.laeuft ? '' : '<div class="selbst"><p><b>Probieren Sie es selbst aus.</b> Mit eigenem Notenheft, getrennt von den Kindern.</p><div class="knoepfe"><button class="klein" id="selbst">Selbst üben</button></div></div>';
   const daten = `${sicherungHtml(kinder.length > 0, r.laeuft)}${kontoHtml(kinder.length > 0, r.laeuft)}`;
   e.innerHTML = `${kopf}<h3>Schulkinder</h3>${kinder.length ? `<div class="kinderkarten">${kinder.map(karteHtml).join('')}</div>` : '<p>Noch kein Schulkind angelegt.</p>'}${neu}
@@ -143,12 +153,12 @@ function zeigeUebersicht(r, e, kopf) {
 // „Profil bearbeiten“: dieselben Felder wie beim Anlegen. Gespeichert wird erst mit Speichern.
 function zeigeProfilForm(r, e, kopf, kind) {
   const s = kind.schule;
-  const wahl = { alter: alterVon(kind), tier: figurVon(kind), geschlecht: geschlechtVon(kind), proTag: proTag(s) };
+  const wahl = { alter: alterVon(kind), tier: figurVon(kind), geschlecht: geschlechtVon(kind), proTag: proTag(s), klasse: s.klasse };
   const knoepfe = (art, werte, text) => wahlKnoepfe(wahl, art, werte, text);
   e.innerHTML = `${kopf}<form class="profil" autocomplete="off"><h3>Profil bearbeiten</h3>
       <label for="profilName">Name des Kindes</label><input id="profilName" maxlength="${NAME_LAENGE}" enterkeyhint="done" autocapitalize="words" spellcheck="false">
       <span class="frage">Alter</span>${knoepfe('alter', SCHULALTER, (w) => w)}
-      <span class="frage">Klasse</span>${klassenWahl()}<p class="leise">${KLASSEN_HINWEIS}</p>
+      <span class="frage">Klasse</span>${klassenWahl(wahl.klasse)}<p class="leise">Beim Wechsel bleiben Noten und Seiten der alten Klasse; zurück geht es jederzeit. ${KLASSEN_HINWEIS}</p>
       <span class="frage">Schulzeit pro Tag</span>${knoepfe('proTag', SCHULZEIT, schulzeitText)}<p class="leise">${SCHULZEIT_HINWEIS}</p>
       <span class="frage">Das Kind ist ein</span>${knoepfe('geschlecht', Object.keys(GESCHLECHT), (w) => GESCHLECHT[w])}
       <p class="leise">Das Geschlecht bestimmt, wie die Stimme des Kindes klingt.</p>

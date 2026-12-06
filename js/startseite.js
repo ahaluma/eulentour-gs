@@ -5,7 +5,7 @@ import { TIERE } from './basis/besetzung.js';
 import { FIG } from './basis/figuren.js';
 import { gross } from './basis/sprache.js';
 import { nameVon, figurVon, KINDER_MAX } from './kinder.js';
-import { SCHULALTER, legeSchuleAn, klassenWahl, KLASSEN_HINWEIS, SCHUL_FIGUREN, SCHULZEIT_HINWEIS } from './schule/einstieg.js';
+import { SCHULALTER, legeSchuleAn, klassenWahl, KLASSEN_HINWEIS, SCHUL_FIGUREN, SCHULZEIT_HINWEIS, klasseZumAlter } from './schule/einstieg.js';
 import { SCHULZEIT, SCHULZEIT_START, schulzeitText } from './schule/zeit.js';
 
 export const NAME_LAENGE = 20;
@@ -42,6 +42,17 @@ export function verdrahteWahl(wurzel, wahl, danach = () => {}) {
   }
 }
 
+// Das Alter schlägt die Klasse vor, solange die Eltern sie nicht selbst gedrückt haben.
+export function klasseFolgtAlter(wurzel, wahl) {
+  let selbst = false;
+  return (art) => {
+    if (art === 'klasse') selbst = true;
+    if (art !== 'alter' || selbst) return;
+    wahl.klasse = klasseZumAlter(wahl.alter);
+    for (const b of wurzel.querySelectorAll('.klassen [data-wert]')) b.setAttribute('aria-pressed', String(Number(b.dataset.wert) === wahl.klasse));
+  };
+}
+
 // Zwei Erwachsene als Zeichen für den Elternbereich, im Strich der Papierknöpfe.
 const ELTERN_ZEICHEN = `<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#5a3a22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
   <circle cx="17" cy="14" r="6"/><path d="M6 40c0-8 5-14 11-14s11 6 11 14"/><circle cx="33" cy="17" r="5"/><path d="M27 29c2-2 4-3 6-3 5 0 9 5 9 12"/></svg>`;
@@ -66,28 +77,29 @@ export function zeigeAnlegen(r) {
   start.hidden = false;
   r.$('#eltern').hidden = true;
   if (r.daten.profile.length >= KINDER_MAX) return zeigeAuswahl(r);
-  const wahl = { alter: 8, tier: null, geschlecht: null, proTag: SCHULZEIT_START };
+  const wahl = { alter: 8, tier: null, geschlecht: null, proTag: SCHULZEIT_START, klasse: klasseZumAlter(8) };
   const knoepfe = (a, werte, text) => wahlKnoepfe(wahl, a, werte, text);
   start.innerHTML = `<form class="tafel anlegen" autocomplete="off"><h1>Schulkind hinzufügen</h1>
-      <p>Für Kinder von 7 bis 9 Jahren: Mathe im Klassenzimmer, mit Noten.</p>
+      <p>Für Kinder der Grundschule: Mathe im Klassenzimmer, mit Noten.</p>
       <div class="zweispaltig"><div><label for="name">Name des Kindes</label><input id="name" maxlength="${NAME_LAENGE}" enterkeyhint="done" autocapitalize="words" spellcheck="false"></div>
       <div><span class="frage">Das Kind ist ein</span>${knoepfe('geschlecht', Object.keys(GESCHLECHT), (w) => GESCHLECHT[w])}</div></div>
       <span class="frage">Alter</span>${knoepfe('alter', SCHULALTER, (w) => w)}
       <span class="frage">Schulzeit pro Tag</span>${knoepfe('proTag', SCHULZEIT, schulzeitText)}<p class="leise">${SCHULZEIT_HINWEIS}</p>
-      <span class="frage">Klasse</span>${klassenWahl()}<p class="leise">${KLASSEN_HINWEIS}</p>
+      <span class="frage">Klasse</span>${klassenWahl(wahl.klasse)}<p class="leise">${KLASSEN_HINWEIS}</p>
       <span class="frage">Profilbild des Kindes</span>${tierwahl(wahl.tier)}<p class="leise">Damit sitzt das Kind im Klassenzimmer an seinem Platz. Die zehn Smileys sind schon die Mitschüler.</p>
       <div class="knoepfe"><button class="klein" type="button" id="abbrechen">Abbrechen</button><button class="gross" id="los" disabled>Hinzufügen</button></div></form>`;
   const feld = start.querySelector('#name'), los = start.querySelector('#los');
   // Ohne Namen und Profilbild kein Hinzufügen.
   const pruefe = () => { los.disabled = !sauberName(feld.value) || !wahl.tier; };
   feld.oninput = pruefe;
-  verdrahteWahl(start, wahl, pruefe);
+  const vorschlag = klasseFolgtAlter(start, wahl);
+  verdrahteWahl(start, wahl, (art) => { vorschlag(art); pruefe(); });
   start.querySelector('#abbrechen').onclick = () => { zeigeAuswahl(r); r.zeigeEltern(null); };
   start.querySelector('form').onsubmit = (e) => {
     e.preventDefault();
     const name = sauberName(feld.value);
     if (!name || !wahl.tier) return;
-    legeSchuleAn(r, name, new Date(), wahl.alter, wahl.geschlecht, null, { figur: wahl.tier, proTag: wahl.proTag });
+    legeSchuleAn(r, name, new Date(), wahl.alter, wahl.geschlecht, null, { figur: wahl.tier, proTag: wahl.proTag, klasse: wahl.klasse });
     zeigeAuswahl(r);
     r.hinweis(`${name} ist da. Ein Tipp auf die Karte, und es geht ins Klassenzimmer.`);
   };

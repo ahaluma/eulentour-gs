@@ -5,9 +5,10 @@
 // Eine Aufgabe: { typ, titel, teile: [{ text, antwort, art, einheit? }], bild? }
 //   art 'zahl': eine Zahl eintippen, ein Punkt.
 //   art 'alle': alle Lösungen finden (antwort ist eine Liste), so viele Punkte wie Lösungen.
+//   art 'wahl': einen Knopf wählen (wahl ist die Liste der Knöpfe, antwort einer davon als Text), ein Punkt.
 //   bild: { art: 'strahl', … } oder { art: 'schriftlich', zahlen, op? } oder { art: 'tafel', … } für die Zeichnung.
 
-import { ganz, aus, mische, zahl, mit } from './bausteine.js';
+import { ganz, aus, mische, zahl, mit, stimmt } from './bausteine.js';
 import { abziehen, halbschriftlich } from './rechnen.js';
 import { zeit, groessen } from './groessen.js';
 import { mauern, daten } from './mauern.js';
@@ -43,10 +44,10 @@ export const TYPEN = {
   koerper: { name: 'Würfel und Körper', buch: 118, start: 1, braucht: ['kopf'] },
 };
 export const TYP_IDS = Object.keys(TYPEN);
-// Der Name über einer Seite. Die Fehlerseite (js/schule/noten.js, FEHLERSEITE) hat keinen Typ aus TYPEN.
+// Der Name über einer Seite (nur Klasse 3; für alle Klassen js/schule/klassen.js).
 export const seitenName = (typ) => TYPEN[typ]?.name ?? (typ === 'fehler' ? 'Aufgaben von neulich' : typ);
 
-export { mische };
+export { mische, stimmt };
 const rechne = (x, op, y) => zahl(`${x} ${op} ${y}`, op === '+' ? x + y : x - y, null, { art: op === '+' ? 'plus' : 'minus', x, y });
 
 // ---------- Zahlwörter bis 9999
@@ -426,8 +427,7 @@ export function werteTeil(teil, eingabe) {
     const richtig = l.filter((x) => teil.antwort.includes(x)).length, falsch = l.length - richtig;
     return { punkte: Math.max(0, richtig - falsch), max: teil.antwort.length, fehlt: teil.antwort.filter((x) => !l.includes(x)), falsch: l.filter((x) => !teil.antwort.includes(x)) };
   }
-  const ok = eingabe != null && eingabe !== '' && Number(eingabe) === teil.antwort;
-  return { punkte: ok ? 1 : 0, max: 1 };
+  return { punkte: stimmt(teil, eingabe) ? 1 : 0, max: 1 };
 }
 
 // Wertet eine ganze Seite. eingaben[a][t] passt zu seite.aufgaben[a].teile[t].

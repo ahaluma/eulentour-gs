@@ -1,6 +1,7 @@
 // Der Stand der Schule (docs/schule.md): Noten je Seite, je Aufgabentyp und gesamt, das Niveau je Typ, die Wahl
 // der Seiten für die nächste Stunde und die Rekorde der Pausenspiele. Rein: Zeit und Zufall kommen von außen.
-import { TYPEN, TYP_IDS, NIVEAUS, maxNiveau, baueSeite } from './aufgaben.js';
+import { NIVEAUS } from './aufgaben.js';
+import { klasseVon, klasseVonSeite, klasseDa, naechsteKlasse, klasseDesTyps, ALLE_TYPEN, maxNiveauVon } from './klassen.js';
 
 export const VERSION_SCHULE = 1;
 // So viele Seiten merkt sich das Notenheft, so viele Zeiten je Spiel.
@@ -29,9 +30,10 @@ export const schnitt = (noten) => (noten.length ? Math.round((noten.reduce((s, n
 export const alsText = (n) => (n == null ? '–' : String(n).replace('.', ','));
 
 export function neueSchule(name, { klasse = 3, angelegt, alter = null, geschlecht = null } = {}) {
+  const k = klasseVon({ klasse });
   return {
-    version: VERSION_SCHULE, name, klasse, angelegt, ...(alter ? { alter } : {}), ...(geschlecht ? { geschlecht } : {}),
-    niveau: Object.fromEntries(TYP_IDS.map((t) => [t, TYPEN[t].start])),
+    version: VERSION_SCHULE, name, klasse: k.klasse, angelegt, ...(alter ? { alter } : {}), ...(geschlecht ? { geschlecht } : {}),
+    niveau: Object.fromEntries(k.TYP_IDS.map((t) => [t, k.TYPEN[t].start])),
     seiten: [], stunden: 0,
     spiele: { memory: { zeiten: [] }, doppelt: { zeiten: [] } },
     leihen: {}, // wer sich etwas leihen wollte und was er bekam: { Fiete: { ja: 1, nein: 0, zuletzt: "ja" } }
@@ -45,13 +47,13 @@ export function typStand(schule, typ) {
   const seiten = schule.seiten.filter((s) => s.typ === typ);
   const letzte = seiten.slice(-NOTE_AUS);
   const mitErste = letzte.filter((s) => s.erste != null);
-  return { seiten: seiten.length, note: schnitt(letzte.map((s) => s.note)), erste: mitErste.length ? mitErste.reduce((a, s) => a + s.erste, 0) / mitErste.length : null, niveau: schule.niveau[typ] ?? TYPEN[typ].start, zuletzt: seiten.at(-1)?.datum ?? null };
+  return { seiten: seiten.length, note: schnitt(letzte.map((s) => s.note)), erste: mitErste.length ? mitErste.reduce((a, s) => a + s.erste, 0) / mitErste.length : null, niveau: schule.niveau[typ] ?? ALLE_TYPEN[typ]?.start ?? 1, zuletzt: seiten.at(-1)?.datum ?? null };
 }
 
 // Die Gesamtnote: der Durchschnitt der Noten aller geübten Typen. So zählt jeder Typ gleich viel, egal wie oft
 // er dran war.
 export function gesamtNote(schule) {
-  return schnitt(TYP_IDS.map((t) => typStand(schule, t).note).filter((n) => n != null));
+  return schnitt(klasseVon(schule).TYP_IDS.map((t) => typStand(schule, t).note).filter((n) => n != null));
 }
 
 // Ab dieser Note wackelt ein Typ: Er wird zuerst geübt, und nichts Neues baut auf ihm auf, bis er sitzt.
@@ -65,6 +67,7 @@ export const WACKELT = 2.5;
 //      Gibt es nichts Neues: der nächste am längsten nicht geübte Typ.
 // Liefert [{ typ, warum }], warum ist 'neu', 'ueben' oder 'wiederholen'. Rein.
 export function planeSeiten(schule) {
+  const { TYPEN, TYP_IDS } = klasseVon(schule);
   const stand = Object.fromEntries(TYP_IDS.map((t, i) => [t, { t, i, ...typStand(schule, t) }]));
   const alle = Object.values(stand), geuebt = alle.filter((s) => s.seiten > 0);
   const wackelt = (s) => s.seiten > 0 && s.note >= WACKELT;
@@ -106,6 +109,8 @@ export function planeSeiten(schule) {
 export const PLAETZE = ['normal', 'stern', 'fehler'];
 export const OFFENE_SEITEN = PLAETZE.length;
 const istStern = (niveau) => (niveau ?? 0) >= 4;
+// Eine Sternseite: Niveau 4 dieser Klasse oder ein Typ der nächsten Klasse (stern: true).
+export const istSternseite = (seite) => Boolean(seite?.stern) || istStern(seite?.niveau);
 // Eine Fehlerseite hat keinen Typ aus TYPEN: Ihre Aufgaben kommen aus verschiedenen Seiten.
 export const FEHLERSEITE = 'fehler';
 // So viele Aufgaben stehen höchstens auf einer Fehlerseite (wie auf jeder Seite).
@@ -115,6 +120,7 @@ export const FEHLER_MAX = 5;
 // und keine Sternseite ist. Passt keine der beiden, der am längsten nicht geübte Typ, der erlaubt ist.
 // Liefert { typ, warum }. Rein.
 export function planeNaechste(schule, offen = []) {
+  const { TYPEN, TYP_IDS } = klasseVon(schule);
   const belegt = new Set(offen.map((s) => s.typ));
   const passt = (t) => !belegt.has(t) && !istStern(schule.niveau[t]);
   const geplant = planeSeiten(schule).find((p) => passt(p.typ));
@@ -126,14 +132,33 @@ export function planeNaechste(schule, offen = []) {
   return { typ: s.t, warum: !s.seiten ? 'neu' : s.note >= WACKELT ? 'ueben' : 'wiederholen' };
 }
 
-// Die Sternseite: ein Typ auf Niveau 4, der nicht schon offen liegt. Was dort wackelt, kommt zuerst (schlechteste
-// Note), sonst der am längsten nicht geübte. Liefert { typ, warum } oder null, wenn kein Typ auf Niveau 4 ist. Rein.
+// Der Übergang in die nächste Klasse (docs/schule.md#übergang-in-die-nächste-klasse). Ein Typ der nächsten Klasse
+// nennt in TYPEN[t].aus seine Vorläufer in dieser Klasse. Er ist für den Sternplatz frei, wenn jeder Vorläufer auf
+// ★★★ steht und mit Note 2 oder besser sitzt, und wenn die Grundlagen in der nächsten Klasse (braucht) schon geübt
+// sind und sitzen. So geht ein starkes Kind Thema für Thema weiter; ein schwächeres bleibt bei seiner Klasse.
+export const UEBERGANG_NOTE = 2;
+export function sternTypen(schule) {
+  const k = klasseVon(schule), n = naechsteKlasse(schule);
+  const eigene = k.TYP_IDS.filter((t) => k.maxNiveau(t) === 4);
+  if (!n) return { eigene, naechste: [], frei: eigene.filter((t) => istStern(schule.niveau[t])) };
+  const oben = (t) => (schule.niveau[t] ?? 0) >= 3 && (typStand(schule, t).note ?? 6) <= UEBERGANG_NOTE;
+  const sitzt = (t) => { const x = typStand(schule, t); return x.seiten > 0 && x.note < WACKELT; };
+  const naechste = n.TYP_IDS.filter((t) => (n.TYPEN[t].aus ?? []).length);
+  const frei = naechste.filter((t) => typStand(schule, t).seiten > 0 || (n.TYPEN[t].aus.every(oben) && (n.TYPEN[t].braucht ?? []).every(sitzt)));
+  return { eigene, naechste, frei: [...eigene.filter((t) => istStern(schule.niveau[t])), ...frei] };
+}
+
+// Die Sternseite: ein Typ auf Niveau 4 dieser Klasse oder ein freier Typ der nächsten Klasse, der nicht schon offen
+// liegt. Was dort wackelt, kommt zuerst (schlechteste Note), dann ein neuer Typ in der Reihenfolge des Buchs, sonst der
+// am längsten nicht geübte. Liefert { typ, warum } oder null, wenn nichts frei ist. Rein.
 export function planeStern(schule, offen = []) {
   const belegt = new Set(offen.map((s) => s.typ));
-  const l = TYP_IDS.map((t, i) => ({ t, i, ...typStand(schule, t) })).filter((s) => istStern(schule.niveau[s.t]) && !belegt.has(s.t));
+  const l = sternTypen(schule).frei.filter((t) => !belegt.has(t)).map((t, i) => ({ t, i, ...typStand(schule, t) }));
   if (!l.length) return null;
   const wackelt = l.filter((s) => s.note != null && s.note >= WACKELT).sort((a, b) => b.note - a.note || a.i - b.i)[0];
   if (wackelt) return { typ: wackelt.t, warum: 'ueben' };
+  const neu = l.find((s) => !s.seiten && klasseDesTyps(s.t) !== klasseVon(schule));
+  if (neu) return { typ: neu.t, warum: 'neu' };
   const s = l.sort((a, b) => (a.zuletzt ?? '').localeCompare(b.zuletzt ?? '') || a.i - b.i)[0];
   return { typ: s.t, warum: 'wiederholen' };
 }
@@ -147,7 +172,7 @@ export function sammleFehler(schule, max = FEHLER_MAX) {
   for (const heft of [...(schule.hefte ?? [])].reverse()) {
     for (const [a, teile] of (heft.versuche ?? []).entries()) {
       if (l.length >= max) return l;
-      if (heft.nachgeholt?.includes(a) || !heft.aufgaben?.[a]) continue;
+      if (heft.nachgeholt?.includes(a) || !heft.aufgaben?.[a] || klasseVonSeite(heft) !== schule.klasse) continue;
       if (teile.some(([, richtig]) => !richtig)) l.push({ heft, a });
     }
   }
@@ -165,14 +190,16 @@ function baueFehlerseite(schule, offen) {
   while (offen.some((o) => o.nr === nr)) nr += 1;
   // Das Niveau zeigt nur die Sterne im Heft; über 3 geht es nicht, sonst hielte das Spiel sie für eine Sternseite.
   const niveau = Math.min(3, Math.max(...fehler.map(({ heft }) => heft.niveau ?? 1)));
-  return { typ: FEHLERSEITE, niveau, nr, aufgaben: fehler.map(({ heft, a }) => structuredClone(heft.aufgaben[a])), warum: 'fehler' };
+  return { typ: FEHLERSEITE, klasse: schule.klasse, niveau, nr, aufgaben: fehler.map(({ heft, a }) => structuredClone(heft.aufgaben[a])), warum: 'fehler' };
 }
 
-// Eine normale Seite (oder Sternseite) bauen und gleich mit ihren Aufgaben speichern.
+// Eine normale Seite (oder Sternseite) bauen und gleich mit ihren Aufgaben speichern. Ein Typ der nächsten Klasse
+// wird mit deren Bauer gebaut und ist eine Sternseite.
 function baueTypSeite(schule, offen, { typ, warum }, zufall) {
-  let nr = seitenNummer(schule, typ);
+  const k = klasseDesTyps(typ) ?? klasseVon(schule), hoeher = k !== klasseVon(schule);
+  let nr = seitenNummer(schule, typ, hoeher);
   while (offen.some((o) => o.nr === nr)) nr += 1;
-  return { ...baueSeite(typ, schule.niveau[typ] ?? TYPEN[typ].start, zufall, nr), warum };
+  return { ...k.baueSeite(typ, schule.niveau[typ] ?? k.TYPEN[typ].start, zufall, nr), klasse: klasseVon(schule).klasse, warum, ...(hoeher ? { stern: true } : {}) };
 }
 
 // Offene Seiten von vorher (zwei Seiten ohne Platz) bekommen einen: die Sternseite den Sternplatz, die anderen
@@ -180,7 +207,7 @@ function baueTypSeite(schule, offen, { typ, warum }, zufall) {
 function gibPlaetze(offen) {
   const frei = (p) => !offen.some((s) => s.platz === p);
   for (const s of offen) if (!s.platz && s.typ === FEHLERSEITE && frei('fehler')) s.platz = 'fehler';
-  for (const s of offen) if (!s.platz && istStern(s.niveau) && frei('stern')) s.platz = 'stern';
+  for (const s of offen) if (!s.platz && istSternseite(s) && frei('stern')) s.platz = 'stern';
   for (const s of offen) if (!s.platz) s.platz = frei('normal') ? 'normal' : frei('stern') ? 'stern' : 'fehler';
 }
 
@@ -214,27 +241,45 @@ export function legeWeg(schule, seite) {
 export const waehleSeiten = (schule) => planeSeiten(schule).map((s) => s.typ);
 
 // Die Seitenzahl im Buch: Kapitel des Typs, weiter hinten auf höherem Niveau, abwechselnd links und rechts.
-// Sternseiten (Niveau 4) stehen hinten im Buch, ab Seite 200.
-export const seitenNummer = (schule, typ) => ((schule.niveau[typ] ?? 1) >= 4 ? 200 + TYPEN[typ].buch : TYPEN[typ].buch + ((schule.niveau[typ] ?? 1) - 1) * 2) + (typStand(schule, typ).seiten % 2);
+// Sternseiten (Niveau 4 oder aus der nächsten Klasse) stehen hinten im Buch, ab Seite 200.
+export const seitenNummer = (schule, typ, stern = false) => (stern || (schule.niveau[typ] ?? 1) >= 4 ? 200 + ALLE_TYPEN[typ].buch : ALLE_TYPEN[typ].buch + ((schule.niveau[typ] ?? 1) - 1) * 2) + (typStand(schule, typ).seiten % 2);
 
-// Wie weit das Kind für Klasse 4 ist: Typen mit Vorgriff, die auf Niveau 4 sind und dort sitzen (Note 2 oder besser).
-export function klasse4Stand(schule) {
-  const typen = TYP_IDS.filter((t) => maxNiveau(t) === 4);
-  const sitzt = typen.filter((t) => (schule.niveau[t] ?? 0) >= 4 && (typStand(schule, t).note ?? 6) <= 2);
-  return { von: typen.length, sitzt: sitzt.length, bereit: sitzt.length === typen.length };
+// Wie weit das Kind für die nächste Klasse ist: Sternthemen, die sitzen (Note 2 oder besser). Sternthemen sind die
+// Typen mit Niveau 4 dieser Klasse und die Typen der nächsten Klasse mit Vorläufern hier. naechste: die Klasse, in die
+// es geht; null ohne Sternthemen (Klasse 4).
+export function sternStand(schule) {
+  const k = klasseVon(schule), { eigene, naechste } = sternTypen(schule), typen = [...eigene, ...naechste];
+  const sitzt = typen.filter((t) => (eigene.includes(t) ? (schule.niveau[t] ?? 0) >= 4 : typStand(schule, t).seiten > 0) && (typStand(schule, t).note ?? 6) <= UEBERGANG_NOTE);
+  return { naechste: typen.length ? k.stern : null, von: typen.length, sitzt: sitzt.length, bereit: typen.length > 0 && sitzt.length === typen.length, wechsel: typen.length > 0 && sitzt.length === typen.length && klasseDa(k.stern) };
+}
+export const klasse4Stand = sternStand;
+
+// Eltern wechseln die Klasse (Profil bearbeiten). Noten, Niveaus und korrigierte Seiten bleiben, wie sie sind:
+// Die Typen jeder Klasse haben eigene Namen, das Notenheft zeigt die Typen der jetzigen Klasse. Die offenen Seiten
+// der alten Klasse warten in schule.geparkt, bis das Kind zurückwechselt. Liefert true, wenn sich etwas geändert hat.
+export function wechsleKlasse(schule, klasse) {
+  if (!klasseDa(klasse) || klasse === schule.klasse) return false;
+  const geparkt = (schule.geparkt ??= {});
+  if (schule.offen?.length) geparkt[schule.klasse] = schule.offen;
+  schule.offen = geparkt[klasse] ?? [];
+  delete geparkt[klasse];
+  schule.klasse = klasse;
+  const k = klasseVon(schule);
+  for (const t of k.TYP_IDS) schule.niveau[t] ??= k.TYPEN[t].start;
+  return true;
 }
 
 // Eine fertige Seite ins Notenheft. Danach steigt oder sinkt das Niveau des Typs.
 export function verbucheSeite(schule, { typ, nr, niveau, punkte, max, erste }, datum) {
   const n = note(punkte, max);
-  schule.seiten.push({ typ, nr, niveau, punkte, max, note: n, datum, ...(erste != null ? { erste: Math.round(erste * 100) / 100 } : {}) });
+  schule.seiten.push({ typ, klasse: schule.klasse, nr, niveau, punkte, max, note: n, datum, ...(erste != null ? { erste: Math.round(erste * 100) / 100 } : {}) });
   if (schule.seiten.length > SEITEN_MAX) schule.seiten.splice(0, schule.seiten.length - SEITEN_MAX);
   // Eine Fehlerseite steht im Notenheft, ändert aber kein Niveau: Ihre Aufgaben gehören zu verschiedenen Typen.
-  if (!TYPEN[typ]) return n;
-  const anteil = punkte / max, alt = schule.niveau[typ] ?? TYPEN[typ].start;
+  if (!ALLE_TYPEN[typ]) return n;
+  const anteil = punkte / max, alt = schule.niveau[typ] ?? ALLE_TYPEN[typ].start;
   // Auf Niveau 4 (Vorgriff auf Klasse 4) geht es nur, wenn der Typ insgesamt sitzt (Note 2 oder besser).
   const darfVorgriff = alt < 3 || (typStand(schule, typ).note ?? 6) <= 2;
-  if (anteil >= HOCH && darfVorgriff) schule.niveau[typ] = Math.min(maxNiveau(typ), alt + 1);
+  if (anteil >= HOCH && darfVorgriff) schule.niveau[typ] = Math.min(maxNiveauVon(typ), alt + 1);
   else if (anteil < RUNTER) schule.niveau[typ] = Math.max(NIVEAUS[0], alt - 1);
   return n;
 }
@@ -242,7 +287,7 @@ export function verbucheSeite(schule, { typ, nr, niveau, punkte, max, erste }, d
 // Eine korrigierte Seite mit Aufgaben, Antworten und Versuchen ins Heft legen. w aus werteVersuche mit eingaben.
 export function verbucheHeft(schule, seite, w, note_, datum) {
   const versuche = w.aufgaben.map((a) => a.teile.map((t) => [t.fehlversuche, t.richtig ? 1 : 0]));
-  (schule.hefte ??= []).push({ typ: seite.typ, nr: seite.nr, niveau: seite.niveau, datum, note: note_, punkte: w.punkte, max: w.max, aufgaben: seite.aufgaben, eingaben: w.eingaben, versuche });
+  (schule.hefte ??= []).push({ typ: seite.typ, klasse: schule.klasse, nr: seite.nr, niveau: seite.niveau, datum, note: note_, punkte: w.punkte, max: w.max, aufgaben: seite.aufgaben, eingaben: w.eingaben, versuche });
   if (schule.hefte.length > HEFTE_MAX) schule.hefte.splice(0, schule.hefte.length - HEFTE_MAX);
 }
 

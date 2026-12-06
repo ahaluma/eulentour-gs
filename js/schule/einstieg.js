@@ -1,6 +1,7 @@
 // Der Weg in die Schule aus dem Rahmen (js/rahmen.js): Anlegen eines Schulkinds, Start und Notenheft. Ein
 // Schulkind ist ein Eintrag { schule } in daten.profile (js/kinder.js).
-import { neueSchule } from './noten.js';
+import { neueSchule, wechsleKlasse } from './noten.js';
+import { KLASSEN, KLASSEN_DA, klasseDa, klasseZumAlter, STANDARD_KLASSE } from './klassen.js';
 import { Schule, notenheftHtml } from './schule.js';
 import { heftSeitenHtml } from './notenheft.js';
 import { proTag, restHeute, SCHULZEIT, tagVon } from './zeit.js';
@@ -10,13 +11,18 @@ import { FIG } from '../basis/figuren.js';
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const heute = (d = new Date()) => d.toISOString().slice(0, 10);
 
-// Für wen die Schule gedacht ist: Kinder von 7 bis 9 Jahren.
-export const SCHULALTER = [7, 8, 9];
-// Die Klassen der Schule. Bisher gibt es nur die dritte; 1, 2 und 4 stehen als Platzhalter da (docs/schule.md#klassen).
-export const KLASSEN = [1, 2, 3, 4], KLASSE_DA = 3;
-export const KLASSEN_HINWEIS = 'Klasse 1, 2 und 4 kommen bald. Bis dahin übt jedes Schulkind den Stoff der 3. Klasse.';
-export const klassenWahl = () => `<div class="wahl klassen" data-art="klasse">${KLASSEN.map((k) => (k === KLASSE_DA
-  ? `<button type="button" data-wert="${k}" aria-pressed="true">${k}</button>`
+// Für wen die Schule gedacht ist: Kinder der Grundschule, 6 bis 10 Jahre. Das Alter schlägt die Klasse vor.
+export const SCHULALTER = [6, 7, 8, 9, 10];
+// Die Klassen der Schule (docs/schule.md#klassen). Klassen, die es noch nicht gibt, stehen grau mit „bald“ da.
+export { KLASSEN, klasseZumAlter };
+const fehlen = KLASSEN.filter((k) => !klasseDa(k));
+const aufzaehlen = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} und ${l.at(-1)}` : String(l[0]));
+export const KLASSEN_HINWEIS = fehlen.length
+  ? `Klasse ${aufzaehlen(fehlen)} ${fehlen.length > 1 ? 'kommen' : 'kommt'} bald. Bis dahin übt das Schulkind den Stoff der ${aufzaehlen(KLASSEN_DA)}. Klasse. Starke Kinder bekommen Sternseiten aus der nächsten Klasse.`
+  : 'Starke Kinder bekommen Sternseiten aus der nächsten Klasse. Die Klasse lässt sich später unter „Profil bearbeiten“ wechseln; die Noten bleiben.';
+// Die Knöpfe der Klassenwahl. gewaehlt: die Klasse, die gedrückt ist.
+export const klassenWahl = (gewaehlt = STANDARD_KLASSE) => `<div class="wahl klassen" data-art="klasse">${KLASSEN.map((k) => (klasseDa(k)
+  ? `<button type="button" data-wert="${k}" aria-pressed="${k === gewaehlt}">${k}</button>`
   : `<button type="button" disabled title="Kommt bald">${k}<small>bald</small></button>`)).join('')}</div>`;
 // Das Profilbild eines Schulkinds: eins der neun Tiere. Die zehn Smileys sitzen schon als Mitschüler in der Klasse.
 export const SCHUL_FIGUREN = WAHL.filter((t) => !SMILEYS.includes(t));
@@ -24,8 +30,9 @@ export const SCHULZEIT_HINWEIS = 'So lange darf das Kind am Tag in die Schule, h
 
 // Ein neues Schulkind kommt zu den anderen Kindern dazu. Mit kind beginnt dieses Schulkind neu.
 // figur ist das Profilbild (eins der Tiere, SCHUL_FIGUREN), proTag die Schulzeit des Tages in Minuten.
-export function legeSchuleAn(r, name, jetzt = new Date(), alter = null, geschlecht = null, kind = null, { figur = null, proTag: tag = null } = {}) {
-  const schule = neueSchule(name, { klasse: 3, angelegt: heute(jetzt), alter, geschlecht });
+// klasse: die Klasse, die Eltern gewählt haben; ohne Wahl schlägt das Alter sie vor.
+export function legeSchuleAn(r, name, jetzt = new Date(), alter = null, geschlecht = null, kind = null, { figur = null, proTag: tag = null, klasse = null } = {}) {
+  const schule = neueSchule(name, { klasse: klasseDa(klasse) ? klasse : klasseZumAlter(alter), angelegt: heute(jetzt), alter, geschlecht });
   if (SCHUL_FIGUREN.includes(figur)) schule.figur = figur;
   if (SCHULZEIT.includes(tag)) schule.proTag = tag;
   if (kind) kind.schule = schule;
@@ -44,7 +51,7 @@ const schulkind = (r) => (r.elternSchule ? r.daten.elternSchule : r.profil.schul
 // Eltern üben selbst in der Schule (Eltern-Blick, „Selbst üben“): mit eigenem Notenheft in daten.elternSchule,
 // getrennt von allen Kindern. Es entsteht beim ersten Mal.
 export function spieleElternSchule(r, jetzt = new Date()) {
-  r.daten.elternSchule ??= neueSchule('Eltern', { klasse: 3, angelegt: heute(jetzt) });
+  r.daten.elternSchule ??= neueSchule('Eltern', { klasse: STANDARD_KLASSE, angelegt: heute(jetzt) });
   r.sichere();
   r.elternSchule = true;
   r.elternSpielen = false;
@@ -67,9 +74,11 @@ export function zeigeSchulStart(r) {
   start.hidden = false;
   const eltern = Boolean(r.elternSchule), rest = eltern ? null : restHeute(s, tagVon());
   const zeit = eltern ? '' : rest > 0 ? `<p class="leise">Heute noch ${Math.ceil(rest / 60000)} Minuten Schule. Nach zehn Minuten Arbeit sind fünf Minuten Pause.</p>` : '<p class="hinweis">Die Schulzeit für heute ist um. Morgen geht es weiter.</p>';
-  start.innerHTML = `<div class="tafel"><h1>${eltern ? 'Schule für Eltern' : 'Schule'}</h1><div class="schulbild">${figurBild(s.figur)}</div><p>${eltern ? 'Ihr eigenes Notenheft. Es zählt für kein Kind. ' : ''}Klasse ${s.klasse}. Heute drei Seiten Mathe.</p>${zeit}${klassenWahl()}<p class="leise">${KLASSEN_HINWEIS}</p>
+  start.innerHTML = `<div class="tafel"><h1>${eltern ? 'Schule für Eltern' : 'Schule'}</h1><div class="schulbild">${figurBild(s.figur)}</div><p>${eltern ? 'Ihr eigenes Notenheft. Es zählt für kein Kind. ' : ''}Klasse ${s.klasse}. Heute drei Seiten Mathe.</p>${zeit}${eltern && KLASSEN_DA.length > 1 ? `${klassenWahl(s.klasse)}<p class="leise">Welche Klasse Sie üben. Jede Klasse hat ihr eigenes Notenheft.</p>` : ''}
     <button class="gross" id="los"${rest === 0 ? ' disabled' : ''}>Los geht’s, ${esc(s.name)}</button><button class="klein" id="notenheft">Notenheft</button><button class="klein" id="meineSeiten">Meine Seiten</button><button class="klein" id="bild">Anderes Bild</button>
     <button class="klein" id="startseite">Zur Startseite</button></div>`;
+  // Die Klasse wechseln nur Eltern: im Eltern-Blick für ein Kind, hier für ihr eigenes Üben.
+  for (const b of start.querySelectorAll('.klassen [data-wert]')) b.onclick = () => { if (wechsleKlasse(s, Number(b.dataset.wert))) r.sichere(); zeigeSchulStart(r); };
   start.querySelector('#los').onclick = () => spieleSchule(r);
   start.querySelector('#notenheft').onclick = () => zeigeNotenheft(r, () => zeigeSchulStart(r));
   start.querySelector('#meineSeiten').onclick = () => zeigeMeineSeiten(r, () => zeigeSchulStart(r));

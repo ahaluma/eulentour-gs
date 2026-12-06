@@ -14,6 +14,10 @@ export function mische(l, zufall) {
 // hilfe: welche Rechenart dahintersteckt und mit welchen Zahlen (js/schule/hilfen.js baut daraus Hilfe 1, Hilfe 2, Lösung).
 export const zahl = (text, antwort, einheit, hilfe) => ({ text, antwort, art: 'zahl', ...(einheit ? { einheit } : {}), ...(hilfe ? { hilfe } : {}) });
 export const mit = (hilfe, teil) => ({ ...teil, hilfe });
+// Ein Teil zum Wählen statt Tippen: Knöpfe wie <, >, = oder „sicher“, „möglich“, „unmöglich“. antwort ist einer davon.
+export const waehle = (text, wahl, antwort, hilfe) => ({ text, antwort, art: 'wahl', wahl, ...(hilfe ? { hilfe } : {}) });
+// Ob eine einzelne Antwort stimmt: bei 'wahl' der gewählte Knopf, sonst die getippte Zahl.
+export const stimmt = (teil, eingabe) => eingabe != null && eingabe !== '' && (teil.art === 'wahl' ? String(eingabe) === String(teil.antwort) : Number(eingabe) === teil.antwort);
 
 const STELLEN = { 1: 'Einer', 10: 'Zehner', 100: 'Hunderter', 1000: 'Tausender' };
 

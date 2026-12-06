@@ -4,6 +4,13 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Klassen
+
+- Die Schule kennt jetzt Klassen mit eigenen Aufgabentypen. Eltern wählen die Klasse beim Anlegen, das Alter (jetzt 6 bis 10) schlägt sie vor; unter „Profil bearbeiten“ lässt sie sich wechseln. Noten und offene Seiten der alten Klasse bleiben dabei. Das Kind wechselt die Klasse nicht selbst; Eltern, die selbst üben, wählen sie auf ihrem Start.
+- Übergang für starke Kinder: Der Sternplatz holt Typen der nächsten Klasse, sobald ihre Vorläufer auf ★★★ mit Note 2 oder besser sitzen. Sitzen alle Sternthemen, schlägt der Eltern-Blick den Wechsel vor.
+- Neue Antwortart zum Wählen: Knöpfe wie <, > und = statt Ziffern.
+- Das Notenheft nennt die Klasse und zeigt ihre Typen und Seiten.
+
 ### Trennung von der Vorschule
 
 - Die Schule ist jetzt eine eigene Seite, die Eulentour Schule, unter https://ahaluma.github.io/eulentour-gs/. Die Vorschule für Kinder von 3 bis 6 ist die [Eulentour Vorschule](https://ahaluma.github.io/eulentour-vs/) im Repository `eulentour-vs`.

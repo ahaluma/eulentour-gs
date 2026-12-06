@@ -10,6 +10,7 @@ import { HILFEN_MAUERN } from './hilfen-mauern.js';
 import { HILFEN_RAUM } from './hilfen-raum.js';
 import { HILFEN_VORGRIFF } from './hilfen-vorgriff.js';
 import { HILFEN_GLATT } from './hilfen-glatt.js';
+import { stimmt } from './bausteine.js';
 
 // Punkte je Teil nach Versuchen: richtig beim 1. Versuch 1, beim 2. ½, beim 3. ¼, nach der Lösung 0.
 export const PUNKTE = [1, 0.5, 0.25, 0];
@@ -503,7 +504,7 @@ export function pruefe(teil, eingabe) {
     const fehlt = teil.antwort.filter((x) => !l.includes(x)), falsch = l.filter((x) => !teil.antwort.includes(x));
     return { richtig: !fehlt.length && !falsch.length, fehlt, falsch };
   }
-  return { richtig: eingabe !== '' && eingabe != null && Number(eingabe) === teil.antwort };
+  return { richtig: stimmt(teil, eingabe) };
 }
 
 // Wertet eine Seite nach Versuchen. stand[a][i] = { fehlversuche, richtig } für jeden Teil.

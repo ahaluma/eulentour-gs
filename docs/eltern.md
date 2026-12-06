@@ -6,7 +6,7 @@ Was Eltern sehen und einstellen können. Abgeleitet aus `js/rahmen.js`, `js/star
 
 - **Das Kind sieht davon nichts.** Der Eltern-Blick ist eine Seitenleiste hinter der Karte „Eltern“ und dem Papierknopf mit dem i.
 - **Alles bleibt auf dem Gerät.** Es gibt kein Konto auf einem Server. Eltern können eine Sicherung als Datei herunterladen.
-- **Für Schulkinder.** Die Schule ist für Kinder von 7 bis 9 Jahren. Für Kinder von 3 bis 6 gibt es die [Eulentour Vorschule](https://ahaluma.github.io/eulentour-vs/); „Hilfe & Infos“ verweist darauf.
+- **Für Schulkinder.** Die Schule ist für Kinder der Grundschule, 6 bis 10 Jahre. Für Kinder von 3 bis 6 gibt es die [Eulentour Vorschule](https://ahaluma.github.io/eulentour-vs/); „Hilfe & Infos“ verweist darauf.
 
 ## Startseite
 
@@ -33,9 +33,9 @@ Auf einem Gerät können bis zu sechs Schulkinder üben (`KINDER_MAX` in `js/kin
 | --- | --- | --- |
 | Name des Kindes | Pflicht, höchstens 20 Zeichen, Buchstaben, Bindestrich, Leerzeichen | So heißt das Kind in der Klasse und im Notenheft |
 | Das Kind ist ein | Mädchen, Junge oder nichts | wie die Stimme des Kindes klingt, wenn es in der Klasse etwas sagt |
-| Alter | 7, 8, 9 | nur zur Anzeige; die Klasse bestimmt die Aufgaben |
+| Alter | 6 bis 10 | schlägt beim Anlegen die Klasse vor (6 → 1, 7 → 2, 8 → 3, 9 und 10 → 4), solange die Eltern sie nicht selbst drücken; die Klasse bestimmt die Aufgaben |
 | Schulzeit pro Tag | 30 Minuten bis 3 Stunden | so lange darf das Kind am Tag in die Schule |
-| Klasse | nur 3 wählbar; 1, 2 und 4 grau mit „bald“ | [Klassen](schule.md#klassen) |
+| Klasse | was es gibt; die anderen grau mit „bald“ | [Klassen](schule.md#klassen); später unter „Profil bearbeiten“ zu wechseln, Noten und offene Seiten der alten Klasse bleiben |
 | Profilbild | eins der neun Tiere | damit sitzt das Kind an seinem Platz; Pflicht |
 
 „Hinzufügen“ geht erst mit Namen und Profilbild. Danach steht das Kind auf der Startseite, und ein Hinweis sagt das.
@@ -53,7 +53,7 @@ Auf einem Gerät können bis zu sechs Schulkinder üben (`KINDER_MAX` in `js/kin
 
 Oben Profilbild, Name, Alter und Klasse, darunter drei Reiter. Der gewählte Reiter bleibt, solange es um dasselbe Kind geht.
 
-- **Notenheft**: Gesamtnote, Note, Niveau und Seiten je Aufgabentyp, der Weg zu Klasse 4, die Rekorde der Pause und die korrigierten Seiten zum Aufklappen ([Schule](schule.md#notenheft-und-eltern-blick)).
+- **Notenheft**: Gesamtnote, Note, Niveau und Seiten je Aufgabentyp, der Weg in die nächste Klasse (sitzen alle Sternthemen und gibt es die Klasse, darüber „In Klasse … wechseln“), die Rekorde der Pause und die korrigierten Seiten zum Aufklappen ([Schule](schule.md#notenheft-und-eltern-blick)).
 - **Profil**: Name, Alter, Klasse, Profilbild, Schulzeit, Geschlecht und Stunden, mit „Profil bearbeiten“ (dieselben Felder wie beim Anlegen; gespeichert wird erst mit „Speichern“).
 - **Daten**: Sicherung und, solange das Kind nicht gerade übt, „Notenheft zurücksetzen“ und „Kind entfernen“.
 
