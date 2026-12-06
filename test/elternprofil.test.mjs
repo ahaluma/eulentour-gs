@@ -1,7 +1,7 @@
 // Was der Reiter „Profil“ im Eltern-Blick über die Einstellungen sagt (js/elternprofil.js, docs/eltern.md#was-das-profil-bewirkt).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { WIRKUNG_ALTER, wirkungKlasse, wirkungStart, wirkungSchulzeit, wirkungWege, auswahlHtml, alterKlassenText } from '../js/elternprofil.js';
+import { WIRKUNG_ALTER, wirkungKlasse, wirkungStart, wirkungSchulzeit, wirkungWege, wirkungAnzeige, auswahlHtml, alterKlassenText } from '../js/elternprofil.js';
 import { klasseZumAlter } from '../js/schule/klassen.js';
 import { HAENGT_AB, LIEGT_MAX } from '../js/schule/noten.js';
 
@@ -41,4 +41,11 @@ test('Der Schalter für Rechenwege anderer Länder nennt die Themen der Klasse u
   assert.match(wirkungWege(2), /keine Rechenwege/);
   assert.match(wirkungKlasse(3), /, dazu zwei Rechenwege anderer Länder, wenn Sie sie einschalten/);
   assert.match(auswahlHtml(3), /Rechenwege anderer Länder/);
+});
+
+test('Was das Kind sieht: der Satz nennt die Stufen und die Regel nach der Klasse', () => {
+  assert.match(wirkungAnzeige(1), /★★ Fast.*Noch einmal üben/);
+  assert.match(wirkungAnzeige(1), /hier also Stufen/);
+  assert.match(wirkungAnzeige(3), /hier also Noten/);
+  assert.match(wirkungAnzeige(3, 'stufen'), /Sie haben das so gewählt/);
 });

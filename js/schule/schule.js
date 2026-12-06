@@ -8,7 +8,7 @@ import { notenheftHtml } from './notenheft.js';
 import { esc, aufgabenBild, hilfeHtml, hilfeKnoepfeHtml, teileAnLuecke, zahlwortHtml } from './heftansicht.js';
 
 export { notenheftHtml };
-import { OFFENE_SEITEN, angefangen as istAngefangen, fuelleSeiten, legeWeg, verbucheSeite, verbucheHeft, verbucheSpiel, typStand, gesamtNote, alsText, NOTENWORT, sekunden } from './noten.js';
+import { OFFENE_SEITEN, angefangen as istAngefangen, fuelleSeiten, legeWeg, verbucheSeite, verbucheHeft, verbucheSpiel, typStand, gesamtNote, alsText, sekunden, anzeigeVon, bewertung } from './noten.js';
 import { MITSCHUELER, LEHRERIN, neuerLaerm, sagtWas, darfReden, naechsterSprecher, plauderei, bitte, antworte, lehrerinSagt, tafelSatz, nachlegenSatz, korrektur, zurueckGeben, FRAGEN, gespraech, LAERM, DU, KIND_SAGT, kartenAntwort } from './klasse.js';
 import { zaehle, istPause, bisPause, pauseNoch, zeitUm, uhrText, tagVon } from './zeit.js';
 import { SPIELER } from '../basis/besetzung.js';
@@ -897,13 +897,14 @@ export class Schule {
     }
   }
 
-  // Die Wertung der Seite: Punkte, Note und ein Satz der Lehrerin.
+  // Die Wertung der Seite: Punkte, Note oder Stufe (anzeigeVon) und ein Satz der Lehrerin.
   async zeigeKorrektur(seite, w, n) {
-    const heft = this.$('#heft'), f = heft.querySelector('footer');
-    f.innerHTML = `<div class="ergebnis"><span>${zahlText(w.punkte)} von ${w.max} Punkten</span><span class="note" title="${NOTENWORT[n]}">${n}</span>
-      <span class="kommentar">${esc(korrektur(this.zufall, n))}</span></div><button type="button" class="abgeben" id="weiter">Weiter</button>`;
+    const heft = this.$('#heft'), f = heft.querySelector('footer'), anzeige = anzeigeVon(this.schule), b = bewertung(n, anzeige);
+    const stufe = anzeige === 'stufen' ? ' stufe' : '';
+    f.innerHTML = `<div class="ergebnis"><span>${zahlText(w.punkte)} von ${w.max} Punkten</span><span class="note${stufe}" title="${b.wort}">${b.kurz}</span>
+      <span class="kommentar">${esc(korrektur(this.zufall, n, anzeige))}</span></div><button type="button" class="abgeben" id="weiter">Weiter</button>`;
     f.scrollIntoView({ block: 'end', behavior: 'smooth' });
-    this.$('#tasten').innerHTML = `<div class="note-gross"><small>Seite ${seite.nr}</small><span>${n}</span><small>${NOTENWORT[n]}</small></div>`;
+    this.$('#tasten').innerHTML = `<div class="note-gross${stufe}"><small>Seite ${seite.nr}</small><span>${b.kurz}</span><small>${b.wort}</small></div>`;
     await new Promise((r) => { f.querySelector('#weiter').onclick = r; });
     heft.hidden = true;
     this.$('#seitenleiste').hidden = true;
@@ -1019,9 +1020,10 @@ export class Schule {
     await this.warte(1800);
     const karte = this.$('#karte');
     karte.hidden = false;
+    const anzeige = anzeigeVon(this.schule), stufen = anzeige === 'stufen';
     karte.innerHTML = `<div class="pausenwahl"><h2>${um ? 'Schulzeit für heute um' : 'Stunde vorbei'}</h2>
-      ${ergebnisse.length ? `<table class="noten">${ergebnisse.map((e) => `<tr><td>Seite ${e.nr}</td><td>${esc(seitenName(e.typ))}</td><td>${String(e.punkte).replace('.', ',')} / ${e.max}</td><td class="note">${e.note}</td></tr>`).join('')}</table>` : ''}
-      <p>Gesamtnote bisher: <b>${alsText(gesamtNote(this.schule))}</b></p>${um ? '<p class="leise">Morgen geht es weiter.</p>' : ''}
+      ${ergebnisse.length ? `<table class="noten">${ergebnisse.map((e) => `<tr><td>Seite ${e.nr}</td><td>${esc(seitenName(e.typ))}</td><td>${String(e.punkte).replace('.', ',')} / ${e.max}</td><td class="note${stufen ? ' stufe' : ''}">${bewertung(e.note, anzeige).kurz}</td></tr>`).join('')}</table>` : ''}
+      <p>${stufen ? 'Bisher insgesamt' : 'Gesamtnote bisher'}: <b>${stufen ? bewertung(gesamtNote(this.schule), anzeige).text : alsText(gesamtNote(this.schule))}</b></p>${um ? '<p class="leise">Morgen geht es weiter.</p>' : ''}
       <div class="reihe"><button type="button" id="notenheft">Notenheft</button>${um ? '' : '<button type="button" class="abgeben" id="nochmal">Noch eine Stunde</button>'}</div></div>`;
     return new Promise((r) => {
       if (!um) karte.querySelector('#nochmal').onclick = () => r('nochmal');

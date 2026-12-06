@@ -30,6 +30,23 @@ export function note(punkte, max) {
 }
 export const NOTENWORT = { 1: 'sehr gut', 2: 'gut', 3: 'befriedigend', 4: 'ausreichend', 5: 'mangelhaft', 6: 'ungenügend' };
 
+// Was das Kind statt der Ziffer sieht (A51): In Klasse 1 und 2 sieht es Stufen mit Sternen und einem Wort, ab Klasse
+// 3 Noten. Eltern können es im Profil umstellen (schule.anzeige); fehlt das Feld, gilt die Klasse. Gerechnet wird
+// immer mit Noten: Niveau, Auswahl und Notenheft der Eltern bleiben gleich. Eine 5 ist für ein Kind in Klasse 1 eine
+// Strafe, mit der es nichts anfangen kann; „Noch einmal üben“ sagt ihm, was jetzt zu tun ist.
+export const ANZEIGEN = ['stufen', 'noten'];
+export const anzeigeVon = (schule) => (ANZEIGEN.includes(schule?.anzeige) ? schule.anzeige : (schule?.klasse ?? 3) <= 2 ? 'stufen' : 'noten');
+export const STUFEN = { 1: [3, 'Super'], 2: [3, 'Sicher'], 3: [2, 'Fast'], 4: [1, 'Weiter üben'], 5: [0, 'Noch einmal üben'], 6: [0, 'Noch einmal üben'] };
+// Eine Note (auch ein Schnitt wie 2,4) so, wie das Kind sie sieht. kurz: Sterne oder Ziffer, wort: Wort dazu, text:
+// beides. Bei Stufen zählt die gerundete Note; ohne Note ein Strich. Rein.
+export function bewertung(n, anzeige = 'noten') {
+  if (n == null) return { kurz: '–', wort: '', text: '–' };
+  const r = Math.min(6, Math.max(1, Math.round(n)));
+  if (anzeige !== 'stufen') return { kurz: alsText(n), wort: NOTENWORT[r], text: `${alsText(n)} ${NOTENWORT[r]}` };
+  const [sterne, wort] = STUFEN[r], kurz = sterne ? '★'.repeat(sterne) : '↻';
+  return { kurz, wort, text: `${kurz} ${wort}` };
+}
+
 // Ein Durchschnitt wie im Zeugnisheft: eine Stelle nach dem Komma.
 export const schnitt = (noten) => (noten.length ? Math.round((noten.reduce((s, n) => s + n, 0) / noten.length) * 10) / 10 : null);
 export const alsText = (n) => (n == null ? '–' : String(n).replace('.', ','));

@@ -4,14 +4,14 @@
 import { TIERE } from './basis/besetzung.js';
 import { gross } from './basis/sprache.js';
 import { notenheftHtml } from './schule/notenheft.js';
-import { gesamtNote, alsText, sternStand, haengendeTypen } from './schule/noten.js';
+import { gesamtNote, alsText, sternStand, haengendeTypen, anzeigeVon } from './schule/noten.js';
 import { SCHULALTER, klassenWahl, KLASSEN_HINWEIS, spieleElternSchule, SCHULZEIT_HINWEIS, START_TEXT } from './schule/einstieg.js';
 import { KLASSEN, KLASSEN_DA, seitenName } from './schule/klassen.js';
 import { SCHULZEIT, proTag, schulzeitText } from './schule/zeit.js';
 import { nameVon, alterVon, geschlechtVon, figurVon, KINDER_MAX } from './kinder.js';
 import { GESCHLECHT, NAME_LAENGE, sauberName, tierwahl, wahlKnoepfe, verdrahteWahl, bildVon, esc, zeigeAuswahl, zeigeAnlegen } from './startseite.js';
 import { sicherungHtml, kontoHtml, kindDatenHtml, verdrahteDaten } from './elterndaten.js';
-import { WIRKUNG, WIRKUNG_ALTER, wirkungKlasse, wirkungStart, wirkungSchulzeit, wirkungWege, auswahlHtml } from './elternprofil.js';
+import { WIRKUNG, WIRKUNG_ALTER, wirkungKlasse, wirkungStart, wirkungSchulzeit, wirkungWege, wirkungAnzeige, auswahlHtml } from './elternprofil.js';
 
 export const zeichen = (pfade, breite = 2.4) => `<svg viewBox="0 0 24 24" fill="none" stroke="#5a3a22" stroke-width="${breite}" stroke-linecap="round" stroke-linejoin="round">${pfade}</svg>`;
 const tiername = (t) => gross(TIERE[t].name[0].split(' ')[1]);
@@ -88,12 +88,13 @@ export function zeigeEltern(r, kind, bearbeiten = false, reiter = null) {
     s.start ? zeile('Start', START_TEXT[s.start], wirkungStart(s.start)) : '',
     zeile('Profilbild', s.figur ? tiername(s.figur) : 'noch keins, das Kind wählt es beim nächsten Start', WIRKUNG.profilbild),
     zeile('Schulzeit', `${schulzeitText(proTag(s))} pro Tag`, wirkungSchulzeit(proTag(s))),
+    zeile('Was das Kind sieht', `${anzeigeVon(s) === 'stufen' ? 'Stufen (★★ Fast)' : 'Noten (1 bis 6)'} <button class="klein schalter" id="anzeige">${anzeigeVon(s) === 'stufen' ? 'Noten zeigen' : 'Stufen zeigen'}</button>`, wirkungAnzeige(s.klasse, s.anzeige)),
     zeile('Rechenwege anderer Länder', `${s.wege ? 'an' : 'aus'} <button class="klein schalter" id="wege">${s.wege ? 'Ausschalten' : 'Einschalten'}</button>`, wirkungWege(s.klasse)),
     zeile('Geschlecht', GESCHLECHT[geschlechtVon(kind)] ?? 'nicht gewählt', WIRKUNG.geschlecht),
     zeile('Stunden', s.stunden, WIRKUNG.stunden),
   ].join('');
   const teile = {
-    notenheft: `${haengtHtml(s)}${wechselHtml(s)}${notenheftHtml(s)}`,
+    notenheft: `${haengtHtml(s)}${wechselHtml(s)}${notenheftHtml(s, { fuerEltern: true })}`,
     profil: `<table class="profiltabelle">${profil}</table><button class="klein" id="bearbeiten">Profil bearbeiten</button>
       <details class="auswahl"><summary>So wählt Frau Eule die Seiten aus</summary><div class="innen">${auswahlHtml(s.klasse)}</div></details>`,
     daten: `<p class="titel">Sicherung</p>${sicherungHtml(true, r.laeuft)}${kindDatenHtml(kind, r.laeuft && kind === r.profil)}`,
@@ -112,6 +113,7 @@ export function zeigeEltern(r, kind, bearbeiten = false, reiter = null) {
   }
   knopf(e, '#alleKinder', () => zeigeEltern(r, null));
   knopf(e, '#bearbeiten', () => zeigeEltern(r, kind, true));
+  knopf(e, '#anzeige', () => { r.aendereProfil(kind, { anzeige: anzeigeVon(s) === 'stufen' ? 'noten' : 'stufen' }); zeigeEltern(r, kind); });
   knopf(e, '#wege', () => { r.aendereProfil(kind, { wege: !s.wege }); zeigeEltern(r, kind); });
   knopf(e, '#wechsel', () => { r.aendereProfil(kind, { klasse: sternStand(s).naechste }); zeigeEltern(r, kind); r.hinweis(`${nameVon(kind)} ist jetzt in Klasse ${s.klasse}.`); });
   verdrahteDaten(r, e, kopf, kind);

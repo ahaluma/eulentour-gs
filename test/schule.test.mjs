@@ -523,3 +523,39 @@ test('Rechnen mit Zehnern, Hundertern, Tausendern fängt klein an: ★ bis 100, 
   const eins = baueSeite('glatt', 1, zufallMit(5)).aufgaben.flatMap((a) => a.teile);
   assert.ok(eins.every((t) => zahlen(t).every((x) => x < 10 || x % 10 === 0)), JSON.stringify(eins.map((t) => t.text)));
 });
+
+test('Stufen statt Noten: bewertung deckt alle sechs Noten ab, Klasse 1 und 2 sehen ohne Wahl Stufen', async () => {
+  const { bewertung, anzeigeVon, NOTENWORT } = await import('../js/schule/noten.js');
+  const stufen = [1, 2, 3, 4, 5, 6].map((n) => bewertung(n, 'stufen').text);
+  assert.deepEqual(stufen, ['★★★ Super', '★★★ Sicher', '★★ Fast', '★ Weiter üben', '↻ Noch einmal üben', '↻ Noch einmal üben']);
+  for (const n of [1, 2, 3, 4, 5, 6]) assert.equal(bewertung(n, 'noten').text, `${n} ${NOTENWORT[n]}`);
+  assert.equal(bewertung(2.4, 'stufen').text, '★★★ Sicher');
+  assert.equal(bewertung(null, 'stufen').kurz, '–');
+  assert.equal(anzeigeVon({ klasse: 1 }), 'stufen');
+  assert.equal(anzeigeVon({ klasse: 2 }), 'stufen');
+  assert.equal(anzeigeVon({ klasse: 3 }), 'noten');
+  assert.equal(anzeigeVon({ klasse: 1, anzeige: 'noten' }), 'noten');
+  assert.equal(anzeigeVon({ klasse: 4, anzeige: 'stufen' }), 'stufen');
+});
+
+test('Im Notenheft eines Kindes in Klasse 1 steht keine Ziffernnote, im Eltern-Blick Ziffer und Stufe', async () => {
+  const { notenheftHtml } = await import('../js/schule/notenheft.js');
+  const { korrektur } = await import('../js/schule/klasse.js');
+  const s = neueSchule('Mia', { klasse: 1, angelegt: '2026-12-01' });
+  for (const [typ, punkte] of [['plus10', 6], ['zerlegen', 10], ['zaehlen20', 3]]) verbucheSeite(s, { typ, nr: 4, niveau: 1, punkte, max: 10 }, '2026-12-02');
+  s.hefte = [{ typ: 'plus10', klasse: 1, nr: 16, niveau: 1, datum: '2026-12-02', note: 4, punkte: 6, max: 10, aufgaben: [], eingaben: [], versuche: [] }];
+  const kind = notenheftHtml(s);
+  const zellen = [...kind.matchAll(/class="note">(.*?)<\/(td|span)>/g)].map((m) => m[1]);
+  assert.ok(zellen.length > 3);
+  for (const z of zellen) assert.doesNotMatch(z.replace(/<[^>]+>/g, ''), /[0-9]/, z);
+  assert.doesNotMatch(kind, /Note \d|Gesamtnote|Notenschlüssel/);
+  assert.match(kind, /★ Weiter üben/);
+  const eltern = notenheftHtml(s, { fuerEltern: true });
+  assert.match(eltern, /class="note">4 <small class="stufe">★ Weiter üben<\/small>/);
+  assert.match(eltern, /Gesamtnote/);
+  // Frau Eule nennt bei Stufen keine Notenwörter.
+  for (const n of [1, 2, 3, 4, 5, 6]) for (let i = 0; i < 6; i += 1) assert.doesNotMatch(korrektur(() => i / 6, n, 'stufen'), /befriedigend|ausreichend|mangelhaft|ungenügend/i);
+  // Ab Klasse 3 bleibt es bei Noten.
+  s.klasse = 3;
+  assert.match(notenheftHtml(s), /Gesamtnote/);
+});

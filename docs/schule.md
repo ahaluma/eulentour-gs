@@ -76,6 +76,7 @@ Die letzten acht Typen sind dazugekommen, weil Klasse 3 zuerst für ein starkes 
 - **Je Seite:** nach Punkten. Ab 95 % eine 1, ab 80 % eine 2, ab 65 % eine 3, ab 50 % eine 4, ab 25 % eine 5, sonst eine 6 (`SCHLUESSEL` in `js/schule/noten.js`).
 - **Je Aufgabentyp:** Durchschnitt der letzten fünf Seiten dieses Typs, eine Stelle nach dem Komma.
 - **Gesamt:** Durchschnitt der Typen, sodass jeder Typ gleich zählt.
+- **Was das Kind sieht:** In Klasse 1 und 2 Stufen statt Ziffern (`anzeigeVon`, `bewertung` in `js/schule/noten.js`): 1 „★★★ Super“, 2 „★★★ Sicher“, 3 „★★ Fast“, 4 „★ Weiter üben“, 5 und 6 „↻ Noch einmal üben“; ein Schnitt wird dafür gerundet. Ab Klasse 3 Noten. Eltern können es im Profil umstellen (`schule.anzeige`: `'stufen'` oder `'noten'`; fehlt das Feld, gilt die Klasse). Das gilt für die Korrektur einer Seite (große Stufe statt großer Ziffer, Frau Eule sagt dazu Sätze ohne Notenwörter, `korrekturStufen` in `js/schule/klasse.js`), die Karte am Ende der Stunde, das Notenheft des Kindes und „Meine Seiten“. Gerechnet wird immer mit Noten; Niveau und Auswahl ändern sich nicht. Im Eltern-Blick steht die Ziffer und bei Stufen die Stufe daneben (`notenheftHtml(schule, { fuerEltern: true })`).
 - **Je Teil nach Versuchen:** richtig im 1. Versuch 1 Punkt, im 2. ½, im 3. ¼, nach der Lösung 0 (`PUNKTE` in `js/schule/hilfen.js`). Bei „Alle Möglichkeiten“ zählt jede Zahl der Liste einen Punkt, mal derselbe Faktor.
 
 ## Hilfen

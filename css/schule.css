@@ -96,6 +96,8 @@
 #heft footer{margin-top:calc(2.4*var(--u));display:flex;gap:calc(2*var(--u));align-items:center;flex-wrap:wrap;font-size:calc(2.6*var(--u))}
 #heft .ergebnis{display:flex;align-items:center;gap:calc(2*var(--u));flex:1;font:600 calc(3*var(--u))/1.2 Fredoka,system-ui,sans-serif;color:#c0392b}
 #heft .ergebnis .note{width:calc(8*var(--u));height:calc(8*var(--u));border:calc(.5*var(--u)) solid #c0392b;border-radius:50%;display:grid;place-items:center;font-size:calc(5*var(--u));transform:rotate(-6deg)}
+/* Stufen statt Noten (Klasse 1 und 2): Sterne in Gold, ohne Kreis wie beim Rotstift. */
+#heft .ergebnis .note.stufe{width:auto;height:auto;border:0;border-radius:0;transform:none;color:#d18b00;font-size:calc(4*var(--u));letter-spacing:.05em;white-space:nowrap;display:block;flex:none}
 #heft .ergebnis .kommentar{font-style:italic;transform:rotate(-2deg)}
 
 #seitenleiste{position:absolute;right:1.5cqw;top:calc(2*var(--u));bottom:calc(2*var(--u));width:31cqw;display:flex;flex-direction:column;gap:calc(1.6*var(--u))}
@@ -114,6 +116,9 @@
 #tasten button.weg{background:#f3e3d0}
 #tasten .note-gross{grid-column:1/-1;background:#fff;border-radius:calc(2*var(--u));display:grid;justify-items:center;padding:calc(2*var(--u));color:#c0392b;font:700 calc(3*var(--u))/1.2 Fredoka,system-ui,sans-serif}
 #tasten .note-gross span{font-size:calc(14*var(--u));line-height:1}
+#tasten .note-gross.stufe{color:#d18b00}
+#tasten .note-gross.stufe span{font-size:calc(6*var(--u));white-space:nowrap}
+#tasten .note-gross.stufe small{color:#5a3a22}
 
 /* Karte für Pause, Spiele und Schluss. */
 #karte{position:absolute;inset:0;display:grid;place-items:center;background:#0007;padding:2cqh}
@@ -130,6 +135,7 @@
 #karte table.noten{margin:2cqh auto;border-collapse:collapse;font-size:2.8cqh}
 #karte table.noten td{padding:.8cqh 1.6cqh;border-bottom:.2cqh solid #e7d6b8;text-align:left}
 #karte table.noten .note{font:700 4cqh/1 Fredoka,system-ui,sans-serif;color:#c0392b}
+#karte table.noten .note.stufe{color:#d18b00}
 #karte .spielfeld{background:#2f5d46;border-radius:3cqh;padding:2cqh;width:min(94cqw,150cqh);height:94cqh;display:flex;flex-direction:column;gap:2cqh}
 #karte .anzeige{display:flex;gap:4cqh;justify-content:center;color:#fff;font:700 4cqh/1 Fredoka,system-ui,sans-serif}
 #karte .memory{flex:1;display:grid;grid-template-columns:repeat(4,17cqh);grid-auto-rows:17cqh;gap:2cqh;justify-content:center;align-content:center}
@@ -152,6 +158,8 @@
 .notenheft table{width:100%;border-collapse:collapse;margin:4px 0 10px}
 .notenheft th,.notenheft td{text-align:left;padding:4px 6px;border-bottom:1px solid #eee}
 .notenheft .note{font-weight:800;color:#c0392b}
+.notenheft .stufe{color:#d18b00}
+.notenheft small.stufe{font-weight:700;margin-left:6px}
 .notenheft .sterne{color:#e0a21c;white-space:nowrap}
 .notenheft .gesamt{font:700 20px/1.2 Fredoka,system-ui,sans-serif}
 .notenheft .gesamt .note{font-size:30px;margin-left:8px}
@@ -200,6 +208,7 @@
   #quer.hochkant #tasten button.ok{font-size:clamp(24px,calc(7*var(--kurz)),32px)}
   #quer.hochkant #tasten button.ok.dazu{font-size:clamp(18px,calc(5*var(--kurz)),24px)}
   #quer.hochkant #tasten .note-gross span{font-size:clamp(56px,calc(16*var(--kurz)),96px)}
+  #quer.hochkant #tasten .note-gross.stufe span{font-size:clamp(32px,calc(8*var(--kurz)),56px)}
 }
 /* Richtige Antwort: Hilfe 1 und 2 als Weg zum Nachlesen, grün. */
 #heft .hilfe.richtig{border-color:#2e7d32;background:#eaf6ea}

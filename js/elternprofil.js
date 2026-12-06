@@ -3,7 +3,7 @@
 // Konstanten, die die Schule wirklich benutzt, damit der Text nicht von der Wirkung abweicht. Rein: kein DOM.
 import {
   HOCH, STABIL, STABIL_SEITEN, RUNTER, SEHR_RUNTER, DAUER_SEITEN, SCHLUESSEL, NOTE_AUS, WACKELT, FOLGE_MAX, HAENGT_AB,
-  LIEGT_MAX, STERN_FENSTER, STERN_HOECHSTENS, UEBERGANG_NOTE, OFFENE_SEITEN,
+  LIEGT_MAX, STERN_FENSTER, STERN_HOECHSTENS, UEBERGANG_NOTE, OFFENE_SEITEN, bewertung,
 } from './schule/noten.js';
 import { klasseVon, klasseDa, naechsteKlasse, klasseZumAlter, notenTypen, ALLE_TYPEN } from './schule/klassen.js';
 import { ARBEIT_MS, PAUSE_MS, SCHULZEIT, schulzeitText } from './schule/zeit.js';
@@ -59,6 +59,14 @@ export function wirkungWege(klasse) {
   return `Aufgaben, die es schon gibt, auf dem Weg, wie Kinder etwa in Japan, China, Frankreich, Russland oder England sie lernen. In Klasse ${klasse}: ${aufzaehlen(namen)}. Eingeschaltet kommt ein solches Thema erst, wenn der Weg, den das Kind hier lernt, auf ★★★ steht. Es zählt nie zur Gesamtnote. Ausgeschaltet kommt keins; eine Seite, die schon an der Tafel liegt, kann das Kind noch fertig machen.`;
 }
 
+// Was das Kind statt der Noten sieht (anzeigeVon in js/schule/noten.js). wahl: das Feld schule.anzeige, fehlt es, gilt
+// die Klasse.
+export function wirkungAnzeige(klasse, wahl) {
+  const stufen = [1, 2, 3, 4, 5].map((n) => bewertung(n, 'stufen').text);
+  const satz = `Stufen statt Ziffern: ${aufzaehlen([...new Set(stufen)])}. Gerechnet wird weiter mit Noten; Sie sehen im Notenheft beide.`;
+  return `${satz} ${wahl ? 'Sie haben das so gewählt. ' : ''}Ohne Ihre Wahl sieht ein Kind in Klasse 1 und 2 Stufen, ab Klasse 3 Noten${wahl ? '' : `, hier also ${klasse <= 2 ? 'Stufen' : 'Noten'}`}.`;
+}
+
 export const WIRKUNG = {
   name: 'So steht das Kind auf der Startseite, auf dem Los-Knopf und im Notenheft. Auf die Aufgaben wirkt er nicht.',
   alter: WIRKUNG_ALTER,
@@ -84,7 +92,7 @@ export function auswahlHtml(klasse) {
   ].filter(Boolean).join(' ');
   return punkte([
     [`${gross(zahl(OFFENE_SEITEN))} Seiten an der Tafel.`, `Eine normale Seite, ${sterne ? 'eine Sternseite' : 'eine zweite normale Seite (Klasse ${k.klasse} hat keine Sternseiten)'} und eine Seite mit Aufgaben, die zuletzt auch nach drei Versuchen nicht stimmten.${sterne ? ' Gibt es noch kein Sternthema, liegt statt der Sternseite eine zweite normale Seite da.' : ''} Gibt es nichts nachzuholen, bleibt der dritte Platz leer. Eine angefangene Seite bleibt liegen, bis sie fertig ist.`],
-    ['Noten.', `Jede Seite bekommt eine Note: ${schluessel}, darunter eine 6. Die Note eines Themas ist der Schnitt seiner letzten ${zahl(NOTE_AUS)} Seiten, die Gesamtnote der Schnitt der Themen ohne die Rechenwege anderer Länder.`],
+    ['Noten.', `Jede Seite bekommt eine Note: ${schluessel}, darunter eine 6.${k.klasse <= 2 ? ' Das Kind sieht in dieser Klasse statt der Ziffer eine Stufe (siehe oben).' : ''} Die Note eines Themas ist der Schnitt seiner letzten ${zahl(NOTE_AUS)} Seiten, die Gesamtnote der Schnitt der Themen ohne die Rechenwege anderer Länder.`],
     ['Niveau ★ bis ★★★.', `Ein Thema steigt nach einer Seite ab ${prozent(HOCH)} oder nach ${zahl(STABIL_SEITEN)} Seiten hintereinander ab ${prozent(STABIL)} auf demselben Niveau. Es sinkt sofort unter ${prozent(SEHR_RUNTER)}, nach zwei Seiten hintereinander unter ${prozent(RUNTER)} oder nach ${zahl(DAUER_SEITEN)} Seiten hintereinander unter ${prozent(STABIL)}.`],
     ['Welche Seite als Nächstes kommt.', `Zuerst, was wackelt (Note ${komma(WACKELT)} oder schlechter); wackelt auch eine Grundlage davon, kommt zuerst die Grundlage. Ein neues Thema kommt erst, wenn seine Grundlagen sitzen. Üben und Neues wechseln sich ab, und dasselbe Thema kommt höchstens ${zahl(FOLGE_MAX)}mal hintereinander. Sonst kommt das Thema, das am längsten nicht dran war.`],
     ['Wenn ein Thema hakt.', `Hatten die letzten ${zahl(HAENGT_AB)} Seiten eines Themas alle eine 3 oder schlechter, kommt es nicht mehr zweimal hintereinander, Themen, die darauf aufbauen, warten, und die Sternseiten pausieren. ${davor ? 'Steht es schon auf ★, übt das Kind abwechselnd eine Grundlage dazu aus der Klasse davor; sie beginnt auf ★★. ' : ''}Im Notenheft steht dann ein Hinweis für Sie.`],

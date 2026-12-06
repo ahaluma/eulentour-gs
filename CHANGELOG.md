@@ -4,6 +4,11 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Stufen statt Ziffernnoten in Klasse 1 und 2
+
+- Ein Kind in Klasse 1 und 2 sieht nach jeder Seite, am Ende der Stunde und im Notenheft keine Ziffer mehr, sondern eine Stufe: „★★★ Super“, „★★★ Sicher“, „★★ Fast“, „★ Weiter üben“ oder „↻ Noch einmal üben“. Frau Eule sagt dazu Sätze ohne Notenwörter.
+- Eltern sehen im Notenheft weiter die Ziffer, die Stufe daneben, und können im Profil umstellen („Was das Kind sieht“). Ab Klasse 3 bleibt es bei Noten.
+
 ### Rechenwege anderer Länder sind freiwillig
 
 - Die Seiten mit Rechenwegen aus Japan, China, Frankreich, Russland und anderen Ländern kommen nur noch, wenn Eltern sie im Profil einschalten („Rechenwege anderer Länder“), und je Thema erst, wenn das Kind den Weg von hier sicher kann (★★★). Für alle Kinder, auch die schon angelegten, sind sie zunächst aus.
