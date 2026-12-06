@@ -4,6 +4,12 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Der Eltern-Blick erklärt, was das Profil bewirkt
+
+- Im Reiter „Profil“ steht unter jeder Einstellung, was sie genau bewirkt: Das Alter schlägt nur beim Anlegen die Klasse vor, die Klasse bestimmt Themen, Vorlesen und Sternseiten, der Start legt fest, wo jedes Thema beginnt, die Schulzeit, was gezählt wird, Geschlecht und Profilbild wirken nur auf Platz und Stimme.
+- Darunter klappt „So wählt Frau Eule die Seiten aus“ auf: die drei Plätze an der Tafel, Notenschlüssel, wann ein Thema auf- und absteigt, was bei einem hakenden Thema passiert, Sternseiten, liegengelassene Seiten und die Tipps im Memory. Die Zahlen kommen aus dem Code, der sie wirklich benutzt.
+- „Profil bearbeiten“ sagt dieselben Sätze bei Alter, Geschlecht und Profilbild.
+
 ### Memory zählt die Tipps
 
 - Nach dem Memory steht, wie viele Tipps es waren und wie viele davon mehr als nötig (nötig sind zwei je Paar, also 16), dazu der beste Wert bisher. Die Zahl wird mit jedem Spiel gespeichert und steht im Notenheft hinter den letzten Zeiten.

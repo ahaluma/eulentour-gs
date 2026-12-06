@@ -125,6 +125,13 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 #eltern table{width:100%;border-collapse:collapse;font-size:14px}
 #eltern td,#eltern th{text-align:left;padding:4px 6px;border-bottom:1px solid #eee;vertical-align:top}
 #eltern .leise{color:#6b5a45;font-size:13px}
+/* Reiter „Profil“: unter jedem Wert, was die Einstellung bewirkt. */
+#eltern .profiltabelle th{width:28%}
+#eltern .profiltabelle .wirkt{display:block;color:#6b5a45;font-size:13px;line-height:1.35;margin:2px 0 4px}
+#eltern details.auswahl{margin-top:14px;border-top:1px solid #eee}
+#eltern details.auswahl summary{cursor:pointer;font-weight:700;padding:10px 2px;min-height:24px}
+#eltern details.auswahl ul{padding-left:18px;margin:4px 0}
+#eltern details.auswahl li{margin:0 0 8px;line-height:1.4}
 /* Profil bearbeiten im Eltern-Blick: dieselben Felder wie beim Anlegen, nur schmaler. */
 #eltern .profil label,#eltern .profil .frage{display:block;font-weight:800;color:#6b5a45;margin:12px 0 4px;font-size:14px}
 #eltern .profil input{width:100%;font:600 20px/1.2 Fredoka,ui-rounded,system-ui,sans-serif;padding:8px 12px;border-radius:12px;border:3px solid var(--kartenrand);background:#fff;color:var(--tinte)}
