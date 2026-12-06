@@ -104,6 +104,9 @@ Die Seiten werden zur Laufzeit erzeugt, nicht fest vorgegeben: Die Lehrerin wäh
 
 - **Abwechseln:** War die letzte normale Seite nicht neu (Üben oder Wiederholen), kommt auf dem normalen Platz zuerst Neues, wenn es welches gibt; nach einer neuen Seite wieder Üben oder Wiederholen. So kommen alle Themen der Klasse dran, auch wenn der Sternplatz schon Stoff der nächsten Klasse trägt und nur ein normaler Platz bleibt.
 - **Höchstens zweimal hintereinander** kommt derselbe Typ auf eine normale Seite (`FOLGE_MAX`), auch wenn er wackelt. Danach ist ein anderer dran, so blockiert ein schwaches Thema nicht alle anderen.
+- **Am längsten nicht geübt** zählt nach der Reihenfolge der fertigen Seiten (`reihe` in `typStand`), nicht nach dem Tag: An einem Tag werden viele Seiten fertig, und sonst gewönne immer der Typ, der im Buch vorn steht.
+- **Liegengelassene Seiten:** Eine Seite, die niemand angefangen hat, während sechs andere fertig wurden (`LIEGT_MAX`), tauscht Frau Eule aus (`raeumeLiegengebliebene`). Auf ihren Platz kommt ein anderer Typ, ihr eigener ist dann für den anderen Platz frei. Sonst bliebe ihr Thema belegt, solange das Kind sie liegen lässt, etwa wenn es immer aufs Heft tippt und damit die erste Seite nimmt, und was darauf aufbaut, käme nie. Angefangene Seiten und die Fehlerseite bleiben.
+- **Sternplatz im Gleichgewicht:** Waren von den letzten sechs fertigen Seiten mehr als drei Sternseiten (`zuVieleSterne`), kommt auf den Sternplatz eine normale Seite. So bleibt die eigene Klasse dran, auch wenn ein Kind immer die Sternseite nimmt.
 - **Hängt ein Thema** (die letzten sechs Seiten alle mit 3 oder schlechter, `HAENGT_AB`, `haengendeTypen`), kommt es nur noch jede zweite Seite, der Sternplatz pausiert und trägt eine zweite normale Seite, und im Eltern-Blick steht über dem Notenheft ein Hinweis ([Eltern](eltern.md#die-seite-eines-kindes)). Themen, die darauf aufbauen, warten weiter. Sobald eine Seite wieder besser als 3 ist, ist der Hinweis weg.
 
 - **Erste Seite:** Was wackelt (schlechteste Note ab 2,5). Wackelt auch eine Grundlage davon, kommt zuerst die Grundlage, denn dort liegt meist der Fehler: Wackelt schriftlich subtrahieren und auch Minus im Kopf, übt das Kind zuerst Minus im Kopf. Wackelt nichts, kommt der am längsten nicht geübte Typ zur Wiederholung.
@@ -160,7 +163,9 @@ daten.profile[i].schule = { version: 1, name, klasse: 3, start: 'normal', angele
                                                    // klasse: in welcher Klasse geübt (fehlt bei alten Seiten: 3)
   hefte: [{ typ, klasse, nr, niveau, datum, note, punkte, max, aufgaben, eingaben, versuche,
     nachgeholt }],                                 // korrigierte Seiten; nachgeholt: Aufgaben, die schon auf einer Fehlerseite standen
-  offen: [{ platz, typ, klasse, nr, niveau, warum, stern, aufgaben, // bis zu drei offene Seiten mit ihren Aufgaben;
+  fertig,                                          // wie viele Seiten insgesamt fertig wurden (fehlt bei alten Ständen)
+  offen: [{ platz, typ, klasse, nr, niveau, warum, stern, gelegt, aufgaben, // bis zu drei offene Seiten mit ihren Aufgaben;
+                                                   // gelegt: Stand von fertig, als die Seite dazukam;
                                                    // platz: normal, stern oder fehler; typ der Fehlerseite: 'fehler';
                                                    // stern: true bei einem Typ der nächsten Klasse
   geparkt: { 3: [ … ] },                           // offene Seiten einer Klasse, aus der das Kind gewechselt ist
