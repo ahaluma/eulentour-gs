@@ -129,6 +129,14 @@ export function zeigeEltern(r, kind, bearbeiten = false, reiter = null) {
       else r.hinweis('Höchstens drei Themen auf „jetzt“. Stellen Sie erst eins zurück auf „normal“.');
     };
   }
+  for (const b of e.querySelectorAll('[data-leichter]')) {
+    b.onclick = () => {
+      const neu = r.machLeichter(kind, b.dataset.leichter);
+      if (neu == null) return;
+      zeigeEltern(r, kind);
+      r.hinweis(`„${seitenName(b.dataset.leichter)}“ steht jetzt auf ${'★'.repeat(neu)}. Gelingt dem Kind eine Seite sehr gut, steigt es wieder.`);
+    };
+  }
   knopf(e, '#wege', () => { r.aendereProfil(kind, { wege: !s.wege }); zeigeEltern(r, kind); });
   knopf(e, '#wechsel', () => { r.aendereProfil(kind, { klasse: sternStand(s).naechste }); zeigeEltern(r, kind); r.hinweis(`${nameVon(kind)} ist jetzt in Klasse ${s.klasse}.`); });
   verdrahteDaten(r, e, kopf, kind);

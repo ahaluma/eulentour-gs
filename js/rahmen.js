@@ -6,7 +6,7 @@ import { Wachhalter } from './basis/wachbleiben.js';
 import { schalter, takt, zufallMit } from './basis/werkzeug.js';
 import { lade, speichere, loescheAlles, leer } from './speicher.js';
 import { klassenzimmer } from './schule/bilder.js';
-import { wechsleKlasse, setzeThema, ANZEIGEN } from './schule/noten.js';
+import { wechsleKlasse, setzeThema, machLeichter, ANZEIGEN } from './schule/noten.js';
 import { zeigeSchulStart, legeSchuleAn, probiereSchule, verlasseSchule, SCHULALTER, SCHUL_FIGUREN } from './schule/einstieg.js';
 import { SCHULZEIT } from './schule/zeit.js';
 import { GESCHLECHT, sauberName, zeigeAuswahl, zeigeAnlegen } from './startseite.js';
@@ -191,6 +191,17 @@ export class Rahmen {
     this.sichere();
     nachAenderung(this);
     return true;
+  }
+
+  // „Leichter“ im Reiter „Themen“: ein Stern weniger für dieses Thema. In der laufenden Stunde des Kindes bleiben die
+  // offenen Seiten, die Tafel zeigt sie gerade; sonst kommt die nächste Seite schon leichter (machLeichter).
+  machLeichter(kind, typ) {
+    if (!this.daten.profile.includes(kind)) return null;
+    const neu = machLeichter(kind.schule, typ, { offenLassen: this.laeuft && kind === this.profil });
+    if (neu == null) return null;
+    this.sichere();
+    nachAenderung(this);
+    return neu;
   }
 
   // Das Notenheft beginnt neu wie beim Anlegen; Name, Alter, Geschlecht, Bild und Schulzeit bleiben.

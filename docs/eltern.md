@@ -79,13 +79,15 @@ Die Sätze stehen in `js/elternprofil.js` und nehmen ihre Zahlen aus den Konstan
 
 ### Themen
 
-Der Reiter „Themen“ (`themenHtml` in `js/elternprofil.js`, gespeichert in `schule.themen`) zeigt jedes Thema der Klasse in der Reihenfolge des Buchs mit Niveau, Note und drei Knöpfen. Frau Eule wählt weiter aus ([Schule](schule.md#was-die-lehrerin-auswählt)); die Knöpfe verschieben nur ihre Reihenfolge.
+Der Reiter „Themen“ (`themenHtml` in `js/elternprofil.js`, gespeichert in `schule.themen`) zeigt jedes Thema der Klasse in der Reihenfolge des Buchs mit Niveau, dem Knopf „leichter“, Note und drei Knöpfen. Frau Eule wählt weiter aus ([Schule](schule.md#was-die-lehrerin-auswählt)); die Knöpfe verschieben nur ihre Reihenfolge.
 
 | Wahl | Was sie bewirkt |
 | --- | --- |
 | jetzt | Kommt als Neues vor allen anderen Themen und bei der Wiederholung vor „am längsten nicht geübt“. Sitzt eine Grundlage dazu noch nicht, kommt zuerst sie, an der Tafel mit „Grundlage“; die Zeile nennt sie. Höchstens drei Themen gleichzeitig (`JETZT_MAX`), ein viertes weist der Knopf mit einem Hinweis ab. |
 | normal | Wie bisher. Ohne Wahl ist jedes Thema „normal“. |
 | warten | Kommt nicht, weder neu noch zur Wiederholung. Ist es schon geübt und wackelt, wird es weiter geübt (die Zeile sagt „Wackelt noch“). Themen, die darauf aufbauen, warten mit, solange es nicht sitzt; die Zeile nennt sie. |
+
+**leichter** (`machLeichter` in `js/schule/noten.js`) nimmt einem Thema einen Stern, bis ★; auf ★ ist der Knopf grau. Unberührte offene Seiten des Themas gehen weg, damit die nächste Seite schon leichter ist; angefangene bleiben. Übt das Kind gerade, bleiben alle offenen Seiten, und erst die nächste neue Seite ist leichter. Danach regeln wieder die Noten: Eine Seite ab 90 % hebt das Thema gleich wieder. Ein Hinweis sagt, wo es jetzt steht. Gedacht für „Das ist zu schwer“, wenn die Noten das Thema noch nicht von selbst gesenkt haben.
 
 Was wackelt, kommt weiter zuerst, und ein Thema kommt erst, wenn seine Grundlagen sitzen. Darunter stehen die Rechenwege anderer Länder mit ihrem Schalter (vorher im Profil) und, wenn er an ist, mit denselben Knöpfen.
 
@@ -95,15 +97,15 @@ Der Reiter „Tipps“ (`ratHtml` in `js/elternrat.js`) hilft beim Einstellen. E
 
 | Lage | Vorschläge |
 | --- | --- |
-| „Die Aufgaben sind zu schwer.“ | Im Notenheft nachsehen, was wackelt (die Zeile nennt bis zu drei Themen); neue Themen auf „warten“; die Grundlage auf „jetzt“; eine Klasse zurück (nicht in Klasse 1); Stufen statt Ziffern (nur, wenn das Kind Ziffern sieht); Rechenwege anderer Länder aus (nur, wenn an); gemeinsam eine korrigierte Seite ansehen. Fehlt: das Niveau eines Themas von Hand senken; den Start nachträglich auf „Leicht“ stellen. |
+| „Die Aufgaben sind zu schwer.“ | Im Notenheft nachsehen, was wackelt (die Zeile nennt bis zu drei Themen); das Thema mit „leichter“ einen Stern senken; neue Themen auf „warten“; die Grundlage auf „jetzt“; eine Klasse zurück (nicht in Klasse 1); Stufen statt Ziffern (nur, wenn das Kind Ziffern sieht); Rechenwege anderer Länder aus (nur, wenn an); gemeinsam eine korrigierte Seite ansehen. Fehlt: den Start nachträglich auf „Leicht“ stellen. |
 | „Das ist zu leicht.“ | Neue Themen auf „jetzt“; eine Klasse vor (nicht in Klasse 4); Rechenwege anderer Länder ein (nur, wenn die Klasse welche hat). Fehlt: Niveau von Hand erhöhen, Start nachträglich „Stark“. |
-| Ein Thema klappt nicht | Was „hakt“ heißt und welches Thema gerade hakt; korrigierte Seite gemeinsam ansehen; das Thema auf „jetzt“, damit die Grundlage zuerst kommt; „warten“ hilft bei einem wackelnden Thema nicht. |
+| Ein Thema klappt nicht | Was „hakt“ heißt und welches Thema gerade hakt; korrigierte Seite gemeinsam ansehen; das Thema auf „jetzt“, damit die Grundlage zuerst kommt; „leichter“; „warten“ hilft bei einem wackelnden Thema nicht. |
 | In der Schule ist etwas anderes dran | Was dort dran ist, auf „jetzt“, was noch nicht, auf „warten“; bei einer ganzen Klasse die Klasse umstellen. |
 | Das Kind ist wegen der Noten traurig | Stufen statt Ziffern; kürzere Schulzeit. |
 | Zu lange oder zu kurz | Schulzeit pro Tag. Fehlt: Länge von Arbeit und Pause, Zahl der Aufgaben je Seite. |
 | Das Kind liest noch langsam | Was die Klasse vorliest; Ton an, Beispiel „So geht das“. Fehlt ab Klasse 3: ein Vorleseknopf. |
 
-Darunter „Welcher Regler worauf wirkt“: Klasse, Themen „jetzt“ und „warten“, Rechenwege anderer Länder, Schulzeit, Was das Kind sieht, Start und Notenheft zurücksetzen, je mit einem Satz, ob er Stoff, Reihenfolge, Menge oder nur die Anzeige ändert. Was Frau Eule ohne Regler selbst regelt (Niveau, Auswahl, Sternseiten, Hilfen, Notenschlüssel), steht in einem Satz darunter. Die Zahlen kommen aus `js/schule/noten.js` und `js/schule/zeit.js`; `test/elternrat.test.mjs` prüft einige Sätze und dass jeder Knopf ein Ziel hat.
+Darunter „Welcher Regler worauf wirkt“: Klasse, Themen „leichter“, „jetzt“ und „warten“, Rechenwege anderer Länder, Schulzeit, Was das Kind sieht, Start und Notenheft zurücksetzen, je mit einem Satz, ob er Stoff, Reihenfolge, Menge oder nur die Anzeige ändert. Was Frau Eule ohne Regler selbst regelt (Niveau steigen und sinken lassen, Auswahl, Sternseiten, Hilfen, Notenschlüssel), steht in einem Satz darunter. Die Zahlen kommen aus `js/schule/noten.js` und `js/schule/zeit.js`; `test/elternrat.test.mjs` prüft einige Sätze und dass jeder Knopf ein Ziel hat.
 
 ## Selbst üben
 

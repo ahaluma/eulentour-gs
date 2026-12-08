@@ -24,6 +24,7 @@ const gehe = (ziel) => `<button type="button" class="klein" data-gehe="${ziel}">
 
 // Die Regeln, nach denen das Niveau eines Themas von selbst steigt und sinkt (js/schule/noten.js).
 export const SINKT = `Das Niveau eines Themas sinkt von selbst: nach einer Seite unter ${prozent(SEHR_RUNTER)}, nach zwei Seiten hintereinander unter ${prozent(RUNTER)} oder nach ${zahl(DAUER_SEITEN)} Seiten hintereinander unter ${prozent(STABIL)}.`;
+const HOCH_SATZ = `danach regeln wieder die Noten, und eine Seite ab ${prozent(HOCH)} hebt es gleich wieder.`;
 export const STEIGT = `Das Niveau eines Themas steigt von selbst: nach einer Seite ab ${prozent(HOCH)} oder nach ${zahl(STABIL_SEITEN)} Seiten hintereinander ab ${prozent(STABIL)}.`;
 
 // Die Themen, die gerade wackeln, schlechteste zuerst, für die Sätze zu „zu schwer“.
@@ -50,6 +51,7 @@ export function lagen(schule) {
       ],
       tun: [
         [`Erst nachsehen, was schwer ist. ${wackelt.length ? `Gerade wackelt ${namen(wackelt.slice(0, 3))}.` : 'Gerade wackelt kein Thema.'} Ist es eine Sternseite (Stoff der nächsten Klasse), ist sie absichtlich schwerer und darf schiefgehen.`, 'notenheft'],
+        [`Ein Thema leichter machen: Im Reiter „Themen“ nimmt „leichter“ dem Thema einen Stern. Die nächste Seite dazu ist dann leichter; ${HOCH_SATZ}`, 'themen'],
         [`Neues bremsen: Stellen Sie im Reiter „Themen“ die neuen, noch nicht geübten Themen auf „warten“. Dann übt das Kind, was es schon angefangen hat, bis es sitzt. Ein Thema, das schon wackelt, kommt trotzdem weiter.`, 'themen'],
         [`Grundlage zuerst: Stellen Sie die Grundlage eines schweren Themas auf „jetzt“ (höchstens ${zahl(JETZT_MAX)}). Welche das ist, sagt der Reiter, sobald Sie das schwere Thema selbst auf „jetzt“ stellen.`, 'themen'],
         davor ? [`Eine Klasse zurück: In „Profil bearbeiten“ Klasse ${davor} wählen. Alle Noten bleiben, offene Seiten der Klasse ${k.klasse} warten, zurück geht es jederzeit. Das ist der größte Schritt; nehmen Sie ihn, wenn fast alles schwer ist, nicht nur ein Thema.`, 'bearbeiten'] : null,
@@ -58,7 +60,6 @@ export function lagen(schule) {
         ['Setzen Sie sich zu einer korrigierten Seite dazu (unten im Notenheft) und rechnen Sie zwei, drei Aufgaben gemeinsam. Oft fehlt nur ein Schritt.', null],
       ],
       fehlt: [
-        `Das Niveau eines einzelnen Themas lässt sich nicht von Hand senken; es sinkt nur über die Noten.`,
         `Der Start („${start ?? 'Normal'}“) lässt sich nach dem Anlegen nicht auf „Leicht“ stellen. „Notenheft zurücksetzen“ hilft dabei nicht: Es beginnt wieder mit demselben Start, und alle Noten sind weg.`,
       ],
     },
@@ -75,7 +76,7 @@ export function lagen(schule) {
         ['Mehrere Seiten mit sehr guten Noten sind kein Fehler: Ein Thema muss erst sitzen, bevor das nächste kommt. Ein Blick ins Notenheft zeigt, ob die Niveaus schon steigen.', 'notenheft'],
       ],
       fehlt: [
-        'Das Niveau eines Themas lässt sich nicht von Hand erhöhen, und der Start lässt sich nachträglich nicht auf „Stark“ stellen.',
+        'Das Niveau eines Themas lässt sich nicht von Hand erhöhen (nur senken, mit „leichter“), und der Start lässt sich nachträglich nicht auf „Stark“ stellen.',
       ],
     },
     {
@@ -87,6 +88,7 @@ export function lagen(schule) {
       tun: [
         ['Schauen Sie sich gemeinsam eine korrigierte Seite dazu an: Wo steht Rot, welche Hilfe kam? Die Hilfen nennen oft den typischen Fehler („Übertrag vergessen?“).', 'notenheft'],
         ['Stellen Sie das Thema auf „jetzt“: Fehlt ihm eine Grundlage, kommt zuerst sie, an der Tafel mit „Grundlage“.', 'themen'],
+        ['Steht es noch über ★, nimmt „leichter“ im Reiter „Themen“ ihm einen Stern.', 'themen'],
         ['Auf „warten“ stellen hilft bei einem schon geübten, wackelnden Thema nicht: Es kommt trotzdem, nur nichts Neues dazu.', null],
       ],
       fehlt: [],
@@ -128,6 +130,7 @@ export function lagen(schule) {
 // Welcher Regler worauf wirkt: [Regler, wo, wirkt auf den Verlauf].
 export const REGLER = [
   ['Klasse', 'bearbeiten', 'Welcher Stoff überhaupt kommt. Der größte Hebel für „zu schwer“ oder „zu leicht“. Noten bleiben, zurück geht es jederzeit.'],
+  ['Themen: leichter', 'themen', 'Ein Stern weniger für ein Thema, die nächste Seite dazu ist leichter. Danach regeln wieder die Noten.'],
   ['Themen: jetzt', 'themen', `Bis zu ${zahl(JETZT_MAX)} Themen kommen vor den anderen, fehlende Grundlagen zuerst. Ändert die Reihenfolge, nicht die Schwierigkeit.`],
   ['Themen: warten', 'themen', 'Ein Thema und was darauf aufbaut, kommt noch nicht. Bremst Neues; was wackelt, wird trotzdem geübt.'],
   ['Rechenwege anderer Länder', 'themen', 'Zusätzliche Themen, erst ab ★★★ beim Weg von hier. Nie in der Gesamtnote.'],
@@ -136,7 +139,7 @@ export const REGLER = [
   ['Start', null, 'Nur beim Anlegen: wo jedes Thema beginnt (Leicht ★, Normal höchstens ★★, Stark nach Buch). Danach zählen nur die Noten.'],
   ['Notenheft zurücksetzen', 'daten', 'Alles von vorn mit demselben Start. Alle Noten sind weg.'],
 ];
-export const VON_SELBST = 'Niveau ★ bis ★★★ je Thema, welche Seite als Nächstes kommt, Sternseiten, Hilfen und der Notenschlüssel. Das regelt Frau Eule aus den Noten (Reiter „Profil“, „So wählt Frau Eule die Seiten aus“).';
+export const VON_SELBST = 'Das Niveau steigen und sinken lassen (senken können Sie es zusätzlich mit „leichter“), welche Seite als Nächstes kommt, Sternseiten, Hilfen und der Notenschlüssel. Das regelt Frau Eule aus den Noten (Reiter „Profil“, „So wählt Frau Eule die Seiten aus“).';
 
 const liste = (l) => `<ul>${l.map((x) => `<li>${x}</li>`).join('')}</ul>`;
 function lageHtml(l, offen) {

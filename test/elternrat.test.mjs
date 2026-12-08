@@ -15,7 +15,6 @@ test('„Zu schwer“ nennt, was Frau Eule schon tut, was Eltern ändern können
   assert.match(text(l), /„warten“/);
   assert.match(text(l), /Klasse 2 wählen/);
   assert.match(text(l), /Stufen statt Ziffern/);
-  assert.match(l.fehlt.join(' '), /nicht von Hand senken/);
   assert.match(l.fehlt.join(' '), /„Normal“.*nicht auf „Leicht“/);
 });
 
@@ -42,4 +41,26 @@ test('Jeder Knopf im Reiter führt zu einem Ziel, das es gibt', () => {
   for (const z of ziele) assert.ok(z in GEHE, z);
   assert.match(html, /<details class="lage" data-lage="schwer" open>/);
   assert.match(html, /Welcher Regler worauf wirkt/);
+});
+
+test('„leichter“ nimmt einem Thema einen Stern, räumt unberührte Seiten weg und die Noten regeln danach weiter', async () => {
+  const { machLeichter, typStand } = await import('../js/schule/noten.js');
+  const { themenHtml } = await import('../js/elternprofil.js');
+  const s = neueSchule('Mia', { klasse: 3, angelegt: '2026-12-01', start: 'stark' });
+  assert.equal(typStand(s, 'stellen').niveau, 3);
+  assert.match(themenHtml(s), /data-leichter="stellen" aria-label/);
+  const angefangen = { typ: 'stellen', platz: 'normal', eingaben: [['4']] }, frisch = { typ: 'stellen', platz: 'stern' }, andere = { typ: 'fehler', platz: 'fehler' };
+  s.offen = [angefangen, frisch, andere];
+  assert.equal(machLeichter(s, 'stellen'), 2);
+  assert.deepEqual(s.offen, [angefangen, andere]);
+  s.offen = [frisch];
+  assert.equal(machLeichter(s, 'stellen', { offenLassen: true }), 1);
+  assert.deepEqual(s.offen, [frisch], 'in der laufenden Stunde bleibt die Tafel');
+  assert.equal(machLeichter(s, 'stellen'), null, 'unter ★ geht es nicht');
+  assert.match(themenHtml(s), /data-leichter="stellen" disabled/);
+  assert.equal(machLeichter(s, 'einmaleins2'), null, 'nur Themen der Klasse');
+  verbucheSeite(s, { typ: 'stellen', nr: 1, niveau: 1, punkte: 10, max: 10 }, '2026-12-02');
+  assert.equal(typStand(s, 'stellen').niveau, 2, 'eine sehr gute Seite hebt es wieder');
+  assert.match(text(lage(s, 'schwer')), /„leichter“ dem Thema einen Stern/);
+  assert.doesNotMatch(lage(s, 'schwer').fehlt.join(' '), /nicht von Hand senken/);
 });
