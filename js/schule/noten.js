@@ -119,6 +119,20 @@ export function setzeThema(schule, typ, wert) {
   else schule.themen[typ] = wert;
   return true;
 }
+// „Leichter“ im Reiter „Themen“: Eltern senken das Niveau eines Themas der Klasse um einen Stern, etwa wenn das Kind
+// sagt, es sei zu schwer. Danach regeln wieder die Noten (verbucheSeite): Eine Seite ab HOCH hebt es gleich wieder.
+// Unberührte offene Seiten des Themas gehen weg, damit die nächste schon leichter ist; angefangene bleiben, das Kind
+// macht sie fertig. offenLassen: während einer laufenden Stunde bleiben alle offenen Seiten, die Tafel zeigt sie
+// gerade. Liefert das neue Niveau oder null, wenn es nicht leichter geht. Rein.
+export function machLeichter(schule, typ, { offenLassen = false } = {}) {
+  if (!klasseVon(schule).TYP_IDS.includes(typ)) return null;
+  const alt = typStand(schule, typ).niveau;
+  if (alt <= NIVEAUS[0]) return null;
+  schule.niveau[typ] = alt - 1;
+  if (!offenLassen && schule.offen) schule.offen = schule.offen.filter((x) => x.typ !== typ || angefangen(x));
+  return alt - 1;
+}
+
 // Die Grundlagen eines Typs, die noch nicht sitzen, tiefste zuerst (über braucht, nur Typen dieser Klasse).
 export function fehlendeGrundlagen(schule, typ, tiefe = 0) {
   const { TYPEN } = klasseVon(schule);

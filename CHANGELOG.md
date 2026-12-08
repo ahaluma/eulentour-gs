@@ -4,6 +4,10 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Eltern können ein Thema leichter machen
+
+- Im Reiter „Themen“ steht unter den Sternen jedes Themas ein Knopf „leichter“. Er nimmt dem Thema einen Stern, die nächste Seite dazu ist dann leichter. Danach regelt Frau Eule wieder über die Noten: Eine Seite ab 90 % hebt das Thema gleich wieder. Der Reiter „Tipps“ nennt den Knopf bei „Die Aufgaben sind zu schwer“.
+
 ### Ein Reiter „Tipps“ hilft Eltern beim Einstellen
 
 - Jedes Kind hat im Eltern-Blick einen neuen Reiter „Tipps“. Er geht von typischen Lagen aus, etwa „Das Kind sagt: Die Aufgaben sind zu schwer“, „zu leicht“, „ein Thema klappt nicht“ oder „die Noten machen traurig“, und sagt je Lage, was Frau Eule schon von selbst tut, was Eltern ändern können (mit einem Knopf zum passenden Reiter) und was sich heute nicht einstellen lässt. Darunter steht, welcher Regler worauf wirkt. Die Sätze passen sich an Klasse und Stand des Kindes an.
