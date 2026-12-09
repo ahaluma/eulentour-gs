@@ -1,6 +1,7 @@
 // Der Stand der Schule (docs/schule.md): Noten je Seite, je Aufgabentyp und gesamt, das Niveau je Typ, die Wahl
 // der Seiten für die nächste Stunde und die Rekorde der Pausenspiele. Rein: Zeit und Zufall kommen von außen.
 import { NIVEAUS } from './aufgaben.js';
+import { frageSchluessel } from './bausteine.js';
 import { klasseVon, klasseVonSeite, klasseDa, naechsteKlasse, klasseDesTyps, ALLE_TYPEN, maxNiveauVon, aktiveTypen, notenTypen } from './klassen.js';
 
 export const VERSION_SCHULE = 1;
@@ -333,14 +334,25 @@ export function planeStern(schule, offen = []) {
 // Die Aufgaben zum Nachholen: aus den korrigierten Seiten (schule.hefte), die neuesten zuerst, jede Aufgabe, in der
 // ein Teil auch nach der dritten Abgabe nicht stimmte und die noch auf keiner Fehlerseite stand. Auch die Aufgaben
 // einer Fehlerseite zählen: Stimmt eine dort wieder nicht, kommt sie noch einmal. Liefert höchstens max Einträge
-// { heft, a } (heft: der Eintrag in schule.hefte, a: Index der Aufgabe). Rein.
+// { heft, a, auch } (heft: der Eintrag in schule.hefte, a: Index der Aufgabe, auch: dieselbe Aufgabe von anderen
+// Seiten, die mit ihr nachgeholt ist). Wie auf jeder Seite steht keine Frage doppelt: Eine Aufgabe, die genau so schon
+// dabei ist, kommt nur einmal; eine, die nur eine Frage mit einer anderen teilt, wartet auf die nächste Fehlerseite. Rein.
 export function sammleFehler(schule, max = FEHLER_MAX) {
-  const l = [];
+  const l = [], ganze = new Map(), fragen = new Set();
   for (const heft of [...(schule.hefte ?? [])].reverse()) {
     for (const [a, teile] of (heft.versuche ?? []).entries()) {
+      const aufgabe = heft.aufgaben?.[a];
+      if (heft.nachgeholt?.includes(a) || !aufgabe || klasseVonSeite(heft) !== schule.klasse) continue;
+      if (!teile.some(([, richtig]) => !richtig)) continue;
+      const ganz = JSON.stringify(aufgabe);
+      if (ganze.has(ganz)) { ganze.get(ganz).auch.push({ heft, a }); continue; }
       if (l.length >= max) return l;
-      if (heft.nachgeholt?.includes(a) || !heft.aufgaben?.[a] || klasseVonSeite(heft) !== schule.klasse) continue;
-      if (teile.some(([, richtig]) => !richtig)) l.push({ heft, a });
+      const neu = aufgabe.teile.map((t) => frageSchluessel(aufgabe, t));
+      if (neu.some((f) => fragen.has(f))) continue;
+      const eintrag = { heft, a, auch: [] };
+      l.push(eintrag);
+      ganze.set(ganz, eintrag);
+      for (const f of neu) fragen.add(f);
     }
   }
   return l;
@@ -351,7 +363,7 @@ export function sammleFehler(schule, max = FEHLER_MAX) {
 function baueFehlerseite(schule, offen) {
   const fehler = sammleFehler(schule);
   if (!fehler.length) return null;
-  for (const { heft, a } of fehler) (heft.nachgeholt ??= []).push(a);
+  for (const { heft, a } of fehler.flatMap((f) => [f, ...f.auch])) (heft.nachgeholt ??= []).push(a);
   // Die Seitenzahl: hinten im Übungsteil ab Seite 401, jede Fehlerseite eine neue.
   let nr = 401 + (schule.hefte ?? []).filter((h) => h.typ === FEHLERSEITE).length;
   while (offen.some((o) => o.nr === nr)) nr += 1;

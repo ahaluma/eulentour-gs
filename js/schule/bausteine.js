@@ -14,15 +14,25 @@ export function mische(l, zufall) {
 // hilfe: welche Rechenart dahintersteckt und mit welchen Zahlen (js/schule/hilfen.js baut daraus Hilfe 1, Hilfe 2, Lösung).
 export const zahl = (text, antwort, einheit, hilfe) => ({ text, antwort, art: 'zahl', ...(einheit ? { einheit } : {}), ...(hilfe ? { hilfe } : {}) });
 export const mit = (hilfe, teil) => ({ ...teil, hilfe });
-// Baut die Aufgaben einer Seite, bis keine doppelt dasteht: Bei kleinen Zahlenräumen (volle Stunden, kleine Flächen)
-// trifft der Zufall sonst ab und zu zweimal dieselbe Aufgabe. Nach einigen Versuchen bleibt es beim letzten Bau.
-export function ohneDoppelte(baue, versuche = 20) {
+// Woran man eine Frage auf der Seite erkennt: Text, Einheit und die Zahlen dahinter (hilfe). So gelten „Pfeil A“ an
+// zwei Zahlenstrahlen oder „Wie viele Ecken?“ bei zwei Formen als verschieden, „4 · 3“ in zwei Kästen aber als gleich.
+// Ohne hilfe hängt die Frage am Titel und Bild ihrer Aufgabe.
+export const frageSchluessel = (aufgabe, teil) => JSON.stringify(teil.hilfe
+  ? [teil.text, teil.einheit ?? null, teil.hilfe]
+  : [aufgabe.titel, aufgabe.bild ?? null, teil.text, teil.einheit ?? null]);
+// Ob auf einer Seite eine Aufgabe oder eine einzelne Frage doppelt steht.
+export function hatDoppelte(aufgaben) {
+  const ganze = aufgaben.map((a) => JSON.stringify(a));
+  if (new Set(ganze).size < ganze.length) return true;
+  const fragen = aufgaben.flatMap((a) => a.teile.map((t) => frageSchluessel(a, t)));
+  return new Set(fragen).size < fragen.length;
+}
+// Baut die Aufgaben einer Seite, bis keine Aufgabe und keine Frage doppelt dasteht: Bei kleinen Zahlenräumen (kleines
+// Einmaleins, volle Zehner, volle Stunden) trifft der Zufall sonst ab und zu zweimal dieselbe Rechnung, auch in zwei
+// verschiedenen Kästen. Nach vielen Versuchen bleibt es beim letzten Bau; die Tests sorgen dafür, dass das nicht vorkommt.
+export function ohneDoppelte(baue, versuche = 100) {
   let aufgaben = baue();
-  for (let v = 1; v < versuche; v += 1) {
-    const schluessel = aufgaben.map((a) => JSON.stringify(a));
-    if (new Set(schluessel).size === schluessel.length) break;
-    aufgaben = baue();
-  }
+  for (let v = 1; v < versuche && hatDoppelte(aufgaben); v += 1) aufgaben = baue();
   return aufgaben;
 }
 // Ein Teil zum Wählen statt Tippen: Knöpfe wie <, >, = oder „sicher“, „möglich“, „unmöglich“. antwort ist einer davon.

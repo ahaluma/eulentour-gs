@@ -28,7 +28,9 @@ export const schweresThema = (klasse) => klasseVon({ klasse }).TYP_IDS.filter((t
 // wege: true schaltet die Rechenwege anderer Länder ein, themen setzt „jetzt“ und „warten“, wie Eltern im Eltern-Blick. Liefert die Schule am Ende, das
 // Protokoll aller Seiten und daraus einige Zahlen; nie und anzahl zählen die Typen, aus denen Frau Eule am Ende wählt.
 export function simuliere({ klasse, start = 'normal', koennen = 0.95, je = {}, tage = 40, proTag = 6, saat = 1, wahl = 'rund', lernt = false, wege = false, themen = null, schule = null }) {
-  const z = zufallMit(saat), s = schule ?? neueSchule('Sim', { klasse, angelegt: '2026-01-01', start });
+  // Zwei Zufälle: einer baut die Seiten, einer streut, wie gut das Kind ist. So ändert ein anderer Bau der Aufgaben
+  // (etwa ein neuer Versuch gegen doppelte Fragen) nicht, wie es dem Kind ergeht.
+  const z = zufallMit(saat), seitenZufall = zufallMit(saat + 0x9E3779B9), s = schule ?? neueSchule('Sim', { klasse, angelegt: '2026-01-01', start });
   if (wege) s.wege = true;
   if (themen) s.themen = { ...themen };
   const kann = {};
@@ -44,7 +46,7 @@ export function simuliere({ klasse, start = 'normal', koennen = 0.95, je = {}, t
   for (let tag = 0, i = 0; tag < tage; tag += 1) {
     const datum = new Date(Date.UTC(2026, 0, 1 + tag)).toISOString().slice(0, 10);
     for (let n = 0; n < proTag; n += 1, i += 1) {
-      fuelleSeiten(s, z);
+      fuelleSeiten(s, seitenZufall);
       const seite = wahl === 'erste' ? s.offen[0] : wahl === 'stern' ? s.offen.find((o) => o.stern || o.niveau >= 4) ?? s.offen[0] : s.offen[i % s.offen.length];
       // Je Stern etwas schwerer, dazu ein wenig Streuung.
       const anteil = Math.max(0, Math.min(1, koennenVon(seite.typ) - 0.05 * (seite.niveau - 1) + (z() - 0.5) * 0.1));
