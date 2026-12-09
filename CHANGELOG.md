@@ -4,6 +4,10 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Di
 
 ## Unveröffentlicht
 
+### Keine Aufgabe zweimal auf einer Seite
+
+- Auf einer Übungsseite steht dieselbe Rechnung nicht mehr zweimal, auch nicht in zwei verschiedenen Kästen (vorher kam etwa „4 · 3“, „die Hälfte von 60“ oder „70 + 20“ ab und zu doppelt). Das gilt für alle Klassen und Themen und auch für die Fehlerseite „Aufgaben von neulich“. Ein Test prüft außerdem, dass jede Frage genau eine Lösung hat.
+
 ### Eltern können ein Thema leichter machen
 
 - Im Reiter „Themen“ steht unter den Sternen jedes Themas ein Knopf „leichter“. Er nimmt dem Thema einen Stern, die nächste Seite dazu ist dann leichter. Danach regelt Frau Eule wieder über die Noten: Eine Seite ab 90 % hebt das Thema gleich wieder. Der Reiter „Tipps“ nennt den Knopf bei „Die Aufgaben sind zu schwer“.

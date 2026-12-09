@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { KLASSEN, KLASSEN_DA, klasseVon, klasseDa, klasseZumAlter, seitenName, ALLE_TYPEN, klasseDesTyps } from '../js/schule/klassen.js';
 import { neueSchule, wechsleKlasse, fuelleSeiten, verbucheSeite, verbucheHeft, sammleFehler, sternStand, sternTypen } from '../js/schule/noten.js';
 import { werteTeil } from '../js/schule/aufgaben.js';
-import { waehle } from '../js/schule/bausteine.js';
+import { waehle, zahl, frageSchluessel, hatDoppelte, ohneDoppelte } from '../js/schule/bausteine.js';
 import { pruefe, werteVersuche } from '../js/schule/hilfen.js';
 
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -254,18 +254,78 @@ test('Die Hilfen der Klassen überschreiben einander nicht', async () => {
   }
 });
 
-test('Auf keiner Seite steht dieselbe Aufgabe zweimal', () => {
+test('Auf keiner Seite steht dieselbe Aufgabe oder dieselbe Frage zweimal, und jede Frage hat genau eine Lösung', () => {
   for (const k of KLASSEN_DA) {
     const kl = klasseVon({ klasse: k });
     for (const typ of kl.TYP_IDS) {
       for (let niveau = 1; niveau <= kl.maxNiveau(typ); niveau += 1) {
         for (let saat = 1; saat <= 150; saat += 1) {
-          const texte = kl.baueSeite(typ, niveau, zufallMit(saat * 31 + niveau)).aufgaben.map((a) => JSON.stringify(a));
-          assert.equal(new Set(texte).size, texte.length, `Klasse ${k}, ${typ}, Niveau ${niveau}, Saat ${saat}`);
+          const seite = kl.baueSeite(typ, niveau, zufallMit(saat * 31 + niveau)), wo = `Klasse ${k}, ${typ}, Niveau ${niveau}, Saat ${saat}`;
+          const ganze = seite.aufgaben.map((a) => JSON.stringify(a));
+          assert.equal(new Set(ganze).size, ganze.length, `${wo}: eine Aufgabe doppelt`);
+          const fragen = seite.aufgaben.flatMap((a) => a.teile.map((t) => [frageSchluessel(a, t), t.text]));
+          const doppelt = fragen.find(([f], i) => fragen.findIndex(([g]) => g === f) !== i);
+          assert.ok(!doppelt, `${wo}: „${doppelt?.[1]}“ steht zweimal da`);
+          assert.ok(!hatDoppelte(seite.aufgaben), wo);
+          for (const a of seite.aufgaben) {
+            // In einem Kasten hat jede Zeile einen eigenen Text, sonst weiß das Kind nicht, welche Lösung wohin gehört.
+            const texte = a.teile.map((t) => `${t.text}|${t.einheit ?? ''}`);
+            assert.equal(new Set(texte).size, texte.length, `${wo}: zwei gleiche Zeilen in „${a.titel}“`);
+            for (const t of a.teile) {
+              if (t.art === 'wahl') {
+                assert.equal(new Set(t.wahl.map(String)).size, t.wahl.length, `${wo}: Knöpfe doppelt bei „${t.text}“`);
+                assert.equal(t.wahl.filter((w) => String(w) === String(t.antwort)).length, 1, `${wo}: „${t.text}“`);
+              } else if (t.art === 'alle') {
+                assert.ok(t.antwort.length > 0 && new Set(t.antwort).size === t.antwort.length, `${wo}: „${t.text}“`);
+              } else assert.ok(Number.isFinite(t.antwort), `${wo}: „${t.text}“ → ${t.antwort}`);
+            }
+          }
         }
       }
     }
   }
+});
+
+test('Dieselbe Frage zählt als doppelt, auch in zwei Kästen; gleicher Text zu anderen Zahlen nicht', () => {
+  const mal = (x, y) => zahl(`${x} · ${y}`, x * y, null, { art: 'mal', x, y });
+  const kasten = (...teile) => ({ typ: 't', titel: 'Rechne.', teile });
+  assert.ok(hatDoppelte([kasten(mal(4, 3), mal(6, 7)), kasten(mal(8, 2), mal(4, 3))]));
+  assert.ok(!hatDoppelte([kasten(mal(4, 3), mal(6, 7)), kasten(mal(8, 2), mal(3, 4))]));
+  // „Pfeil A“ an zwei verschiedenen Zahlenstrahlen ist zweimal eine andere Frage.
+  const pfeil = (start) => ({ typ: 'strahl', titel: 'Welche Zahlen gehören zu den Pfeilen?', teile: [zahl('Pfeil A', start + 30, null, { art: 'pfeil', start, schritt: 10, i: 3 })] });
+  assert.ok(!hatDoppelte([pfeil(100), pfeil(500)]));
+  assert.ok(hatDoppelte([pfeil(100), pfeil(100)]));
+  // Ohne Rechenart hängt die Frage an ihrem Kasten.
+  const ecken = (form) => ({ typ: 'lage', titel: `Das ist ein ${form}.`, teile: [{ text: 'Wie viele Ecken?', antwort: 4, art: 'zahl' }] });
+  assert.ok(!hatDoppelte([ecken('Quadrat'), ecken('Rechteck')]));
+  // Gibt es nur doppelte Seiten, bleibt es nach den Versuchen beim letzten Bau, statt endlos zu bauen.
+  let gebaut = 0;
+  const immerDoppelt = () => { gebaut += 1; return [kasten(mal(2, 2)), kasten(mal(2, 2))]; };
+  assert.equal(ohneDoppelte(immerDoppelt, 7).length, 2);
+  assert.equal(gebaut, 7);
+});
+
+test('Auf der Fehlerseite steht keine Frage doppelt: Gleiches kommt einmal, Überschneidendes beim nächsten Mal', () => {
+  const s = neueSchule('Mia', { klasse: 3, angelegt: '2026-12-01' });
+  const mal = (x, y) => zahl(`${x} · ${y}`, x * y, null, { art: 'mal', x, y });
+  const kasten = (...teile) => ({ typ: 'einmaleins', titel: 'Rechne.', teile });
+  const falsch = (auf) => auf.map((a) => a.teile.map(() => [3, false]));
+  const heft = (aufgaben) => ({ typ: 'einmaleins', klasse: 3, niveau: 2, nr: 56, aufgaben, versuche: falsch(aufgaben) });
+  const gleich = kasten(mal(4, 3), mal(6, 7));
+  const alt = heft([gleich, kasten(mal(8, 9), mal(5, 5))]);
+  const neu = heft([kasten(mal(2, 9)), structuredClone(gleich), kasten(mal(5, 5), mal(3, 3))]);
+  s.hefte = [alt, neu];
+  const l = sammleFehler(s);
+  const texte = l.map(({ heft: h, a }) => h.aufgaben[a].teile.map((t) => t.text).join(', '));
+  // Neueste zuerst; der gleiche Kasten nur einmal; „5 · 5, 3 · 3“ und „8 · 9, 5 · 5“ teilen sich „5 · 5“.
+  assert.deepEqual(texte, ['2 · 9', '4 · 3, 6 · 7', '5 · 5, 3 · 3']);
+  assert.deepEqual(l[1].auch.map(({ heft: h, a }) => [h === alt, a]), [[true, 0]]);
+  // Auf der Fehlerseite gilt der gleiche Kasten von beiden Seiten als nachgeholt, „8 · 9, 5 · 5“ kommt beim nächsten Mal.
+  fuelleSeiten(s, zufallMit(3));
+  const fehler = s.offen.find((x) => x.platz === 'fehler');
+  assert.ok(fehler && !hatDoppelte(fehler.aufgaben));
+  assert.deepEqual(alt.nachgeholt, [0]);
+  assert.deepEqual(sammleFehler(s).map(({ heft: h, a }) => [h === alt, a]), [[true, 1]]);
 });
 
 test('Die Themen des Bildungsplans sind da: Lage, Spiegeln, Daten, Zufall, gerade und ungerade, Gewichte, dm, Fehler finden', async () => {
